@@ -3,6 +3,7 @@
 // Markup and classes match the mock; styling lives in src/styles/global.css.
 // Wired to functions/api/subscribe.ts. No boxes, no toasts — status renders
 // as an inline mono line under the form, per design-constitution-web.md §10.
+// Bot check: Cloudflare Turnstile via src/scripts/turnstile.ts (action 'subscribe').
 ---
 
 <section class="newsletter" aria-label="Newsletter">
@@ -41,16 +42,7 @@
 </style>
 
 <script>
-  // Turnstile site key: public by design (the secret lives only in Pages).
-  const SITEKEY = '0x4AAAAAAGLXQqo7UdcMk2RA';
-  const ACTION = 'subscribe';
-
-  type TurnstileApi = {
-    render: (el: HTMLElement, opts: Record<string, unknown>) => string;
-    reset: (widgetId: string) => void;
-    getResponse: (widgetId: string) => string | undefined;
-  };
-  const tw = window as Window & { turnstile?: TurnstileApi };
+  import { attachTurnstile, TURNSTILE_BLOCKED_MESSAGE } from '../scripts/turnstile';
 
   (function () {
     const form = document.getElementById('newsletter-form') as HTMLFormElement | null;
@@ -60,65 +52,7 @@
 
     const emailInput = document.getElementById('nl-email') as HTMLInputElement | null;
     const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
-
-    let widgetId: string | undefined;
-    let loading: Promise<void> | null = null;
-    let waiters: Array<(token: string) => void> = [];
-
-    // Load the Turnstile script lazily, the first time someone engages the
-    // form, so readers who never subscribe never call Cloudflare's challenge.
-    function loadTurnstile(): Promise<void> {
-      if (loading) return loading;
-      loading = new Promise<void>((resolve, reject) => {
-        if (tw.turnstile) return resolve();
-        const s = document.createElement('script');
-        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-        s.async = true;
-        s.onload = () => resolve();
-        s.onerror = () => {
-          loading = null;
-          reject(new Error('turnstile-blocked'));
-        };
-        document.head.appendChild(s);
-      }).then(() => {
-        if (widgetId !== undefined || !tw.turnstile) return;
-        widgetId = tw.turnstile.render(container, {
-          sitekey: SITEKEY,
-          action: ACTION,
-          appearance: 'interaction-only',
-          theme: document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
-          callback: (token: string) => {
-            waiters.splice(0).forEach((w) => w(token));
-          },
-          // Only take up space while Cloudflare actually needs the visitor.
-          'before-interactive-callback': () => container.setAttribute('data-visible', ''),
-          'after-interactive-callback': () => container.removeAttribute('data-visible'),
-        });
-      });
-      return loading;
-    }
-
-    async function getToken(timeoutMs = 15000): Promise<string> {
-      await loadTurnstile();
-      const current = widgetId !== undefined ? tw.turnstile?.getResponse(widgetId) : undefined;
-      if (current) return current;
-      return new Promise<string>((resolve, reject) => {
-        const done = (token: string) => {
-          clearTimeout(timer);
-          resolve(token);
-        };
-        const timer = setTimeout(() => {
-          waiters = waiters.filter((w) => w !== done);
-          reject(new Error('turnstile-timeout'));
-        }, timeoutMs);
-        waiters.push(done);
-      });
-    }
-
-    // Warm up on first engagement so the check finishes while they type.
-    for (const ev of ['focusin', 'pointerdown', 'touchstart']) {
-      form.addEventListener(ev, () => { loadTurnstile().catch(() => {}); }, { once: true, passive: true });
-    }
+    const check = attachTurnstile(form, container, 'subscribe');
 
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -130,9 +64,9 @@
 
       let token = '';
       try {
-        token = await getToken();
+        token = await check.getToken();
       } catch {
-        status.textContent = 'The signup uses a quick Cloudflare check that didn’t load. If you block scripts from challenges.cloudflare.com, allow it and try again.';
+        status.textContent = TURNSTILE_BLOCKED_MESSAGE;
         status.setAttribute('data-state', 'error');
         if (submitBtn) submitBtn.disabled = false;
         return;
@@ -167,13 +101,12 @@
           status.textContent = 'Something went wrong. Try again in a moment.';
           status.setAttribute('data-state', 'error');
         }
-      } catch (err) {
+      } catch {
         status.textContent = 'Something went wrong. Try again in a moment.';
         status.setAttribute('data-state', 'error');
       } finally {
         if (submitBtn) submitBtn.disabled = false;
-        // Tokens are single-use: get a fresh one ready for any retry.
-        if (widgetId !== undefined) tw.turnstile?.reset(widgetId);
+        check.reset(); // tokens are single-use
       }
     });
   })();

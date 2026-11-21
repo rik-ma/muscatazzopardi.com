@@ -205,18 +205,21 @@ git add -A && git commit -m "..." && git push
   `RESEND_API_KEY`/`CONTACT_TO`/`CONTACT_FROM`; re-subscribes don't re-notify
   or overwrite the original timestamp). Both degrade to a graceful 501 if
   their binding/secret is missing.
-- **Newsletter bot check (Cloudflare Turnstile, added Nov 2026)** after the
+- **Bot check on both forms (Cloudflare Turnstile, added Nov 2026)** after the
   list filled with subscription-bombing signups (bots submitting real
   strangers' addresses). Widget "muscatazzopardi.com newsletter", managed
   mode, domains muscatazzopardi.com / localhost / 127.0.0.1, sitekey
-  `0x4AAAAAAGLXQqo7UdcMk2RA` (public, in `Newsletter.astro`). The secret is
-  the encrypted Pages secret `TURNSTILE_SECRET`; `TURNSTILE_HOSTNAMES` in
-  `wrangler.toml` [vars] is the production hostname allowlist (never add
-  localhost). `subscribe.ts` runs siteverify (success + action `subscribe` +
-  hostname) before anything else and fails closed with 403. The widget script
-  loads lazily on first form engagement and renders `interaction-only`, so
-  most visitors never see it. No-JS form posts get a plain page explaining
-  JavaScript is needed. The contact form is NOT protected yet. Never email
+  `0x4AAAAAAGLXQqo7UdcMk2RA` (public). The secret is the encrypted Pages
+  secret `TURNSTILE_SECRET`; `TURNSTILE_HOSTNAMES` in `wrangler.toml` [vars]
+  is the production hostname allowlist (never add localhost). Shared code:
+  `lib/turnstile.ts` (server siteverify: success + action + hostname, fails
+  closed) and `src/scripts/turnstile.ts` (browser: lazy load on first form
+  engagement, `interaction-only` render, `data-visible` on the container only
+  while Cloudflare needs the visitor). Actions: `subscribe`
+  (`subscribe.ts` / `Newsletter.astro`) and `contact` (`contact.ts` /
+  `contact.astro`). Each function verifies before anything else and returns
+  403 otherwise. No-JS form posts get a plain page explaining JavaScript is
+  needed. A new form = new action + the same two helpers. Never email
   anyone in KV who signed up before the Turnstile deploy; that list was wiped
   (backup outside the repo).
 - **Domain: LIVE.** `muscatazzopardi.com` (apex) + `www` are attached and

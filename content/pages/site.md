@@ -17,7 +17,7 @@ Not-yet-wired message: The signup isn't wired up yet. Try again in a day or two.
 Error message: Something went wrong. Try again in a moment.
 Waiting message (while the bot check finishes): One moment…
 Bot check failed: That didn't go through. Refresh the page and try again.
-Bot check blocked: The signup uses a quick Cloudflare check that didn't load. If you block scripts from challenges.cloudflare.com, allow it and try again.
+Bot check blocked (shared with the contact form): This form uses a quick Cloudflare check that didn't load. If you block scripts from challenges.cloudflare.com, allow it and try again.
 No-JavaScript page: The signup needs JavaScript switched on: a quick Cloudflare check runs in the background to keep bots out. Switch JavaScript on and try again, or find me on LinkedIn.
 
 ## Footer (every page)
@@ -38,6 +38,8 @@ Success message: Thanks. That's on its way to me. I'll reply soon.
 Missing-fields message: Please fill in your name, email, and message.
 Not-yet-wired message: The contact form isn't wired up yet. Please reach out on LinkedIn instead.
 Error message: Something went wrong. Please try again or reach out on LinkedIn.
+Bot check failed: That didn't go through. Refresh the page and try again.
+No-JavaScript page: This form needs JavaScript switched on: a quick Cloudflare check runs in the background to keep bots out. Switch JavaScript on and try again, or find me on LinkedIn.
 
 ## 404 page (shown for a broken link)
 

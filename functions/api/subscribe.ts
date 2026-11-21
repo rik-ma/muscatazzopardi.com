@@ -34,59 +34,20 @@
 // all keys in the SUBSCRIBERS namespace and fetch each value, which a local
 // script then folds into markdown.
 
-interface Env {
+import { verifyTurnstile, type TurnstileEnv } from '../../lib/turnstile';
+
+interface Env extends TurnstileEnv {
   SUBSCRIBERS?: KVNamespace;
   // Reused from the contact form: notify Richard on each new subscriber.
   RESEND_API_KEY?: string;
   CONTACT_TO?: string;
   CONTACT_FROM?: string;
-  // Bot check (Cloudflare Turnstile). Secret = encrypted Pages secret;
-  // hostnames = comma-separated allowlist from wrangler.toml [vars].
-  TURNSTILE_SECRET?: string;
-  TURNSTILE_HOSTNAMES?: string;
 }
 
 interface SubscribeBody {
   email?: string;
   company?: string; // honeypot — real visitors never fill this in
   'cf-turnstile-response'?: string;
-}
-
-const TURNSTILE_ACTION = 'subscribe';
-
-// Canonical siteverify. Any failure (missing config, network error, non-2xx,
-// bad JSON, wrong action or hostname) returns false: the request is refused.
-async function verifyTurnstile(token: unknown, ip: string | null, env: Env): Promise<boolean> {
-  const hostnames = new Set(
-    (env.TURNSTILE_HOSTNAMES ?? '')
-      .split(',')
-      .map((h) => h.trim())
-      .filter(Boolean)
-  );
-  if (typeof token !== 'string' || token.length === 0 || token.length > 2048) return false;
-  if (!env.TURNSTILE_SECRET || hostnames.size === 0) return false;
-
-  const params = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
-  if (ip) params.set('remoteip', ip);
-
-  try {
-    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: params,
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!r.ok) return false;
-    const result = (await r.json()) as { success?: boolean; action?: string; hostname?: string };
-    return (
-      result.success === true &&
-      result.action === TURNSTILE_ACTION &&
-      typeof result.hostname === 'string' &&
-      hostnames.has(result.hostname)
-    );
-  } catch {
-    return false;
-  }
 }
 
 interface Outcome {
@@ -237,6 +198,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   // Gate: nothing below runs without a valid Turnstile token.
   const human = await verifyTurnstile(
     body['cf-turnstile-response'],
+    'subscribe',
     request.headers.get('CF-Connecting-IP'),
     env
   );

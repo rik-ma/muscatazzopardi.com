@@ -16,8 +16,15 @@
 // If RESEND_API_KEY or CONTACT_TO are missing, the function responds with
 // 501 so the site keeps working (and the form degrades gracefully) before
 // the mailer is configured.
+//
+// Bot check: every request must carry a Cloudflare Turnstile token (action
+// 'contact'), verified via lib/turnstile.ts BEFORE anything else runs; it
+// fails closed with 403. A no-JS form post has no token and gets a plain
+// page explaining that JavaScript is needed.
 
-interface Env {
+import { verifyTurnstile, type TurnstileEnv } from '../../lib/turnstile';
+
+interface Env extends TurnstileEnv {
   RESEND_API_KEY?: string;
   CONTACT_TO?: string;
   CONTACT_FROM?: string;
@@ -28,6 +35,7 @@ interface ContactPayload {
   email?: string;
   message?: string;
   company?: string; // honeypot — real visitors leave this blank
+  'cf-turnstile-response'?: string;
 }
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
@@ -91,6 +99,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         email: (form.get('email') ?? '').toString(),
         message: (form.get('message') ?? '').toString(),
         company: (form.get('company') ?? '').toString(),
+        'cf-turnstile-response': (form.get('cf-turnstile-response') ?? '').toString(),
       };
     } catch {
       return htmlPage('That didn’t work. Head back and try again.', 400);
@@ -99,6 +108,21 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
 
   const respond = (jsonBody: Record<string, unknown>, message: string, status: number) =>
     isJson ? json(jsonBody, status) : htmlPage(message, status);
+
+  // Gate: nothing below runs without a valid Turnstile token.
+  const human = await verifyTurnstile(
+    payload['cf-turnstile-response'],
+    'contact',
+    request.headers.get('CF-Connecting-IP'),
+    env
+  );
+  if (!human) {
+    return respond(
+      { error: 'verification_failed' },
+      'This form needs JavaScript switched on: a quick Cloudflare check runs in the background to keep bots out. Switch JavaScript on and try again, or find me on LinkedIn.',
+      403
+    );
+  }
 
   const name = (payload.name ?? '').toString().trim();
   const email = (payload.email ?? '').toString().trim();
