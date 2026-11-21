@@ -15,6 +15,10 @@ Button: Subscribe
 Success message: Done. You'll hear from me when there's something worth reading.
 Not-yet-wired message: The signup isn't wired up yet. Try again in a day or two.
 Error message: Something went wrong. Try again in a moment.
+Waiting message (while the bot check finishes): One moment…
+Bot check failed: That didn't go through. Refresh the page and try again.
+Bot check blocked: The signup uses a quick Cloudflare check that didn't load. If you block scripts from challenges.cloudflare.com, allow it and try again.
+No-JavaScript page: The signup needs JavaScript switched on: a quick Cloudflare check runs in the background to keep bots out. Switch JavaScript on and try again, or find me on LinkedIn.
 
 ## Footer (every page)
 

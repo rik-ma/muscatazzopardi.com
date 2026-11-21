@@ -1,10 +1,13 @@
 // functions/api/subscribe.ts
 //
 // Cloudflare Pages Function — POST /api/subscribe
-// JSON body: { email: string, company?: string }  (company is a honeypot field)
-// Also accepts application/x-www-form-urlencoded posts from the no-JS
-// fallback (the newsletter form's native action) and answers those with a
-// minimal HTML page instead of JSON.
+// JSON body: { email, company?, 'cf-turnstile-response' }  (company is a honeypot)
+//
+// Every request must carry a valid Cloudflare Turnstile token, checked with
+// siteverify BEFORE anything else runs (fail closed). The checks: success,
+// action === 'subscribe', and a hostname in TURNSTILE_HOSTNAMES. The secret
+// is the encrypted Pages secret TURNSTILE_SECRET. Turnstile needs JavaScript,
+// so a no-JS form post (no token) gets a plain HTML page explaining that.
 //
 // Storage: Cloudflare KV, binding name SUBSCRIBERS. Key = lowercased email,
 // value = JSON { ts: ISO 8601 string, source: 'site' }.
@@ -37,11 +40,53 @@ interface Env {
   RESEND_API_KEY?: string;
   CONTACT_TO?: string;
   CONTACT_FROM?: string;
+  // Bot check (Cloudflare Turnstile). Secret = encrypted Pages secret;
+  // hostnames = comma-separated allowlist from wrangler.toml [vars].
+  TURNSTILE_SECRET?: string;
+  TURNSTILE_HOSTNAMES?: string;
 }
 
 interface SubscribeBody {
   email?: string;
   company?: string; // honeypot — real visitors never fill this in
+  'cf-turnstile-response'?: string;
+}
+
+const TURNSTILE_ACTION = 'subscribe';
+
+// Canonical siteverify. Any failure (missing config, network error, non-2xx,
+// bad JSON, wrong action or hostname) returns false: the request is refused.
+async function verifyTurnstile(token: unknown, ip: string | null, env: Env): Promise<boolean> {
+  const hostnames = new Set(
+    (env.TURNSTILE_HOSTNAMES ?? '')
+      .split(',')
+      .map((h) => h.trim())
+      .filter(Boolean)
+  );
+  if (typeof token !== 'string' || token.length === 0 || token.length > 2048) return false;
+  if (!env.TURNSTILE_SECRET || hostnames.size === 0) return false;
+
+  const params = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
+  if (ip) params.set('remoteip', ip);
+
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params,
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!r.ok) return false;
+    const result = (await r.json()) as { success?: boolean; action?: string; hostname?: string };
+    return (
+      result.success === true &&
+      result.action === TURNSTILE_ACTION &&
+      typeof result.hostname === 'string' &&
+      hostnames.has(result.hostname)
+    );
+  } catch {
+    return false;
+  }
 }
 
 interface Outcome {
@@ -182,10 +227,26 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       body = {
         email: (form.get('email') ?? '').toString(),
         company: (form.get('company') ?? '').toString(),
+        'cf-turnstile-response': (form.get('cf-turnstile-response') ?? '').toString(),
       };
     } catch {
       return htmlPage('That didn’t work. Head back and try again.', 400);
     }
+  }
+
+  // Gate: nothing below runs without a valid Turnstile token.
+  const human = await verifyTurnstile(
+    body['cf-turnstile-response'],
+    request.headers.get('CF-Connecting-IP'),
+    env
+  );
+  if (!human) {
+    return isJson
+      ? json({ error: 'That didn’t go through. Refresh the page and try again.' }, 403)
+      : htmlPage(
+          'The signup needs JavaScript switched on: a quick Cloudflare check runs in the background to keep bots out. Switch JavaScript on and try again, or find me on LinkedIn.',
+          403
+        );
   }
 
   const result = await subscribe(body, env);

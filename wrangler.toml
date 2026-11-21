@@ -12,3 +12,6 @@ id = "3c458d182b9448de93fcfc9e194d1179"
 [vars]
 CONTACT_TO = "richard@muscatazzopardi.com"
 CONTACT_FROM = "Richard Muscat Azzopardi <richard@muscatazzopardi.com>"
+# Newsletter bot check: siteverify must report one of these hostnames.
+# Production only; never add localhost here. TURNSTILE_SECRET is a Pages secret.
+TURNSTILE_HOSTNAMES = "muscatazzopardi.com"
