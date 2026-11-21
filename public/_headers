@@ -1,0 +1,5 @@
+# Unlisted pages: ask search engines and AI crawlers not to index or use them.
+/cannabis
+  X-Robots-Tag: noindex, nofollow, noarchive, noai, noimageai
+/cannabis/
+  X-Robots-Tag: noindex, nofollow, noarchive, noai, noimageai

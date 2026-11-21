@@ -10,6 +10,8 @@ interface Props {
   ogType?: 'website' | 'article';
   /** ISO date string, emitted as article:published_time when ogType is 'article'. */
   publishedTime?: string;
+  /** Unlisted pages: keep them out of search engines and AI indexes. */
+  noindex?: boolean;
 }
 
 const {
@@ -18,6 +20,7 @@ const {
   ogImage = '/og/default.png',
   ogType = 'website',
   publishedTime,
+  noindex = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -45,6 +48,7 @@ const isCurrent = (href: string) =>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title="Richard Muscat Azzopardi" href="/rss.xml" />

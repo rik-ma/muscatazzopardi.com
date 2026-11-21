@@ -38,7 +38,8 @@ const tableScrollPlugin = {
 // https://astro.build/config
 export default defineConfig({
   site: 'https://muscatazzopardi.com',
-  integrations: [sitemap()],
+  // Unlisted pages stay out of the sitemap (they are shared by hand and marked noindex).
+  integrations: [sitemap({ filter: (page) => !/\/cannabis\/?$/.test(new URL(page).pathname) })],
   markdown: {
     processor: satteri({ hastPlugins: [tableScrollPlugin] }),
   },
