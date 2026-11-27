@@ -19,6 +19,16 @@ export function squares(counts: [Kind, number][], seed = 1): string {
 /** 1,240,000 */
 export const num = (n: number) => Math.round(n).toLocaleString('en-US');
 
+/** 250000, 250,000, 250k and 1.2m all read as money. null is an empty field; NaN is something else. */
+export function parseMoney(raw: string): number | null {
+  const s = raw.trim().toLowerCase().replace(/[\s,'_]|[^\d.a-z]/g, '');
+  if (!s) return raw.trim() ? NaN : null;
+  const m = s.match(/^(\d+(?:\.\d+)?)(k|m)?$/);
+  if (!m) return NaN;
+  const v = parseFloat(m[1]) * (m[2] === 'k' ? 1e3 : m[2] === 'm' ? 1e6 : 1);
+  return v > 0 && v <= 1e10 ? v : NaN;
+}
+
 /** Three significant figures: the inputs are guesses, so 1,827,083 reads as 1,830,000. */
 export function approx(n: number): number {
   if (!(n >= 1000)) return Math.round(n);

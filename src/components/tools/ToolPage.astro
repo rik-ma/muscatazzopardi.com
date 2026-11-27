@@ -18,8 +18,10 @@ interface Props {
   description: string;
   /** The tool's name, for the schema. */
   name: string;
+  /** An optional second link in the close (after "See how the audit works"). */
+  extra?: { href: string; text: string };
 }
-const { slug, heading, title, description, name } = Astro.props;
+const { slug, heading, title, description, name, extra } = Astro.props;
 const url = `https://muscatazzopardi.com/tools/${slug}/`;
 const schema = {
   '@context': 'https://schema.org',
@@ -58,6 +60,7 @@ const schema = {
         <div class="txt body"><slot name="cant" /></div>
         <p class="links">
           <TextLink href="/work-with-me" data-cta-location={`tool-${slug}`}>See how the audit works</TextLink>
+          {extra && <TextLink href={extra.href} data-cta-location={`tool-${slug}-lever`}>{extra.text}</TextLink>}
           <TextLink href="/tools">More tools</TextLink>
         </p>
       </div>

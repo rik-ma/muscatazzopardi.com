@@ -70,6 +70,8 @@ long-term commitments.
 - [Money on the table](https://muscatazzopardi.com/tools/money-on-the-table/): A share-of-wallet calculator. An owner lists the firm’s top clients, what each spent last year and the firm’s rough share of that client’s spend, and sees how much goes to competitors.
 - [Price rise and discount](https://muscatazzopardi.com/tools/price-rise-and-discount/): A simulator. From a gross margin and a percentage, an owner sees how much more the firm has to sell to stand still after a discount, and how many clients it could lose after a price rise and still make more gross profit.
 - [How much does the firm depend on you?](https://muscatazzopardi.com/tools/owner-dependence/): Three numbers on sliders: the share of new revenue someone other than the owner started, the share someone else closed, and the share of the twenty largest clients whose first call goes to someone else.
+- [How much rides on your biggest clients?](https://muscatazzopardi.com/tools/client-concentration/): A concentration check. From the revenue of the three biggest clients, total revenue, gross margin and monthly overhead, an owner sees each client’s share of revenue and what losing the biggest one does to gross profit and to the months of overhead it pays.
+- [What’s in the quotes nobody chased?](https://muscatazzopardi.com/tools/quotes-gone-quiet/): An estimate. From the proposals sent in the last 18 months, the win rate, the average deal and the share nobody followed up, an owner sees how much work sits with buyers who already know the firm.
 
 The tools ask for no email address, and an owner’s figures stay in the browser.
 
@@ -80,7 +82,7 @@ The tools ask for no email address, and an owner’s figures stay in the browser
 - Growth Levers (the ten levers, one line each): https://muscatazzopardi.com/growth-levers/
 - Writing (essays on growth and commoditization): https://muscatazzopardi.com/writing/
 - Playbooks (free guides): https://muscatazzopardi.com/playbooks/
-- Tools (three calculators for owners): https://muscatazzopardi.com/tools/
+- Tools (five calculators for owners): https://muscatazzopardi.com/tools/
 - About: https://muscatazzopardi.com/about/
 - Now: https://muscatazzopardi.com/now/
 - Contact: https://muscatazzopardi.com/contact/

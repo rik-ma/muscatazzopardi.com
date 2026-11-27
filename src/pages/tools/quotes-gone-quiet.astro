@@ -1,0 +1,190 @@
+---
+// Tool: what's in the quotes nobody chased? Copy master: content/pages/tools/quotes-gone-quiet.md.
+// Inputs: proposals sent in the last 18 months, win rate, average deal size, and the share of the quotes that didn't win
+// that nobody followed up after 60 days. The sums:
+//   quotes that didn't win = proposals × (1 − win rate)
+//   quiet quotes = quotes that didn't win × the share nobody followed up
+//   work sitting with buyers who know the firm = quiet quotes × average deal size
+//   what a chase might win back, at the owner's own win rate = that work × win rate
+// The drawing is one square for each proposal (about one in several, past forty proposals): ink for the ones won, yellow
+// for the quiet ones, an outline for the ones that were chased and lost.
+import ToolPage from '../../components/tools/ToolPage.astro';
+import { square } from '../../scripts/tools/marks';
+---
+
+<ToolPage
+  slug="quotes-gone-quiet"
+  name="Quotes gone quiet: what's in the quotes nobody chased?"
+  heading="What’s in the quotes nobody chased?"
+  title="What’s in the quotes nobody chased? A quote follow-up estimate"
+  description="Enter the proposals you sent in the last 18 months, your win rate, your average deal size and how many nobody followed up. You see an estimate of the work sitting with buyers who already know your firm."
+  extra={{ href: '/growth-levers#reactivation', text: 'Reactivation, one of the ten levers' }}
+>
+  <Fragment slot="lead">
+    <p>Tell me how many proposals you sent in the last 18 months and how they went. You’ll see an estimate of the work sitting with buyers who already know your firm and haven’t heard from you since.</p>
+    <p class="quiet">Your figures stay in your browser. I never see them.</p>
+  </Fragment>
+
+  <div class="g">
+    <div class="sp in" style="--a:1;--n:5">
+      <div class="field">
+        <label for="qq-n">Proposals you sent in the last 18 months</label>
+        <input id="qq-n" type="number" inputmode="numeric" min="1" max="5000" step="1" placeholder="40" data-n aria-describedby="qq-err-n" />
+        <p class="err" id="qq-err-n" data-err-n hidden></p>
+      </div>
+      <div class="field">
+        <label for="qq-w">How many of them you won</label>
+        <span class="withunit"><input id="qq-w" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="25" data-w aria-describedby="qq-err-w" /><span class="unit">%</span></span>
+        <p class="err" id="qq-err-w" data-err-w hidden></p>
+      </div>
+      <div class="field">
+        <label for="qq-d">Your average deal</label>
+        <input id="qq-d" type="text" inputmode="decimal" autocomplete="off" placeholder="20,000" data-d aria-describedby="qq-err-d" />
+        <p class="err" id="qq-err-d" data-err-d hidden></p>
+      </div>
+      <div class="field">
+        <label for="qq-q">Of the quotes you didn’t win, how many nobody followed up after 60 days</label>
+        <span class="withunit"><input id="qq-q" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="60" data-q aria-describedby="qq-err-q" /><span class="unit">%</span></span>
+        <p class="err" id="qq-err-q" data-err-q hidden></p>
+      </div>
+    </div>
+
+    <div class="sp res" style="--a:7;--n:7" aria-live="polite">
+      <p class="fig" data-fig hidden></p>
+      <p class="say" data-say>Fill in all four and you’ll see it.</p>
+      <p class="rest txt" data-rest hidden></p>
+      <div class="marks" data-marks role="img" hidden></div>
+      <ul class="key" data-key hidden>
+        <li><Fragment set:html={square('ink', 3)} />Won</li>
+        <li><Fragment set:html={square('gap', 5)} />Nobody chased</li>
+        <li><Fragment set:html={square('empty', 7)} />Chased and lost</li>
+        <li data-unit></li>
+      </ul>
+    </div>
+  </div>
+
+  <Fragment slot="nojs">
+    <p>You need JavaScript switched on to use this estimate. You can do the sums on paper, with the figures from your quote log.</p>
+    <p class="sum">Quotes nobody chased = proposals × (1 − win rate) × share nobody followed up</p>
+    <p class="sum">Share of all your proposals nobody chased = quotes nobody chased ÷ proposals</p>
+    <p class="sum">Work sitting quiet = quotes nobody chased × average deal</p>
+    <p class="sum">What a chase might win back = work sitting quiet × your win rate</p>
+    <p>If you sent 40 proposals, won 25% and your average deal is 20,000, you lost 30. If nobody followed up on 60% of those, 18 quotes went quiet, with 360,000 of work in them. At your 25% win rate, a chase might win back about 90,000.</p>
+  </Fragment>
+
+  <Fragment slot="cant">
+    <p>I’ve treated every quiet quote as one that could still wake up. Some of those buyers have bought from someone else, some have left the company, and a few were never going to buy. From these numbers I can’t tell which, or which of those buyers would take your call because of how the first conversation went.</p>
+    <p>In a Growth Levers Audit I read your quote log with your sales lead and we pick out the ones worth a call. Someone in your firm then makes it, by name, and I show them how.</p>
+  </Fragment>
+</ToolPage>
+
+<style>
+  .in { display: flex; flex-direction: column; gap: var(--s-7); align-self: start; position: sticky; top: var(--s-7); }
+  .field label { font-size: 18px; }
+  .quiet { font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.4; }
+  .res { --cols: 20; }
+  .say { font-family: var(--font-text); font-size: 34px; line-height: 1.25; letter-spacing: -0.005em; max-width: 24em; text-wrap: pretty; }
+  .fig + .say { margin-top: var(--s-5); }
+  .rest { margin-top: var(--s-5); font-size: 21px; line-height: 1.5; max-width: 30em; }
+  .marks { margin-top: var(--s-8); }
+  .key { margin-top: var(--s-6); }
+  [data-fig][hidden], [data-marks][hidden], [data-key][hidden], [data-rest][hidden] { display: none; }
+
+  @media (max-width: 1059px) {
+    .g > .in, .g > .res { grid-column: 1 / -1; }
+    .in { position: static; }
+    .res { margin-top: var(--s-12); }
+    .say { font-size: 28px; }
+  }
+  @media (max-width: 759px) {
+    .in { gap: var(--s-6); }
+    .res { --cols: 10; margin-top: var(--s-10); }
+    .say { font-size: 24px; line-height: 1.3; }
+    .rest { font-size: 19px; }
+    .marks { margin-top: var(--s-6); }
+  }
+</style>
+
+<script>
+  import { squares, num, money, parseMoney, toolUse } from '../../scripts/tools/marks';
+
+  const TOOL = 'quotes-gone-quiet';
+  const MAX_SQUARES = 40;
+  const app = document.querySelector<HTMLElement>(`[data-tool="${TOOL}"]`);
+
+  if (app) {
+    const $ = <T extends HTMLElement>(s: string) => app.querySelector<T>(s)!;
+    const nEl = $<HTMLInputElement>('[data-n]'), wEl = $<HTMLInputElement>('[data-w]'), dEl = $<HTMLInputElement>('[data-d]'), qEl = $<HTMLInputElement>('[data-q]');
+    const errN = $('[data-err-n]'), errW = $('[data-err-w]'), errD = $('[data-err-d]'), errQ = $('[data-err-q]');
+    const fig = $('[data-fig]'), say = $('[data-say]'), rest = $('[data-rest]'), marks = $('[data-marks]'), key = $('[data-key]'), unit = $('[data-unit]');
+    const EMPTY_SAY = say.textContent ?? '';
+
+    const read = (el: HTMLInputElement, lo: number, hi: number, whole: boolean) => {
+      const raw = el.value.trim();
+      if (raw === '') return el.validity.badInput ? NaN : null;
+      const v = Number(raw);
+      return v >= lo && v <= hi && (!whole || Number.isInteger(v)) ? v : NaN;
+    };
+    const flag = (el: HTMLInputElement, err: HTMLElement, bad: boolean, msg: string) => {
+      el.setAttribute('aria-invalid', String(bad));
+      err.textContent = bad ? msg : ''; err.hidden = !bad;
+    };
+    const quotes = (k: number) => `${num(k)} ${k === 1 ? 'quote' : 'quotes'}`;
+
+    const update = () => {
+      const N = read(nEl, 1, 5000, true), w = read(wEl, 1, 100, false), q = read(qEl, 0, 100, false), D = parseMoney(dEl.value);
+      flag(nEl, errN, N !== null && Number.isNaN(N), 'Type a whole number of proposals, from 1 to 5,000.');
+      flag(wEl, errW, w !== null && Number.isNaN(w), 'Type your win rate as a number from 1 to 100.');
+      flag(dEl, errD, D !== null && Number.isNaN(D), 'Type the amount in digits, like 20000 or 20k.');
+      flag(qEl, errQ, q !== null && Number.isNaN(q), 'Type a share from 0 to 100.');
+
+      if (N === null || w === null || q === null || D === null || [N, w, q, D].some(Number.isNaN)) {
+        fig.hidden = rest.hidden = marks.hidden = key.hidden = true;
+        say.textContent = EMPTY_SAY;
+        return;
+      }
+
+      const win = w / 100, quietShare = q / 100;
+      const lost = N * (1 - win);
+      const quiet = lost * quietShare;
+      const work = quiet * D;
+      const back = work * win;
+      toolUse(TOOL, 'complete');
+
+      // the drawing: a square for each proposal, or about one in several past forty
+      const S = Math.min(N, MAX_SQUARES);
+      const won = Math.min(S, Math.max(w > 0 ? 1 : 0, Math.round(win * S)));
+      let q2 = quiet > 0 ? Math.max(1, Math.round(quiet / N * S)) : 0;
+      q2 = Math.min(q2, S - won);
+      const chased = S - won - q2;
+      marks.innerHTML = squares([['ink', won], ['gap', q2], ['empty', chased]], 4);
+      marks.setAttribute('aria-label', `${S} squares for your proposals: ${won} won, ${q2} nobody chased, ${chased} chased and lost.`);
+      marks.hidden = false; key.hidden = false;
+      unit.textContent = N <= MAX_SQUARES ? 'One square is one proposal' : `One square is about ${num(N / MAX_SQUARES)} proposals`;
+
+      if (!(quiet > 0.5)) {
+        fig.hidden = true; rest.hidden = true;
+        say.textContent = win === 1 ? 'By your count you won every proposal, so nothing is sitting quiet.'
+          : q === 0 ? 'By your count somebody followed up on every quote you didn’t win, so none of them has gone quiet.'
+          : 'By your count, fewer than one quote has gone quiet.';
+        return;
+      }
+      const text = money(work);
+      fig.textContent = text;
+      fig.style.setProperty('--n', String(text.length));
+      fig.hidden = false;
+      say.textContent = `of work is in about ${quotes(Math.round(quiet))} nobody chased, with buyers who already know your firm.`;
+      rest.textContent = `If a chase won them back at your usual win rate of ${num(w)}%, that’s about ${money(back)}. These are estimates from your own figures.`;
+      rest.hidden = false;
+    };
+
+    app.addEventListener('input', () => { toolUse(TOOL, 'start'); update(); });
+    app.addEventListener('focusout', (ev) => {
+      const el = ev.target as HTMLInputElement;
+      if (!el.matches?.('[data-d]')) return;
+      const v = parseMoney(el.value);
+      if (v !== null && !Number.isNaN(v)) el.value = num(v);
+    });
+    update();
+  }
+</script>

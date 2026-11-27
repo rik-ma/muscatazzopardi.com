@@ -1,0 +1,245 @@
+---
+// Tool: how much rides on your biggest clients? Copy master: content/pages/tools/client-concentration.md.
+// Inputs: revenue from the top three clients, total revenue, gross margin and monthly fixed overhead.
+// The sums (every client is taken at the firm's one gross margin):
+//   a client's share of revenue = their revenue ÷ total revenue
+//   gross profit lost if the biggest client leaves = their revenue × gross margin
+//   months of overhead the owner can pay = (total revenue − biggest client) × gross margin ÷ monthly overhead
+// Each client's share is a row of twenty squares (a square is a twentieth of the revenue, in ink). The months are a row of
+// twelve squares: ink for a month of overhead the owner can still pay, an outline for one they can't.
+import ToolPage from '../../components/tools/ToolPage.astro';
+import { square } from '../../scripts/tools/marks';
+
+const clients = [
+  { id: 'c1', label: 'Your biggest client, revenue last year', ph: '300,000' },
+  { id: 'c2', label: 'Your second biggest client', ph: '150,000' },
+  { id: 'c3', label: 'Your third biggest client', ph: '100,000' },
+];
+---
+
+<ToolPage
+  slug="client-concentration"
+  name="Client concentration: how much rides on your biggest clients?"
+  heading="How much rides on your biggest clients?"
+  title="How much rides on your biggest clients? A client concentration check"
+  description="Enter what your three biggest clients pay you, your total revenue, your gross margin and your monthly overhead. You see each client's share of revenue and what losing the biggest one does to your gross profit."
+>
+  <Fragment slot="lead">
+    <p>Type what your three biggest clients paid you last year, along with your total revenue, your gross margin and what your overhead costs each month. You’ll see how much of your revenue each client is, and what happens to your gross profit if the biggest one leaves.</p>
+    <p class="quiet">Your figures stay in your browser. I never see them.</p>
+  </Fragment>
+
+  <div class="g">
+    <div class="sp in" style="--a:1;--n:5">
+      {clients.map((c) => (
+        <div class="field">
+          <label for={`cc-${c.id}`}>{c.label}</label>
+          <input id={`cc-${c.id}`} type="text" inputmode="decimal" autocomplete="off" placeholder={c.ph} data-c={c.id} aria-describedby="cc-err-c" />
+        </div>
+      ))}
+      <div class="field">
+        <label for="cc-total">All your revenue last year</label>
+        <input id="cc-total" type="text" inputmode="decimal" autocomplete="off" placeholder="1,200,000" data-total aria-describedby="cc-err-c" />
+        <p class="err" id="cc-err-c" data-err-c hidden></p>
+      </div>
+      <div class="field">
+        <label for="cc-margin">Your gross margin</label>
+        <span class="withunit"><input id="cc-margin" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="40" data-margin aria-describedby="cc-err-m" /><span class="unit">%</span></span>
+        <p class="err" id="cc-err-m" data-err-m hidden></p>
+      </div>
+      <div class="field">
+        <label for="cc-over">Fixed overhead each month</label>
+        <input id="cc-over" type="text" inputmode="decimal" autocomplete="off" placeholder="30,000" data-over aria-describedby="cc-hint cc-err-o" />
+        <p class="hint" id="cc-hint">Pay, rent and the other costs that run whether or not you sell. Leave it empty to skip the months.</p>
+        <p class="err" id="cc-err-o" data-err-o hidden></p>
+      </div>
+    </div>
+
+    <div class="sp res" style="--a:7;--n:7" aria-live="polite">
+      <p class="fig" data-fig hidden></p>
+      <p class="say" data-say>Fill in your biggest client, your total revenue and your gross margin and you’ll see it.</p>
+      <div class="share" data-shares hidden>
+        <div class="rowm" data-share-row hidden>
+          <p class="away" data-share-cap></p>
+          <div class="marks" data-share-marks role="img"></div>
+        </div>
+        <div class="rowm" data-share-row hidden>
+          <p class="away" data-share-cap></p>
+          <div class="marks" data-share-marks role="img"></div>
+        </div>
+        <div class="rowm" data-share-row hidden>
+          <p class="away" data-share-cap></p>
+          <div class="marks" data-share-marks role="img"></div>
+        </div>
+        <ul class="key">
+          <li><Fragment set:html={square('ink', 3)} />A twentieth of your revenue</li>
+          <li><Fragment set:html={square('empty', 7)} />The rest of your revenue</li>
+        </ul>
+      </div>
+      <div class="loss" data-loss hidden>
+        <p class="lead2" data-gp></p>
+        <div data-months-wrap hidden>
+          <p class="lead2" data-months></p>
+          <div class="marks months" data-months-marks role="img"></div>
+          <ul class="key">
+            <li><Fragment set:html={square('ink', 11)} />A month of overhead you can still pay</li>
+            <li><Fragment set:html={square('empty', 13)} />A month you can’t pay</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <Fragment slot="nojs">
+    <p>You need JavaScript switched on to use this check. You can do the sums on paper, with the figures you have for last year.</p>
+    <p class="sum">A client’s share of your revenue = that client’s revenue ÷ your total revenue</p>
+    <p class="sum">Gross profit you lose with your biggest client = their revenue × your gross margin</p>
+    <p class="sum">Months of overhead you can pay = (total revenue − biggest client’s revenue) × gross margin ÷ monthly overhead</p>
+    <p>If your biggest client is 300,000 of 1,200,000 and your gross margin is 40%, they are a quarter of your revenue and you lose 120,000 of gross profit. At 30,000 of overhead a month, you can pay 12 months of it from the 360,000 of gross profit you keep.</p>
+  </Fragment>
+
+  <Fragment slot="cant">
+    <p>I’ve drawn every client with the same margin, and yours have different ones. From these numbers I can’t tell how long each contract has left to run, what the notice period is, who at the client would argue for you, or who they call first when something goes wrong. A client that is a third of your revenue on a three-year contract is a different risk from one that renews every month.</p>
+    <p>In a Growth Levers Audit I go through your billing with your finance lead and talk to the people who deal with those clients every week, and we work out what it would take for you to depend on no one client.</p>
+  </Fragment>
+</ToolPage>
+
+<style>
+  .in { display: flex; flex-direction: column; gap: var(--s-7); align-self: start; position: sticky; top: var(--s-7); }
+  .field label { font-size: 18px; }
+  .hint { font-family: var(--font-label); font-weight: 500; font-size: 16px; line-height: 1.35; margin-top: var(--s-1); max-width: 24em; }
+  .quiet { font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.4; }
+  .res { --cols: 20; }
+  .say { font-family: var(--font-text); font-size: 34px; line-height: 1.25; letter-spacing: -0.005em; max-width: 24em; text-wrap: pretty; }
+  .fig + .say { margin-top: var(--s-5); }
+  .share { margin-top: var(--s-9); }
+  .rowm + .rowm { margin-top: var(--s-5); }
+  .away { margin-bottom: var(--s-2); font-family: var(--font-label); font-weight: 600; font-size: 18px; line-height: 1.3; font-variant-numeric: tabular-nums lining-nums; }
+  .share .key, .loss .key { margin-top: var(--s-5); }
+  .loss { margin-top: var(--s-11); }
+  .lead2 { font-family: var(--font-text); font-size: 26px; line-height: 1.35; letter-spacing: -0.005em; max-width: 26em; text-wrap: pretty; }
+  [data-months-wrap] { margin-top: var(--s-9); }
+  .marks.months { --cols: 12; margin-top: var(--s-5); max-width: 560px; }
+
+  @media (max-width: 1059px) {
+    .g > .in, .g > .res { grid-column: 1 / -1; }
+    .in { position: static; }
+    .res { margin-top: var(--s-12); }
+    .say { font-size: 28px; }
+    .lead2 { font-size: 23px; }
+  }
+  @media (max-width: 759px) {
+    .in { gap: var(--s-6); }
+    .res { --cols: 10; margin-top: var(--s-10); }
+    .say { font-size: 24px; line-height: 1.3; }
+    .lead2 { font-size: 20px; }
+    .share { margin-top: var(--s-7); }
+    .loss { margin-top: var(--s-9); }
+    .away { font-size: 17px; }
+  }
+</style>
+
+<script>
+  import { squares, num, money, parseMoney, toolUse } from '../../scripts/tools/marks';
+
+  const TOOL = 'client-concentration';
+  const app = document.querySelector<HTMLElement>(`[data-tool="${TOOL}"]`);
+
+  if (app) {
+    const $ = <T extends HTMLElement>(s: string) => app.querySelector<T>(s)!;
+    const cEls = [...app.querySelectorAll<HTMLInputElement>('[data-c]')];
+    const totalEl = $<HTMLInputElement>('[data-total]'), marginEl = $<HTMLInputElement>('[data-margin]'), overEl = $<HTMLInputElement>('[data-over]');
+    const errC = $('[data-err-c]'), errM = $('[data-err-m]'), errO = $('[data-err-o]');
+    const fig = $('[data-fig]'), say = $('[data-say]'), shares = $('[data-shares]'), loss = $('[data-loss]');
+    const rows = [...app.querySelectorAll<HTMLElement>('[data-share-row]')];
+    const gpEl = $('[data-gp]'), monthsWrap = $('[data-months-wrap]'), monthsEl = $('[data-months]'), monthsMarks = $('[data-months-marks]');
+    const EMPTY_SAY = say.textContent ?? '';
+    const names = ['Biggest client', 'Second biggest', 'Third biggest'];
+    const pct = (x: number) => `${num(x * 100)}%`;
+    const months = (x: number) => { const r = x < 10 ? Math.round(x * 10) / 10 : Math.round(x); return `${r} ${r === 1 ? 'month' : 'months'}`; };
+
+    const flag = (el: HTMLInputElement, err: HTMLElement, msg: string) => {
+      el.setAttribute('aria-invalid', String(!!msg));
+      err.textContent = msg; err.hidden = !msg;
+    };
+
+    const update = () => {
+      const cs = cEls.map((e) => parseMoney(e.value));
+      const total = parseMoney(totalEl.value), over = parseMoney(overEl.value);
+      const mRaw = marginEl.value.trim();
+      const margin = mRaw === '' ? (marginEl.validity.badInput ? NaN : null) : Number(mRaw);
+      const badC = cs.map((v) => v !== null && Number.isNaN(v));
+      const sum = cs.reduce<number>((s, v) => s + (v !== null && !Number.isNaN(v) ? v : 0), 0);
+      const badTotal = total !== null && Number.isNaN(total);
+      const tooMany = !badTotal && total !== null && sum > total * 1.0000001;
+      cEls.forEach((e, i) => e.setAttribute('aria-invalid', String(badC[i])));
+      flag(totalEl, errC, badC.some(Boolean) || badTotal ? 'Type each amount in digits, like 300000 or 300k.' : tooMany ? 'Your three clients come to more than your total revenue. Check the figures.' : '');
+      const badMargin = margin !== null && !(margin >= 1 && margin <= 100);
+      flag(marginEl, errM, badMargin ? 'Type your gross margin as a number from 1 to 100.' : '');
+      const badOver = over !== null && Number.isNaN(over);
+      flag(overEl, errO, badOver ? 'Type the amount in digits, like 30000 or 30k.' : '');
+
+      const first = cs[0], ok = first !== null && !badC.some(Boolean) && total !== null && !badTotal && !tooMany && margin !== null && !badMargin && !badOver;
+      if (!ok) {
+        fig.hidden = shares.hidden = loss.hidden = true;
+        say.textContent = EMPTY_SAY;
+        return;
+      }
+
+      // the clients, biggest first
+      const vals = cs.map((v) => v ?? 0).sort((a, b) => b - a).filter((v, i) => v > 0 || i === 0);
+      const m = margin! / 100, T = total!;
+      const top = vals[0];
+      const topShare = top / T;
+      const topThree = vals.reduce((s, v) => s + v, 0) / T;
+
+      const figText = pct(topShare);
+      fig.textContent = figText;
+      fig.style.setProperty('--n', String(figText.length));
+      fig.hidden = false;
+      say.textContent = `of your revenue comes from your biggest client.` + (vals.length > 1 ? ` Your ${vals.length === 2 ? 'two' : 'three'} biggest together are ${pct(topThree)}.` : '');
+
+      rows.forEach((row, i) => {
+        const v = vals[i];
+        row.hidden = v === undefined;
+        if (v === undefined) return;
+        const s = v / T;
+        const n = Math.min(20, Math.max(1, Math.round(s * 20)));
+        row.querySelector('[data-share-cap]')!.textContent = `${names[i]}: ${pct(s)}`;
+        const marks = row.querySelector<HTMLElement>('[data-share-marks]')!;
+        marks.innerHTML = squares([['ink', n], ['empty', 20 - n]], i + 1);
+        marks.setAttribute('aria-label', `${names[i]}: ${n} of 20 squares in ink, about ${pct(s)} of your revenue.`);
+      });
+      shares.hidden = false;
+
+      // what losing the biggest would do
+      const gpLost = top * m;
+      gpEl.textContent = `If your biggest client left, you’d lose about ${money(gpLost)} of gross profit a year, ${pct(topShare)} of what you make.`;
+      if (over !== null) {
+        const after = (T - top) * m / over;
+        const today = T * m / over;
+        const gap = Math.max(0, (12 - after) * over);
+        monthsEl.textContent = `From your gross profit you can pay about ${months(today)} of overhead today, out of the 12 a year has. Without them you can pay about ${months(after)}.`
+          + (after < 12 ? ` You’d be about ${money(gap)} short over the year.` : ' You’d still pay all 12.');
+        const ink = Math.min(12, Math.max(0, Math.round(after)));
+        monthsMarks.innerHTML = squares([['ink', ink], ['empty', 12 - ink]], 9);
+        monthsMarks.setAttribute('aria-label', `Twelve squares for the months of the year. ${ink} are in ink: months of overhead you can still pay without your biggest client.`);
+        monthsWrap.hidden = false;
+      } else {
+        monthsWrap.hidden = true;
+      }
+      loss.hidden = false;
+      toolUse(TOOL, 'complete');
+    };
+
+    app.addEventListener('input', () => { toolUse(TOOL, 'start'); update(); });
+    // on leaving a money field, set it with commas
+    app.addEventListener('focusout', (ev) => {
+      const el = ev.target as HTMLInputElement;
+      if (!el.matches?.('[data-c], [data-total], [data-over]')) return;
+      const v = parseMoney(el.value);
+      if (v !== null && !Number.isNaN(v)) el.value = num(v);
+    });
+    update();
+  }
+</script>

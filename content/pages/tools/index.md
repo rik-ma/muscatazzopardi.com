@@ -2,8 +2,8 @@
 page: tools
 url: /tools
 browser-title: Tools for owners of B2B firms | Richard Muscat Azzopardi
-meta-description: Three short calculators for owners of B2B firms: the money your clients spend with competitors, what a discount or a price rise does to gross profit, and how much the firm depends on you.
-og-title: Three sums for the owner of a B2B firm.
+meta-description: Five short calculators for owners of B2B firms: the money your clients spend with competitors, what a discount or a price rise does to gross profit, how much the firm depends on you, how much rides on your biggest clients, and what is in the quotes nobody chased.
+og-title: Five sums for the owner of a B2B firm.
 # EDIT-THEN-SYNC. Prose master for src/pages/tools/index.astro.
 # The tools are in the footer only, never in the main menu.
 # Each tool has its own master in this folder.
@@ -11,7 +11,7 @@ og-title: Three sums for the owner of a B2B firm.
 
 # Tools
 
-Three sums you can do on your phone, with figures you already know. I don't ask for your email, and your figures stay in your browser.
+Five sums you can do on your phone, with figures you already know. I don't ask for your email, and your figures stay in your browser.
 
 ## Money on the table
 
@@ -24,3 +24,11 @@ How much more you'd have to sell to stand still after a discount, and how many c
 ## How much does the firm depend on you?
 
 Three numbers: who starts the conversation, who closes, and who your largest clients call first.
+
+## How much rides on your biggest clients?
+
+Your three biggest clients as a share of your revenue, and what losing the biggest one would do to your gross profit and to the months of overhead it pays.
+
+## What's in the quotes nobody chased?
+
+The proposals you sent in the last 18 months and never followed up: an estimate of the work sitting with buyers who already know your firm.

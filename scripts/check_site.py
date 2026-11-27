@@ -494,7 +494,7 @@ def check_tracking(b, base):
 
 
 def check_tools(b, base):
-    """The three owner tools: the sums, the zero states, tool_use and cta_click, the no-JS sum, and where the tools are linked."""
+    """The five owner tools: the sums, the zero states, tool_use and cta_click, the no-JS sum, and where the tools are linked."""
     def events(pg, name="tool_use"):
         return pg.evaluate("(n) => dataLayer.filter((e) => e.event === n).map(({tool, step, cta_location}) => [tool, step, cta_location].filter(Boolean).join(':'))", name)
 
@@ -550,7 +550,41 @@ def check_tools(b, base):
     record("tools", "the arrow keys move a slider by a tenth", text(pg, "[data-num='close'] output") == "30%", text(pg, "[data-num='close'] output"))
     record("tools", "no tool shows a score", not re.search(r"\bscore|out of (?:5|30|100)\b", norm(pg.evaluate("document.querySelector('main').innerText")), re.I))
 
-    for slug in ("money-on-the-table", "price-rise-and-discount", "owner-dependence"):
+    # client concentration: 400k of 1.2m at a 40% margin and 40k of overhead a month
+    pg.goto(base + "/tools/client-concentration"); pg.wait_for_timeout(300)
+    record("tools", "client concentration opens on its prompt, with no figure, no drawing and nothing sent", text(pg, "[data-say]").startswith("Fill in your biggest client") and text(pg, "[data-fig]") == "" and text(pg, "[data-shares]") == "" and events(pg) == [], text(pg, "[data-say]"))
+    pg.fill("#cc-c1", "400k"); pg.fill("#cc-total", "1200000"); pg.wait_for_timeout(100)
+    record("tools", "two fields are a start, not a result", text(pg, "[data-fig]") == "" and events(pg) == ["client-concentration:start"], str(events(pg)))
+    pg.fill("#cc-margin", "40"); pg.wait_for_timeout(100)
+    record("tools", "400k of 1.2m at a 40% margin reads 33%, 160,000 of gross profit, and tool_use complete is sent once", text(pg, "[data-fig]") == "33%" and "160,000" in text(pg, "[data-gp]") and events(pg) == ["client-concentration:start", "client-concentration:complete"] and text(pg, "[data-months-wrap]") == "", text(pg, "[data-fig]") + text(pg, "[data-gp]") + str(events(pg)))
+    pg.fill("#cc-c2", "150k"); pg.fill("#cc-c3", "100k"); pg.fill("#cc-over", "40000"); pg.wait_for_timeout(100)
+    sq = pg.evaluate("[...document.querySelectorAll('[data-share-marks]')].map(m => m.querySelectorAll('.sq-ink').length).concat([document.querySelectorAll('[data-months-marks] .sq-ink').length, document.querySelectorAll('[data-months-marks] .sq-empty').length])")
+    record("tools", "the clients are drawn as 7, 3 and 2 twentieths, and the months as 8 paid and 4 not", sq == [7, 3, 2, 8, 4] and "54%" in text(pg, "[data-say]") and "8 months" in text(pg, "[data-months]") and "160,000 short" in text(pg, "[data-months]"), str(sq) + text(pg, "[data-months]"))
+    pg.fill("#cc-c2", "900k"); pg.wait_for_timeout(100)
+    record("tools", "clients that come to more than the total are marked invalid and the figure goes", pg.evaluate("document.querySelector('#cc-total').getAttribute('aria-invalid')") == "true" and "more than your total" in text(pg, "#cc-err-c") and text(pg, "[data-fig]") == "", text(pg, "#cc-err-c"))
+    pg.fill("#cc-c2", "150k"); pg.fill("#cc-margin", "140"); pg.wait_for_timeout(100)
+    record("tools", "a gross margin over 100 is marked invalid and the figure goes", pg.evaluate("document.querySelector('#cc-margin').getAttribute('aria-invalid')") == "true" and text(pg, "[data-fig]") == "", text(pg, "#cc-err-m"))
+
+    # quotes gone quiet: 40 proposals, 25% won, 20k a deal, 60% of the rest never chased
+    pg.goto(base + "/tools/quotes-gone-quiet"); pg.wait_for_timeout(300)
+    record("tools", "quotes gone quiet opens on its prompt, with no figure and nothing sent", text(pg, "[data-say]") == "Fill in all four and you'll see it." and text(pg, "[data-fig]") == "" and events(pg) == [], text(pg, "[data-say]"))
+    pg.fill("#qq-n", "40"); pg.fill("#qq-w", "25"); pg.fill("#qq-d", "20k"); pg.wait_for_timeout(100)
+    record("tools", "three of four fields are not a result", text(pg, "[data-fig]") == "" and events(pg) == ["quotes-gone-quiet:start"], str(events(pg)))
+    pg.fill("#qq-q", "60"); pg.wait_for_timeout(100)
+    record("tools", "40 proposals, 25% won, 20k a deal and 60% unchased reads 360,000 in about 18 quotes, 90,000 back, and tool_use complete is sent", text(pg, "[data-fig]") == "360,000" and "about 18 quotes" in text(pg, "[data-say]") and "90,000" in text(pg, "[data-rest]") and events(pg) == ["quotes-gone-quiet:start", "quotes-gone-quiet:complete"], text(pg, "[data-fig]") + text(pg, "[data-say]") + str(events(pg)))
+    sq = pg.evaluate("['ink', 'gap', 'empty'].map(k => document.querySelectorAll('[data-marks] .sq-' + k).length)")
+    record("tools", "the proposals are drawn as 10 won, 18 nobody chased and 12 chased and lost, one square each", sq == [10, 18, 12] and text(pg, "[data-unit]") == "One square is one proposal", str(sq))
+    pg.fill("#qq-w", "140"); pg.wait_for_timeout(100)
+    record("tools", "a win rate over 100 is marked invalid, with a message, and the figure goes", pg.evaluate("document.querySelector('#qq-w').getAttribute('aria-invalid')") == "true" and "1 to 100" in text(pg, "#qq-err-w") and text(pg, "[data-fig]") == "", text(pg, "#qq-err-w"))
+    pg.fill("#qq-w", "100"); pg.wait_for_timeout(100)
+    record("tools", "a 100% win rate leaves nothing quiet and says so", text(pg, "[data-fig]") == "" and "nothing is sitting quiet" in text(pg, "[data-say]"), text(pg, "[data-say]"))
+    pg.fill("#qq-w", "25"); pg.fill("#qq-n", "100"); pg.wait_for_timeout(100)
+    record("tools", "past 40 proposals a square stands for several", text(pg, "[data-unit]") == "One square is about 3 proposals" and pg.evaluate("document.querySelectorAll('[data-marks] .sq').length") == 40, text(pg, "[data-unit]"))
+    pg.evaluate("() => { window.dataLayer.length = 0; document.addEventListener('click', (e) => e.preventDefault()); }")
+    pg.click('main a[href="/growth-levers#reactivation"]'); pg.wait_for_timeout(100)
+    record("tools", "/tools/quotes-gone-quiet links to the Reactivation lever and the link pushes cta_click with its location", events(pg, "cta_click") == ["tool-quotes-gone-quiet-lever"], str(events(pg, "cta_click")))
+
+    for slug in ("money-on-the-table", "price-rise-and-discount", "owner-dependence", "client-concentration", "quotes-gone-quiet"):
         pg.goto(f"{base}/tools/{slug}"); pg.wait_for_timeout(250)
         st = pg.evaluate("""() => { const m = document.querySelector('main'); const a = [...m.querySelectorAll('a[href="/work-with-me"]')];
             const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => { try { return JSON.parse(s.textContent)['@type']; } catch (e) { return 'bad'; } });
@@ -567,7 +601,7 @@ def check_tools(b, base):
     # no JS: the tool is hidden and the sum is on the page
     ctx = b.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844})
     pg = ctx.new_page()
-    for slug in ("money-on-the-table", "price-rise-and-discount", "owner-dependence"):
+    for slug in ("money-on-the-table", "price-rise-and-discount", "owner-dependence", "client-concentration", "quotes-gone-quiet"):
         pg.goto(f"{base}/tools/{slug}")
         st = pg.evaluate("[getComputedStyle(document.querySelector('.tool .app')).display, (document.querySelector('.tool .nojs') || {innerText: ''}).innerText]")
         record("tools", f"/tools/{slug}: with JavaScript off the inputs are hidden and the sum is written out", st[0] == "none" and "\u00f7" in st[1] and "JavaScript" in st[1], st[0] + " " + st[1][:60])
@@ -580,9 +614,9 @@ def check_tools(b, base):
     record("tools", "with reduced motion the squares are drawn at once", st == [0, True], str(st))
     ctx.close()
     sm = "".join(f.read_text(encoding="utf-8") for f in DIST.glob("sitemap-*.xml"))
-    record("tools", "the sitemap lists /tools and the three tools", all(f"/tools/{s}" in sm for s in ("", "money-on-the-table/", "price-rise-and-discount/", "owner-dependence/")))
+    record("tools", "the sitemap lists /tools and the five tools", all(f"/tools/{s}" in sm for s in ("", "money-on-the-table/", "price-rise-and-discount/", "owner-dependence/", "client-concentration/", "quotes-gone-quiet/")))
     live = (ROOT / "public" / "llms.txt").read_text(encoding="utf-8")
-    record("tools", "llms.txt lists /tools and the three tools", all(f"https://muscatazzopardi.com/tools/{s}" in live for s in ("", "money-on-the-table/", "price-rise-and-discount/", "owner-dependence/")))
+    record("tools", "llms.txt lists /tools and the five tools", all(f"https://muscatazzopardi.com/tools/{s}" in live for s in ("", "money-on-the-table/", "price-rise-and-discount/", "owner-dependence/", "client-concentration/", "quotes-gone-quiet/")))
 
 
 def check_levers_page(b, base):

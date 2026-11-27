@@ -167,20 +167,24 @@ newsletter), noindex, left out of the sitemap, `_headers` and llms.txt. It
 sells the Growth Levers Audit; the one ask is a 30-minute call via a form that
 posts to /api/contact (Turnstile action `contact`).
 
-**Owner tools (`/tools`, added 27 Nov 2026):** three calculators for owners, each its own page under
+**Owner tools (`/tools`, added 27 Nov 2026):** five calculators for owners, each its own page under
 `src/pages/tools/` on the shared shell `src/components/tools/ToolPage.astro` (the no-JavaScript sum and the close; the
 fields, sliders, unit marks and the large figure are styled in `tools/kit.css`, for anything inside `.kit`). The
 money-on-the-table table is its own component, `tools/MoneyTable.astro`, because `/growth-levers` shows it too; it ends
 with "Send this figure to someone at your firm" (the phone's share sheet, or a copy), which sends nothing to the site. Masters: `content/pages/tools/<slug>.md` and `index.md` (edit then sync).
 `money-on-the-table` (share of wallet, drawn as a table of squares), `price-rise-and-discount` (the old discount
 calculator's sums, both ways) and `owner-dependence` (the foundation's three numbers as tally strokes, grey for the
-owner and ink for the firm). Rules: the whole result shows at once and no tool asks for an email; nothing an owner
+owner and ink for the firm), `client-concentration` (the top three clients as rows of twenty squares, what losing the
+biggest does to gross profit and to the months of overhead paid, a row of twelve squares) and `quotes-gone-quiet` (the
+quotes nobody chased, one square a proposal: ink won, yellow nobody chased, outline chased and lost; it adds a second
+close link to `/growth-levers#reactivation` through `ToolPage`'s `extra` prop). Both new tools read money through
+`parseMoney` in `marks.ts` (250k, 1.2m). Rules: the whole result shows at once and no tool asks for an email; nothing an owner
 types leaves the browser; no currency sign (the price check runs on these routes); never show how the audit scores or
 weighs anything; every tool ends with what the numbers can't see and a text link to `/work-with-me`
 (`data-cta-location="tool-<slug>"`); no filled button. Each pushes `tool_use` `{tool, step}` (`start`, `complete`, and `share` on money on the table) from
 `src/scripts/tools/marks.ts`, which also draws the squares in the tally's hand. The tools are in the footer, the sitemap
 and llms.txt, never in the main nav. OG cards: `scripts/generate-og.py` reads each master's `og-title` line and writes
-`public/og/tools/<slug>-v2.png`. `check_site.py` runs `check_tools` on all three.
+`public/og/tools/<slug>-v2.png`. `check_site.py` runs `check_tools` on all five.
 
 ## How to add an essay
 
