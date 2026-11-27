@@ -17,4 +17,4 @@ Dateline: Updated November 2026
 
 **Thinking about.** AI. How AI can speed up the menial work we do on a daily basis to free us up to do far more thinking. And about how AI changes what buyers see before they ever speak to a company, and what that does to trust.
 
-**Life.** Building a house in Gozo, slowly. Running and hiking (or heading to the beach in summer) whenever I can, which in Gozo is most of the time. Both the house and the running are teaching me the same lesson about patience, which I resent.
+**Life.** Renovating a 400-year-old farmhouse in Gozo, slowly. Running and hiking (or heading to the beach in summer) whenever I can, which in Gozo is most of the time. Both the farmhouse and the running are teaching me the same lesson about patience, which I resent.

@@ -1,25 +1,98 @@
 ---
 // Home: the owner's problem. Copy master: content/pages/home.md, "Section: the problem".
+// The drawing is the section's second paragraph as one bar: what a client spends on work like yours, the part
+// that comes to you in ink and the rest on yellow, running off the page. Its three labels are the master's own
+// words (the bracket's line is lever 1 in src/data/levers.ts). The split carries no figure: nobody has measured it.
+import { line, stroke, block } from './hand';
+
+const YOU = 30; // the ink part's share of the drawing's width, in percent; an illustration, never a statistic
+const you = block(6, 994, 8, 92, 11, 3.2);
+const themTop = line(-4, 9, 1010, 8, 23, 6, 2.6);
+const themBottom = line(-4, 91, 1010, 92, 31, 6, 2.6);
+const span = line(4, 22, 1010, 20, 47, 6, 2.5);
+const tick = stroke(5, 4, 3, 44, 53, 1.5);
 ---
 
 <section class="problem" aria-labelledby="problem-h">
   <div class="wrap g">
-    <h2 id="problem-h" class="h sp head" style="--a:1;--n:8">How much money are you leaving on the table?</h2>
-    <div class="sp txt body" style="--a:8;--n:6">
+    <h2 id="problem-h" class="h sp head" style="--a:1;--n:13">How much money are you leaving on the table?</h2>
+    <div class="sp txt first" style="--a:1;--n:6">
       <p>You’ve done well without touching most of these levers. Owners tell me the list is obvious the first time they see it, and then they tell me nobody in the firm has ever worked through it in order.</p>
+    </div>
+  </div>
+
+  <div class="draw" data-draw role="img" aria-label="One bar for what your current clients spend on work like yours. A short part of it comes to you. The longer part goes to your competitors." style={`--you:${YOU}%`}>
+    <div class="all" aria-hidden="true">
+      <p class="what">What your current clients spend on work like yours</p>
+      <svg class="span" viewBox="0 0 1000 48" preserveAspectRatio="none"><path d={tick} /><path d={span} /></svg>
+    </div>
+    <div class="bar" aria-hidden="true">
+      <div class="part you">
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path class="ink" d={you} /></svg>
+        <span class="lbl">Comes to you</span>
+      </div>
+      <div class="part them">
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none"><rect class="fill" x="-10" y="9" width="1030" height="82" /><path d={themTop} /><path d={themBottom} /></svg>
+        <span class="lbl">Goes to your competitors</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap g">
+    <div class="sp second" style="--a:6;--n:8">
       <p>The quickest money is usually with the clients you already have. Whatever they spend on work like yours that doesn’t come to you goes to your competitors.</p>
     </div>
   </div>
 </section>
 
 <style>
-  .problem { padding-block: var(--s-14) var(--s-15); }
-  .head { font-size: clamp(44px, 6.4vw, 92px); align-self: start; }
-  .body { align-self: end; font-size: 22px; line-height: 1.5; }
-  .body p + p { margin-top: var(--s-5); }
-  @media (max-width: 1059px) { .body { margin-top: var(--s-7); } }
+  /* double air above: the question opens the page's second act */
+  .problem { padding-block: 200px var(--s-16); overflow-x: clip; }
+  .head { font-size: clamp(64px, 7.5vw, 108px); line-height: 0.94; max-width: 12em; }
+  .first { margin-top: var(--s-10); font-size: 22px; line-height: 1.5; }
+  .second { margin-top: var(--s-12); font-family: var(--font-text); font-size: 34px; line-height: 1.28; letter-spacing: -0.005em; text-wrap: pretty; }
+
+  /* the one break in the grid: the drawing starts on the left margin and runs off the right edge of the page */
+  .draw { margin-top: var(--s-14); padding-left: max(var(--m), calc((100% - 1280px) / 2)); }
+  .draw svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .draw svg path, .draw svg rect { vector-effect: non-scaling-stroke; }
+  .what { font-family: var(--font-label); font-weight: 600; font-size: 19px; line-height: 1.25; padding-right: var(--m); }
+  .span { height: 40px; margin-top: var(--s-2); }
+  .bar { display: flex; height: 168px; margin-top: var(--s-2); }
+  .part { position: relative; min-width: 0; display: flex; align-items: center; }
+  .part svg { position: absolute; inset: 0; }
+  .you { flex: 0 0 var(--you); color: var(--paper); }
+  .them { flex: 1; }
+  .ink { fill: var(--ink); }
+  .fill { fill: var(--accent); stroke: none; }
+  .lbl { position: relative; font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 44px; line-height: 0.98; letter-spacing: -0.005em; word-spacing: 0.06em; padding-inline: var(--s-7); }
+
+  /* drawn once when the bar scrolls into view; src/scripts/draw.ts marks it .pre, then swaps that for .in; without script the bar is there from the start */
+  @media (prefers-reduced-motion: no-preference) {
+    .draw:global(.in) .all { transition: opacity 1ms steps(1, end); }
+    .draw:global(.in) .you { transition: clip-path 260ms steps(5, end) 120ms; }
+    .draw:global(.in) .them { transition: clip-path 400ms steps(8, end) 420ms; }
+    .draw:global(.pre) .all { opacity: 0; }
+    .draw:global(.pre) .part { clip-path: inset(-12px 100% -12px 0); }
+    .draw:global(.in) .part { clip-path: inset(-12px 0 -12px -12px); }
+  }
+
+  @media (max-width: 1059px) {
+    .first { margin-top: var(--s-8); }
+    .second { font-size: 28px; }
+    .bar { height: 132px; }
+    .lbl { font-size: 34px; padding-inline: var(--s-5); }
+  }
   @media (max-width: 759px) {
-    .problem { padding-block: var(--s-11) var(--s-12); }
-    .body { font-size: 20px; }
+    .problem { padding-block: var(--s-15) var(--s-13); }
+    .head { font-size: clamp(46px, 13.4vw, 64px); }
+    .first { font-size: 20px; }
+    .draw { margin-top: var(--s-11); --you: 34% !important; }
+    .what { font-size: 17px; max-width: 17em; }
+    .span { height: 32px; }
+    .bar { height: 148px; }
+    .draw svg { stroke-width: 4; }
+    .lbl { font-stretch: 100%; font-weight: 700; font-size: 19px; line-height: 1.15; letter-spacing: 0; word-spacing: 0; padding-inline: var(--s-4) var(--s-3); }
+    .second { margin-top: var(--s-10); font-size: 24px; line-height: 1.3; }
   }
 </style>

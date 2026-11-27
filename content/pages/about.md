@@ -11,7 +11,7 @@ meta-description: Richard Muscat Azzopardi is a Fractional Chief Growth Officer,
 
 # About me
 
-Hi, I'm Rik. I'm a fractional chief growth officer. Owners of established B2B firms bring me in to find where the firm can grow and to write the plan for building that growth, and I can stay on to deliver it with their team. Most of them are in the US and the UK, and you can read [how that works](/work-with-me).
+Hi, I'm Rik. I'm a fractional chief growth officer. Owners of established B2B firms bring me in to find where the firm can grow and to write the plan for building that growth, and I can stay on to deliver it with their team. Most of them are in the US and the UK. You can read [how I work with them](/work-with-me).
 
 I also run [Switch](https://switch.com.mt), a B2B brand consultancy, with my brother Ed. We took it from a 360° agency serving every kind of client in Malta to a consultancy with clients mostly in the UK and the US, on a four-day week with a fully remote team. Our retainers now regularly run at four times the old monthly fee.
 
@@ -19,7 +19,7 @@ I've been a Vistage member since 2018 and a Vistage Chair since 2023, so I spend
 
 ## Growth and **kindness** are not a trade-off.
 
-Every growth lever needs someone to say yes, and the levers you can keep pulling leave that person no worse off. When I help an owner raise a price, the client gets notice, a reason and a named person to call. Switch is my working proof, and I wrote about what kindness has cost us there and what we've got back in [You can run a successful business with kindness](/writing/kindness).
+Every growth lever needs someone to say yes, and the levers you can keep pulling leave that person no worse off. When I help an owner raise a price, the client gets notice, a reason and a named person to call. Switch is my working proof, and I wrote about what kindness has cost us there and what we've gotten back in [You can run a successful business with kindness](/writing/kindness).
 
 ## Away from work
 

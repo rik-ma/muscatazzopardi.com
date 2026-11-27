@@ -20,7 +20,7 @@ The owners asked me for help with their marketing. In the audit, their leaders a
 
 When I recounted their billing, advice came to 5% of fees by department code and about a third by what the work involved: the firm was giving most of its advice away. In their quote book I found 29 proposals to existing clients in nine months, and more than eight in ten of them had converted.
 
-The partners chose four advisory areas to grow, each with a lead, and five industries to focus on. We’re working to a draft target of 48 proposals to existing clients in 2027. I work with the managing partner and the COO every month.
+The partners chose four advisory areas to grow, each with a lead, and five industries to focus on. I work with the managing partner and the COO every month.
 
 ## From a generic agency chosen on price to retainers four times the size
 
@@ -50,4 +50,4 @@ When I started as their fractional chief growth officer two years ago, they were
 
 Together we chose two markets to focus on, built their visibility in both, and turned what they do into a product and a service that are much easier to sell and to tell apart from competitors.
 
-At an event in one of those markets I set up a short session for them with 12 people from the industry. Six of the twelve booked meetings afterwards.
+At an event in one of those markets I set up a short session for them with 12 people from the industry. Six of the twelve booked meetings afterward.

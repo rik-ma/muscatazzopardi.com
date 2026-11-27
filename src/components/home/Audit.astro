@@ -1,25 +1,126 @@
 ---
-// Home: the offer, on ink. Copy master: content/pages/home.md, "Section: the audit".
+// Home: the offer. Copy master: content/pages/home.md, "Section: the audit".
+// The drawing is the audit as one line, in the tally's hand: the three places I look, and the week by which each is done (names and
+// weeks from content/pages/work-with-me.md; they are points on one line, not three phases that add up), the building plan on yellow, then a dotted line for staying on.
+// The line runs left to right on wide screens and top to bottom on a phone.
 import Button from '../Button.astro';
+import { line, stroke } from './hand';
+
+// weeks from the Work with me master: about three; four to five; five to six. Each part ends at the middle of its range.
+const parts = [
+  { name: 'The inside', weeks: 'By week 3', end: 3 },
+  { name: 'The market', weeks: 'By week 4 or 5', end: 4.5 },
+  { name: 'The clients', weeks: 'By week 5 or 6', end: 5.5 },
+];
+const TOTAL = parts[parts.length - 1].end;
+const cols = parts.map((p, i) => `${p.end - (i ? parts[i - 1].end : 0)}fr`).join(' ');
+const marks = [0, ...parts.map((p) => p.end)].map((w) => Math.min(996, Math.max(4, (w / TOTAL) * 1000)));
+// across (wide): a 1000 x 60 box; down (phone): a 60 x 1000 box
+const across = [line(4, 30, 996, 31, 71, 7, 2.2), ...marks.map((x, i) => stroke(x + 1, 2, x - 1, 58, 80 + i, 1.2))];
+const down = [line(30, 4, 29, 996, 72, 7, 2.2), ...marks.map((y, i) => stroke(8, y - 1, 52, y + 1, 90 + i, 1.2))];
+const dotsAcross = line(0, 30, 1000, 31, 75, 3, 2);
+const dotsDown = line(30, 0, 29, 1000, 76, 3, 2);
 ---
 
-<section class="audit on-ink" aria-labelledby="audit-h">
-  <div class="wrap g">
-    <h2 id="audit-h" class="h sp head" style="--a:1;--n:9">Start with a Growth Levers Audit and a building plan.</h2>
-    <div class="sp txt body" style="--a:1;--n:7">
-      <p>I go through your quotes and your billing, and I look at your firm the way a buyer does, next to your competitors. Within six weeks you have my findings and a building plan, with the first lever to pull, an owner for every action and the figures we’ll watch. Your team can run the plan without me, or I can stay on as your fractional chief growth officer and deliver it with them.</p>
-      <p class="act"><Button href="/work-with-me" data-cta-location="home-audit">See how the audit works</Button></p>
+<section class="audit" aria-labelledby="audit-h">
+  <div class="wrap">
+    <h2 id="audit-h" class="h head">Start with a Growth Levers Audit and a building plan.</h2>
+
+    <p class="pick txt">You choose how far I look.</p>
+
+    <div class="tl" data-draw role="img" aria-label="One line for the audit. I finish the inside by week 3, the market by week 4 or 5 and the clients by week 5 or 6. You then have the building plan, and a dotted line shows that I can stay on.">
+      <div class="track" style={`--cols:${cols}`} aria-hidden="true">
+        <svg class="ln across" viewBox="0 0 1000 60" preserveAspectRatio="none">{across.map((d) => <path d={d} />)}</svg>
+        <svg class="ln down" viewBox="0 0 60 1000" preserveAspectRatio="none">{down.map((d) => <path d={d} />)}</svg>
+        {parts.map((p) => (
+          <div class="part">
+            <span class="h nm">{p.name}</span>
+            <span class="lab wk">{p.weeks}</span>
+          </div>
+        ))}
+      </div>
+      <p class="plan" aria-hidden="true"><span class="h">The building plan</span></p>
+      <div class="stay" aria-hidden="true">
+        <svg class="ln across" viewBox="0 0 1000 60" preserveAspectRatio="none"><path class="dots" d={dotsAcross} /></svg>
+        <svg class="ln down" viewBox="0 0 60 1000" preserveAspectRatio="none"><path class="dots" d={dotsDown} /></svg>
+        <span class="lab on">I can stay on</span>
+      </div>
+    </div>
+
+    <div class="g foot">
+      <div class="sp txt body" style="--a:1;--n:8">
+        <p>I go through your quotes and your billing, and I look at your firm the way a buyer does, next to your competitors. Within six weeks you have my findings and a building plan, with the first lever to pull, an owner for every action and the figures we’ll watch. Your team can run the plan without me, or I can stay on as your fractional chief growth officer and deliver it with them.</p>
+      </div>
+      <p class="sp act" style="--a:10;--n:4"><Button href="/work-with-me" data-cta-location="home-audit">See how the audit works</Button></p>
     </div>
   </div>
 </section>
 
 <style>
-  .audit { padding-block: var(--s-15); }
-  .head { font-size: clamp(44px, 6.4vw, 92px); }
-  .body { margin-top: var(--s-9); font-size: 22px; line-height: 1.5; }
-  .act { margin-top: var(--s-8); }
+  .audit { padding-block: var(--s-16) var(--s-16); }
+  .head { font-size: clamp(44px, 6.4vw, 92px); max-width: 11em; }
+  .foot { margin-top: var(--s-13); align-items: end; }
+  .body { font-size: 22px; line-height: 1.5; }
+  .act { justify-self: end; }
+
+  .pick { margin-top: var(--s-8); font-size: 24px; line-height: 1.4; }
+  .tl { margin-top: var(--s-9); display: flex; align-items: stretch; }
+  .ln { position: absolute; display: block; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .ln path { vector-effect: non-scaling-stroke; }
+  .ln.down { display: none; }
+  .ln.across { left: 0; top: calc(50% - 40px); width: 100%; height: 80px; }
+  .dots { stroke-dasharray: 0.1 16; }
+
+  .track { position: relative; flex: 5.5; display: grid; grid-template-columns: var(--cols); height: 210px; }
+  .part { position: relative; min-width: 0; }
+  .nm, .wk { position: absolute; white-space: nowrap; }
+  .nm { left: var(--s-4); bottom: calc(50% + 46px); font-size: 30px; }
+  .wk { right: var(--s-3); top: calc(50% + 46px); color: var(--soft); }
+  .plan { flex: none; align-self: center; display: flex; align-items: center; background: var(--accent); min-height: 132px; padding: var(--s-5) var(--s-7); margin-left: var(--s-4); }
+  .plan span { font-size: 40px; max-width: 5em; }
+  .stay { position: relative; flex: 1.1; min-width: 0; margin-left: var(--s-4); }
+  .on { position: absolute; left: var(--s-3); bottom: calc(50% + 46px); font-weight: 600; font-size: 19px; white-space: nowrap; }
+
+  /* the line runs once, left to right (top to bottom on a phone); src/scripts/draw.ts marks it .pre, then swaps that for .in */
+  @media (prefers-reduced-motion: no-preference) {
+    .tl:global(.in) .track { transition: clip-path 520ms steps(11, end); clip-path: inset(-20px 0 -20px -20px); }
+    .tl:global(.pre) .track { clip-path: inset(-20px 100% -20px -20px); }
+    .tl:global(.in) .plan { transition: opacity 1ms steps(1, end) 560ms; }
+    .tl:global(.in) .stay { transition: clip-path 240ms steps(5, end) 620ms; clip-path: inset(-20px 0 -20px 0); }
+    .tl:global(.pre) .plan { opacity: 0; }
+    .tl:global(.pre) .stay { clip-path: inset(-20px 100% -20px 0); }
+  }
+
+  @media (max-width: 1199px) {
+    .tl { flex-direction: column; margin-top: var(--s-8); }
+    .ln.across { display: none; }
+    .ln.down { display: block; left: 0; top: 0; width: 60px; height: 100%; }
+    .track { flex: none; height: 380px; grid-template-columns: none; grid-template-rows: var(--cols); }
+    .part { display: flex; flex-direction: column; row-gap: var(--s-1); padding: 0 0 0 76px; margin-top: -6px; }
+    .nm, .wk, .on { position: static; }
+    .nm { font-size: 30px; }
+    .plan { align-self: flex-start; margin: var(--s-3) 0 0 0; min-height: 0; padding: var(--s-5) var(--s-6); }
+    .plan span { max-width: none; font-size: 30px; }
+    .stay { flex: none; height: 120px; display: flex; align-items: center; margin: var(--s-3) 0 0 0; padding-left: 76px; }
+    .foot > .body, .foot > .act { grid-column: 1 / -1; }
+    .foot > .act { justify-self: start; margin-top: var(--s-8); }
+    .foot { margin-top: var(--s-11); }
+  }
+  /* between the phone and the wide screen the line stands beside the paragraph */
+  @media (min-width: 760px) and (max-width: 1199px) {
+    .audit > .wrap { display: grid; grid-template-columns: 5fr 7fr; column-gap: var(--s-9); align-items: end; }
+    .head, .pick { grid-column: 1 / -1; }
+    .foot { display: block; }
+  }
+  @media (max-width: 1199px) and (prefers-reduced-motion: no-preference) {
+    .tl:global(.in) .track { clip-path: inset(-20px -20px 0 -20px); }
+    .tl:global(.pre) .track { clip-path: inset(-20px -20px 100% -20px); }
+    .tl:global(.in) .stay { clip-path: inset(0 -20px 0 -20px); }
+    .tl:global(.pre) .stay { clip-path: inset(0 -20px 100% -20px); }
+  }
   @media (max-width: 759px) {
-    .audit { padding-block: var(--s-11); }
-    .body { margin-top: var(--s-7); font-size: 20px; }
+    .audit { padding-block: var(--s-13) var(--s-14); }
+    .body { font-size: 20px; }
+    .ln { stroke-width: 4; }
   }
 </style>
