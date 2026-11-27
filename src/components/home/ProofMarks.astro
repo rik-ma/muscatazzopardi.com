@@ -1,0 +1,101 @@
+---
+// Home: the three short stories, from src/data/stories.ts, on ink (home/Proof.astro is the plain version, which /cannabis uses). Each number is type, and beside it the same
+// number is counted out in unit marks on one grid of twelve: 24 of the 29 proposals (the floor of "over 80%"),
+// one fee against four, 6 of the 12 buyers. Empty marks stay as outlines so the count reads (the report's unit chart).
+// The first story's one-line note is the home master's own wording (content/pages/home.md), not stories.ts's longer figureNote.
+import { stories } from '../../data/stories';
+const notes: Record<number, string> = { 0: 'of their 29 proposals to existing clients converted.' };
+
+const PROPOSALS = 29, CONVERTED = 24; // "over 80%" of 29 is at least 24
+const BUYERS = 12, BOOKED = 6;
+const FEE = 4; // the new retainer, in old monthly fees
+const alt = [
+  `${PROPOSALS} squares, one for each proposal, at least ${CONVERTED} of them solid.`,
+  `Two bars. The old monthly fee is one block long. Our retainers now are ${FEE} blocks long.`,
+  `${BUYERS} squares, one for each buyer, ${BOOKED} of them solid.`,
+];
+---
+
+<section class="proof on-ink" aria-labelledby="proof-h">
+  <div class="wrap">
+    <h2 id="proof-h" class="h head">What changed in three firms.</h2>
+    <ul class="list">
+      {stories.map((s, i) => (
+        <li class="g row">
+          <div class="sp say" style="--a:1;--n:5">
+            <p class="d fig">{s.figure}</p>
+            {notes[i] && <p class="note">{notes[i]}</p>}
+            <p class="txt copy">{s.short}</p>
+          </div>
+          <div class="sp pic" style="--a:7;--n:7" data-draw role="img" aria-label={alt[i]}>
+            {i === 0 && (
+              <div class="units" aria-hidden="true">
+                {Array.from({ length: PROPOSALS }, (_, k) => <i class:list={{ f: k < CONVERTED }} style={`--k:${k}`} />)}
+              </div>
+            )}
+            {i === 1 && (
+              <div class="bars" aria-hidden="true">
+                <p class="lab key">The old monthly fee</p>
+                <div class="units"><i class="f seg" style="--k:0" /></div>
+                <p class="lab key">Our retainers now</p>
+                <div class="units">{Array.from({ length: FEE }, (_, k) => <i class="f seg" style={`--k:${k * 3 + 4}`} />)}</div>
+              </div>
+            )}
+            {i === 2 && (
+              <div class="units" aria-hidden="true">
+                {Array.from({ length: BUYERS }, (_, k) => <i class:list={{ f: k < BOOKED }} style={`--k:${k * 3}`} />)}
+              </div>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .proof { padding-block: var(--s-15) var(--s-16); }
+  .head { font-size: clamp(40px, 4.6vw, 64px); }
+  .list { margin-top: var(--s-14); }
+  .row { align-items: start; }
+  .row + .row { margin-top: var(--s-15); }
+  .fig { font-size: 136px; line-height: 0.84; white-space: nowrap; }
+  .note { font-family: var(--font-label); font-weight: 600; font-size: 22px; line-height: 1.3; margin-top: var(--s-4); max-width: 20em; }
+  .copy { font-size: 21px; line-height: 1.5; margin-top: var(--s-5); max-width: 24em; }
+
+  /* one grid of twelve for all three: a square is one unit, a fee is three units long */
+  .pic { container-type: inline-size; --gap: 8px; --u: calc((100cqw - 11 * var(--gap)) / 12); padding-top: var(--s-2); }
+  .units { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
+  .units i { display: block; height: var(--u); border: 1px solid var(--accent-2); }
+  .units i.f { background: var(--paper); border-color: var(--paper); }
+  .units i.seg { grid-column: span 3; }
+  .key { margin-bottom: var(--s-3); font-size: 17px; }
+  .units + .key { margin-top: var(--s-7); }
+
+  /* the filled marks step in one at a time, once; src/scripts/draw.ts marks it .pre, then swaps that for .in */
+  @media (prefers-reduced-motion: no-preference) {
+    .pic:global(.pre) i.f { background: transparent; border-color: var(--accent-2); }
+    .pic:global(.in) i.f { animation: fill 1ms steps(1, end) backwards; animation-delay: calc(var(--k) * 28ms + 80ms); }
+  }
+  @keyframes fill { from { background: transparent; border-color: var(--accent-2); } }
+
+  @media (max-width: 1199px) {
+    /* the 62% figure no longer fits its columns: 74% at a size under 110 */
+    .fig { font-stretch: var(--stretch-head); font-size: clamp(72px, 8.6vw, 104px); line-height: 0.9; letter-spacing: -0.005em; }
+  }
+  @media (max-width: 899px) {
+    .row > .say, .row > .pic { grid-column: 1 / -1; }
+    .pic { margin-top: var(--s-9); padding-top: 0; }
+    .copy { max-width: 62ch; }
+  }
+  @media (max-width: 759px) {
+    .proof { padding-block: var(--s-13) var(--s-14); }
+    .list { margin-top: var(--s-11); }
+    .row + .row { margin-top: var(--s-14); }
+    .fig { font-size: clamp(72px, 23vw, 96px); }
+    .note { font-size: 20px; }
+    .copy { font-size: 20px; }
+    .pic { --gap: 5px; margin-top: var(--s-7); }
+    .key { font-size: 16px; }
+  }
+</style>

@@ -1,12 +1,14 @@
 ---
 // Home. Copy master: content/pages/home.md (the words below are its words). Lever names and lines come from src/data/levers.ts
-// through LeverBar; proof from src/data/stories.ts through home/Proof.
+// through LeverBar; proof from src/data/stories.ts through home/ProofMarks
+// (home/Proof is the plain version, which /cannabis uses). The drawings under the lever bar are complete in
+// the HTML; src/scripts/draw.ts plays each one once as it scrolls into view.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getEntry } from 'astro:content';
 import Banner from '../components/Banner.astro';
 import LeverBar from '../components/LeverBar.astro';
 import Problem from '../components/home/Problem.astro';
-import Proof from '../components/home/Proof.astro';
+import ProofMarks from '../components/home/ProofMarks.astro';
 import Audit from '../components/home/Audit.astro';
 import Writing from '../components/home/Writing.astro';
 
@@ -31,11 +33,14 @@ const essay = await getEntry('writing', 'commodities');
   <main id="main">
     <LeverBar />
     <Problem />
-    <Proof />
+    <ProofMarks />
     <Audit />
     {essay && <Writing href="/writing/commodities" title={essay.data.title} description={essay.data.description} />}
   </main>
 
+  <script>
+    import '../scripts/draw';
+  </script>
 
 </BaseLayout>
 

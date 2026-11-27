@@ -1,26 +1,49 @@
 ---
-// Home: the one essay. Title and description come from the essay itself (content/essays/commodities.md).
+// Home: the one essay, as a cover. Yellow ground, the tally as the masthead, the essay's own title at display size.
+// Title and description come from the essay itself (content/essays/commodities.md).
 import TextLink from '../TextLink.astro';
+import Tally from '../Tally.astro';
 interface Props { href: string; title: string; description: string }
 const { href, title, description } = Astro.props;
 ---
 
-<section class="writing" aria-labelledby="writing-h">
+<section class="writing on-yellow" aria-labelledby="writing-h">
   <div class="wrap">
-    <p id="writing-h" class="lead txt">If you read one essay of mine, read this one.</p>
-    <a class="essay" href={href}><span class="h ttl">{title}</span></a>
-    <p class="desc txt">{description}</p>
-    <p class="more"><TextLink href="/writing">More essays</TextLink></p>
+    <div class="mast">
+      <p class="lead txt">If you read one essay of mine, read this one.</p>
+      <Tally size="head" class="mark" />
+    </div>
+    <h2 id="writing-h" class="ttl"><a class="essay" href={href}>{title}</a></h2>
+    <div class="g base">
+      <p class="sp desc txt" style="--a:1;--n:6">{description}</p>
+      <p class="sp more" style="--a:10;--n:4"><TextLink href="/writing">More essays</TextLink></p>
+    </div>
   </div>
 </section>
 
 <style>
-  .writing { padding-block: 240px var(--s-15); }
+  .writing { padding-block: var(--s-14) var(--s-15); }
+  .mast { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-8); }
   .lead { font-size: 24px; line-height: 1.4; }
-  .essay { display: block; margin-top: var(--s-5); text-decoration: none; }
-  .ttl { display: block; font-size: clamp(40px, 5.4vw, 76px); max-width: 15em; }
-  .essay:hover .ttl { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 0.1em; }
-  .desc { margin-top: var(--s-6); font-size: 20px; line-height: 1.5; color: var(--soft); }
-  .more { margin-top: var(--s-4); }
-  @media (max-width: 759px) { .writing { padding-block: var(--s-12) var(--s-11); } .lead { font-size: 21px; } }
+  .mast :global(.mark) { width: 148px; flex: none; }
+  .ttl { margin-top: var(--s-15); font-family: var(--font-display); font-stretch: var(--stretch-display); font-weight: 800; font-size: clamp(110px, 10.6vw, 152px); line-height: 0.88; letter-spacing: -0.012em; word-spacing: 0.06em; text-wrap: balance; }
+  .essay { color: inherit; text-decoration: none; }
+  .essay:hover { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.08em; }
+  .base { margin-top: var(--s-13); align-items: end; }
+  .desc { font-size: 22px; line-height: 1.45; }
+  .more { justify-self: end; }
+  @media (max-width: 1059px) {
+    .ttl { font-stretch: var(--stretch-head); font-size: clamp(56px, 9.6vw, 100px); line-height: 0.92; letter-spacing: -0.005em; margin-top: var(--s-13); }
+    .base > .desc { grid-column: 1 / span 9; }
+    .base > .more { grid-column: 1 / -1; justify-self: start; margin-top: var(--s-5); }
+  }
+  @media (max-width: 759px) {
+    .writing { padding-block: var(--s-11) var(--s-12); }
+    .lead { font-size: 21px; max-width: 11em; }
+    .mast :global(.mark) { width: 96px; }
+    .ttl { font-size: clamp(50px, 14.6vw, 64px); margin-top: var(--s-12); }
+    .base { margin-top: var(--s-9); }
+    .base > .desc { grid-column: 1 / -1; }
+    .desc { font-size: 20px; }
+  }
 </style>
