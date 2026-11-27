@@ -2,6 +2,7 @@
 // Growth Levers. Copy master: content/pages/growth-levers.md (the words on this page are its words).
 // Names, lines, groups, cross-cutters, choices and the foundation come from src/data/levers.ts, never from this file;
 // what the page adds about each lever is in src/data/lever-details.ts.
+// Two drawings in one hand: the Table (the money) and Reach (the distance, and the page's mark beside the byline).
 // Second pass (27 Nov 2026): the argument, the reader's own figure, the proof and the ask come first; the ten levers
 // follow as one list a reader can compare and open. The Table (components/levers/Table.astro) is the money, and the
 // same squares run through the calculator (components/tools/MoneyTable.astro), the plants and the three numbers.
@@ -10,6 +11,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import TextLink from '../components/TextLink.astro';
 import Table from '../components/levers/Table.astro';
+import Reach from '../components/levers/Reach.astro';
 import MoneyOnTable from '../components/levers/MoneyOnTable.astro';
 import ProofStrip from '../components/levers/ProofStrip.astro';
 import Distance from '../components/levers/Distance.astro';
@@ -48,7 +50,7 @@ const send = `mailto:?subject=${encodeURIComponent('Ten ways a B2B firm grows')}
           <Table view="row" draw label="One row of six squares. Two are solid: work this client buys from you. Four are outlined on yellow: work they buy from someone else." />
           <p class="h six">One client. Six things you sell. They buy two.</p>
           <p class="txt key">A solid square is work this client buys from you. They buy the four on yellow from someone else.</p>
-          <p class="by"><b>Richard Muscat Azzopardi</b><br />Fractional Chief Growth Officer</p>
+          <div class="who"><Reach layout="mark" class="mark" /><p class="by"><b>Richard Muscat Azzopardi</b><br />Fractional Chief Growth Officer</p></div>
           <p class="act"><Button href="/work-with-me" data-cta-location="growth-levers-top">See how the audit works</Button></p>
         </div>
       </div>
@@ -102,7 +104,9 @@ const send = `mailto:?subject=${encodeURIComponent('Ten ways a B2B firm grows')}
   h1 { font-size: clamp(44px, 7.2vw, 104px); line-height: 0.96; }
   .intro .txt { font-size: 22px; line-height: 1.5; }
   .intro .txt p + p { margin-top: var(--s-4); }
-  .by { margin-top: var(--s-6); font-family: var(--font-label); font-weight: 500; font-size: 18px; line-height: 1.35; }
+  .who { margin-top: var(--s-6); display: flex; align-items: center; gap: var(--s-4); --mark-stroke: 2px; }
+  .who :global(.mark) { width: 64px; flex: none; }
+  .by { font-family: var(--font-label); font-weight: 500; font-size: 18px; line-height: 1.35; }
   .by b { font-weight: 700; }
   .act { margin-top: var(--s-5); }
   .one .six { margin-top: var(--s-6); font-size: clamp(30px, 3.4vw, 48px); }

@@ -135,14 +135,18 @@ figure, the proof and the ask first, then the ten levers as a list to compare. O
 gets, name and title, one row of six squares), money on the table (six clients, "19 of 36", then the calculator from
 `/tools`, embedded as the same component, `src/components/tools/MoneyTable.astro`, and the first ask), three proof
 stories on ink from `stories.ts` (`levers/ProofStrip.astro`) and the second ask, who has to say yes (`Distance.astro`:
-ten level strokes with their names), the ten levers (`TenLevers.astro`: one `<details>` each, with its own address such as
+Reach, with the names in a key under it), the ten levers (`TenLevers.astro`: one `<details>` each, with its own address such as
 `#account-growth`; closed it shows "Start with" and "Wrong lever when", open it shows the line, the parts and the
 Brackwell example; Account growth is open at the start), the four that cut across, the three numbers, how the work runs,
 what your numbers might mean, the kindness line and the close. Rules that hold the page together:
 - One color meaning in every drawing: ink is yours, yellow is money that isn't yours yet, grey is the owner's hand or a
   client who went quiet. Every drawing explains something; none is there to fill a column.
-- The drawings share one hand (`src/components/levers/`): `Table.astro` (geometry in `table.ts`) and `Units.astro` are on
-  the page. `Reach.astro` (the fanned strokes) and `LeverMark.astro` are off the page and kept for the book and slides.
+- Two drawings in one hand are the page's identity, by Richard's choice (`src/components/levers/`): the Table
+  (`Table.astro`, geometry in `table.ts`, with `Units.astro` counting in its squares) is the money, and Reach
+  (`Reach.astro`) is the distance and the page's mark. Reach's `fan` and `phone` layouts set nothing at an angle: a number
+  stands level at the end of each stroke, the three groups are named once on the ground line and the four arcs once at
+  the left edge. Its `mark` layout sits beside the byline. Never replace Reach with a chart. `LeverMark.astro` is off the
+  page and kept for the book.
 - What the page says about each lever beyond `levers.ts` is in `src/data/lever-details.ts`. Its public and private line is
   framework v2.2, section 11: parts, questions, the bridge and one worked example are public; how one lever is chosen
   over another, the weighting and the finance work are not. There is no "best when" column for that reason.

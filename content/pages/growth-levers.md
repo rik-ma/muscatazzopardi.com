@@ -34,7 +34,7 @@ One client. Six things you sell. They buy two.
 
 A solid square is work this client buys from you. They buy the four on yellow from someone else.
 
-Name and title: Richard Muscat Azzopardi, Fractional Chief Growth Officer
+Name and title, beside the small Reach mark: Richard Muscat Azzopardi, Fractional Chief Growth Officer
 
 Button: See how the audit works → /work-with-me
 
@@ -84,9 +84,11 @@ Revenue grows when a person agrees to something. So I ask two questions about ev
 
 The ten levers run in order of distance to that person. The further away they stand, the more proof they need, so each step outward tends to cost more and take longer. That's my experience, and no study of firms this size proves it.
 
-Drawing: ten level strokes with the lever's name beside each, three short for Deepen (people who already know your firm), five longer for Widen (new buyers for what you already sell), two full length for Transform (something new).
+Drawing (Reach): ten strokes fanned from one point, three short, five longer, two long, with a number at the end of each. Along the ground line: Deepen, Widen, Transform. At the left edge, one word for each of the four arcs: Chosen, Won, Delivered, Kept.
 
-Under the drawing: Near. Far from the person who says yes.
+Key under the drawing: Deepen, people who already know your firm (1 to 3). Widen, new buyers for what you already sell (4 to 8). Transform, something new (9 and 10). Each name links to its lever.
+
+Four arcs cross every stroke: a buyer chooses you, you win the work, you deliver it, you keep the client. The square at the pivot is the second question.
 
 ## The ten levers
 

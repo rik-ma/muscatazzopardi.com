@@ -1,87 +1,71 @@
 ---
 // Growth Levers, section 4: who has to say yes. Copy master: content/pages/growth-levers.md.
-// One drawing, one variable: ten strokes, each as long as the distance to the person who has to say yes (three short
-// for Deepen, five longer for Widen, two that run the full width for Transform). Every stroke has its name beside it,
-// set level, and the name is the way to that lever. Names, numbers and groups come from src/data/levers.ts.
-// (Reach.astro keeps the fanned versions of the same strokes for the book and the slides.)
+// Reach is the drawing: ten strokes fanned from one point, each as long as the distance to the person who has to say
+// yes. It reads at a glance because nothing in it is turned: a number stands level at the end of each stroke, the three
+// groups are named once along the ground line, and the four arcs are named once at the left edge. The names are in the
+// key beside the drawing, and each name is the way to its lever. Names, numbers and groups come from src/data/levers.ts.
+import Reach from './Reach.astro';
 import { leverGroups, LEVER_COUNT_WORD } from '../../data/levers';
 import { leverId } from '../../data/lever-details';
-import { line } from './draw';
-
-const REACH = [32, 64, 100]; // a stroke's length belongs to its group, as a share of the track
-const alt = `Ten strokes, one for each lever, in three groups. ${leverGroups.map((g) => `${g.levers.length} for ${g.name}`).join(', ')}. A stroke is longer the further away the person who has to say yes.`;
 ---
 
 <section class="dist" aria-labelledby="dist-h">
   <div class="wrap g">
-    <div class="sp say" style="--a:1;--n:6">
+    <div class="sp say" style="--a:1;--n:5">
       <h2 id="dist-h" class="h head">Who has to say yes?</h2>
       <div class="txt body">
         <p>Revenue grows when a person agrees to something. So I ask two questions about every dollar you bill: who had to say yes, and did they say yes to your firm or to you?</p>
         <p>The {LEVER_COUNT_WORD} levers run in order of distance to that person. The further away they stand, the more proof they need, so each step outward tends to cost more and take longer. That’s my experience, and no study of firms this size proves it.</p>
       </div>
     </div>
-    <div class="sp reach" style="--a:8;--n:6" data-draw>
-      <p class="vh">{alt}</p>
-      {leverGroups.map((g, gi) => (
+    <div class="sp fan" style="--a:7;--n:7">
+      <Reach layout="fan" on={0} class="fan-wide" />
+      <Reach layout="phone" on={0} class="fan-phone" />
+    </div>
+    <div class="sp key" style="--a:1;--n:13">
+      {leverGroups.map((g) => (
         <div class="grp">
           <p class="gn"><span class="h">{g.name}</span> <span class="gs">{g.summary}</span></p>
           <ol>
-            {g.levers.map((l) => (
-              <li style={`--o:${l.n}`}>
-                <a href={`#${leverId(l.n)}`}><b>{l.n}</b> {l.name}</a>
-                <span class="track" aria-hidden="true">
-                  <svg style={`width:${REACH[gi]}%`} viewBox={`0 0 ${REACH[gi] * 6} 14`} preserveAspectRatio="none"><path d={line(3, 7, REACH[gi] * 6 - 3, 7.5, 300 + l.n * 3, 2 + gi * 2, 1.5)} /></svg>
-                </span>
-              </li>
-            ))}
+            {g.levers.map((l) => <li><a href={`#${leverId(l.n)}`}><b>{l.n}</b> {l.name}</a></li>)}
           </ol>
         </div>
       ))}
-      <p class="ax" aria-hidden="true"><span>Near</span><span>Far<span class="tail"> from the person who says yes</span></span></p>
     </div>
+    <p class="sp txt note" style="--a:1;--n:9">Four arcs cross every stroke: a buyer chooses you, you win the work, you deliver it, you keep the client. The square at the pivot is the second question.</p>
   </div>
 </section>
 
 <style>
   .dist { padding-block: var(--s-13) var(--s-11); }
-  .dist .g { align-items: start; }
+  .dist .g { align-items: center; row-gap: var(--s-8); }
   .head { font-size: clamp(36px, 4.4vw, 64px); }
   .body { margin-top: var(--s-7); font-size: 22px; line-height: 1.5; }
   .body p + p { margin-top: var(--s-4); }
+  .dist :global(.fan-phone) { display: none; }
 
-  .reach { --lab: 13.5em; --row: 40px; font-family: var(--font-label); font-size: 18px; }
-  .grp + .grp { margin-top: var(--s-6); }
+  /* the key: the three groups side by side, in the order of the drawing */
+  .key { display: grid; grid-template-columns: 3fr 5fr 2fr; column-gap: var(--s-9); align-items: start; font-family: var(--font-label); }
   .gn .h { font-size: 30px; }
-  .gs { font-weight: 500; font-size: 17px; line-height: 1.3; color: var(--soft); margin-left: var(--s-2); }
-  ol { margin-top: var(--s-1); }
-  li { display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); align-items: center; }
-  li a { display: flex; align-items: center; gap: 0.5em; min-height: var(--row); font-weight: 600; line-height: 1.2; text-decoration: none; }
-  li a b { font-weight: 700; min-width: 1.3em; font-variant-numeric: tabular-nums lining-nums; }
+  .gs { display: block; margin-top: var(--s-1); font-weight: 500; font-size: 17px; line-height: 1.3; color: var(--soft); }
+  ol { margin-top: var(--s-2); display: flex; flex-wrap: wrap; column-gap: var(--s-7); }
+  li a { display: inline-flex; align-items: center; gap: 0.45em; min-height: 44px; font-weight: 600; font-size: 19px; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+  li a b { font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
   @media (hover: hover) { li a:hover { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 2px; } }
-  .track { display: block; }
-  .track svg { display: block; height: 14px; overflow: visible; }
-  .track path { fill: none; stroke: var(--ink); stroke-width: 6px; stroke-linecap: square; vector-effect: non-scaling-stroke; }
-  .ax { margin-top: var(--s-3); margin-left: var(--lab); display: flex; justify-content: space-between; font-weight: 500; font-size: 16px; line-height: 1.3; color: var(--soft); }
-
-  /* drawn once on first view, stroke by stroke: src/scripts/draw.ts marks it .pre, then swaps that for .in */
-  @media (prefers-reduced-motion: no-preference) {
-    .reach:global(.pre) .track svg { clip-path: inset(-10px 100% -10px -10px); }
-    .reach:global(.in) .track svg { clip-path: inset(-10px -10px -10px -10px); transition: clip-path 320ms steps(8, end) calc(var(--o) * 60ms); }
-  }
+  .note { font-size: 20px; line-height: 1.5; }
 
   @media (max-width: 1059px) {
     .dist .g > .sp { grid-column: 1 / -1; }
-    .reach { --row: 44px; margin-top: var(--s-9); max-width: 640px; }
+    .fan { max-width: 640px; }
+    .key { grid-template-columns: 1fr; row-gap: var(--s-6); }
   }
   @media (max-width: 759px) {
     .dist { padding-block: var(--s-12) var(--s-10); }
+    .dist .g { row-gap: var(--s-7); }
     .body { margin-top: var(--s-5); font-size: 20px; }
-    .reach { --lab: 11.6em; font-size: 17px; margin-top: var(--s-8); }
-    .gs { display: block; margin: var(--s-1) 0 0; }
-    .tail { display: none; }
-  }
-  @media (max-width: 359px) {
-    .reach { --lab: 10.4em; font-size: 16px; }
+    .dist :global(.fan-wide) { display: none; }
+    .dist :global(.fan-phone) { display: block; }
+    li a { font-size: 18px; }
+    .note { font-size: 19px; }
   }
 </style>
