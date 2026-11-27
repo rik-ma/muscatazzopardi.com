@@ -1,10 +1,18 @@
 ---
 // Work with me. Copy master: content/pages/work-with-me.md (the words below are its words). No prices on this page.
+// The page runs: the offer; the audit's three depths as one drawing that grows (offer/Depths, offer/Nest); what an owner
+// finishes with, drawn as the two documents (offer/Plan); the year after the audit (offer/StayOn); the three stories in
+// full with their numbers counted out (offer/ProofFull); the fair questions, with FAQPage JSON-LD (offer/Questions); the ask.
+// Every drawing is complete in the HTML; src/scripts/draw.ts plays each one once as it scrolls into view.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
+import Nest from '../components/offer/Nest.astro';
 import Depths from '../components/offer/Depths.astro';
+import Plan from '../components/offer/Plan.astro';
+import StayOn from '../components/offer/StayOn.astro';
 import ProofFull from '../components/offer/ProofFull.astro';
 import Questions from '../components/offer/Questions.astro';
+import Tally from '../components/Tally.astro';
 ---
 
 <BaseLayout
@@ -14,9 +22,12 @@ import Questions from '../components/offer/Questions.astro';
 >
   <main id="main">
     <header class="top">
-      <div class="wrap">
-        <h1 class="h">I find where your firm can grow and give you the plan for building that growth.</h1>
-        <p class="txt intro">You’ve built a good firm by working in it, and you’ve given its growth whatever time you had left. I start with a Growth Levers Audit, and you finish it with a building plan your team can run. If you want me to, I can stay on as your fractional chief growth officer and deliver the plan with them, month by month.</p>
+      <div class="wrap g">
+        <div class="sp" style="--a:1;--n:10">
+          <h1 class="h">I find where your firm can grow and give you the plan for building that growth.</h1>
+          <p class="txt intro">You’ve built a good firm by working in it, and you’ve given its growth whatever time you had left. I start with a Growth Levers Audit, and you finish it with a building plan your team can run. If you want me to, I can stay on as your fractional chief growth officer and deliver the plan with them, month by month.</p>
+        </div>
+        <div class="sp mark" style="--a:11;--n:3"><Nest depth={3} /></div>
       </div>
     </header>
 
@@ -25,52 +36,53 @@ import Questions from '../components/offer/Questions.astro';
         <h2 id="audit-h" class="h head">The Growth Levers Audit</h2>
         <p class="txt lead">I look at your firm across all <a href="/growth-levers">ten growth levers</a>, and you choose how far I look.</p>
         <Depths />
-        <p class="txt after">Whichever you choose, you finish with my findings and a building plan for your firm’s growth. In the plan we name the first lever to pull and the result we expect, an owner and a date for every action, and the figures we’ll watch. The plan is yours, and your team can run it without me.</p>
       </div>
     </section>
 
-    <section class="stay" aria-labelledby="stay-h">
-      <div class="wrap">
-        <h2 id="stay-h" class="h head">After the audit</h2>
-        <div class="txt body">
-          <p>I can stay on as your fractional chief growth officer, part time. Every month I bring the owners the decisions only they can make. In between I work with whoever owns the next step, which might be your marketing lead, your sales lead or your finance team. Every quarter I go through your quotes and billing again, so we can both see the change in the figures.</p>
-          <p class="strong">Give growth to someone dedicated to it. A leader with another job drops it the week a big proposal comes in.</p>
-        </div>
-      </div>
-    </section>
-
+    <Plan />
+    <StayOn />
     <ProofFull />
     <Questions />
 
     <section class="close on-ink" aria-label="Write to me">
       <div class="wrap">
+        <Tally size="head" class="sign" />
         <p class="h big">If you own or run an established B2B firm and this sounds like yours, write to me with a few lines about it and the growth you’re after.</p>
         <p class="act"><Button href="/contact" data-cta-location="work-with-me">Write to me about the audit</Button></p>
       </div>
     </section>
   </main>
+
+  <script>
+    import '../scripts/draw';
+  </script>
 </BaseLayout>
 
 <style>
   .top { padding-block: var(--s-12) var(--s-12); }
-  h1 { font-size: clamp(40px, 6vw, 88px); line-height: 0.98; max-width: 14em; }
-  .intro { margin-top: var(--s-9); max-width: 36em; font-size: 24px; line-height: 1.5; }
-  .audit { padding-block: var(--s-12) var(--s-14); }
-  .stay { padding-block: var(--s-14); }
-  .head { font-size: clamp(36px, 4.6vw, 64px); }
-  .lead { margin-top: var(--s-5); margin-bottom: var(--s-10); font-size: 22px; line-height: 1.5; }
-  .after { margin-top: var(--s-11); font-size: 22px; line-height: 1.5; max-width: 36em; }
-  .body { margin-top: var(--s-7); font-size: 22px; line-height: 1.5; max-width: 36em; }
-  .strong { margin-top: var(--s-7); font-family: var(--font-label); font-weight: 600; font-size: 28px; line-height: 1.25; max-width: 24em; }
-  .close { padding-block: var(--s-14); }
-  .close .big { font-size: clamp(32px, 4.2vw, 60px); max-width: 20em; }
-  .act { margin-top: var(--s-8); }
+  .top .g { align-items: end; }
+  h1 { font-size: clamp(44px, 6.6vw, 96px); line-height: 0.96; max-width: 12em; }
+  .intro { margin-top: var(--s-9); max-width: 34em; font-size: 24px; line-height: 1.5; }
+  .mark { padding-bottom: var(--s-2); }
+  .audit { padding-block: var(--s-12) var(--s-15); }
+  .head { font-size: clamp(44px, 6.4vw, 92px); }
+  .lead { margin-top: var(--s-6); margin-bottom: var(--s-13); font-size: 24px; line-height: 1.45; }
+  .close { padding-block: var(--s-15); }
+  .close :global(.sign) { width: 148px; }
+  .close .big { margin-top: var(--s-10); font-size: clamp(34px, 4.6vw, 68px); max-width: 18em; }
+  .act { margin-top: var(--s-9); }
+  @media (max-width: 1059px) {
+    .mark { display: none; }
+    .top .g > .sp { grid-column: 1 / -1; }
+  }
   @media (max-width: 759px) {
-    .top { padding-block: var(--s-8); }
+    .top { padding-block: var(--s-8) var(--s-11); }
+    h1 { font-size: clamp(40px, 11.4vw, 52px); }
     .intro { margin-top: var(--s-6); font-size: 20px; }
-    .audit, .stay, .close { padding-block: var(--s-11); }
-    .lead, .after, .body { font-size: 20px; }
-    .lead { margin-bottom: var(--s-8); }
-    .strong { font-size: 24px; }
+    .audit { padding-block: var(--s-9) var(--s-13); }
+    .lead { font-size: 20px; margin-bottom: var(--s-10); }
+    .close { padding-block: var(--s-13); }
+    .close :global(.sign) { width: 110px; }
+    .close .big { margin-top: var(--s-8); }
   }
 </style>

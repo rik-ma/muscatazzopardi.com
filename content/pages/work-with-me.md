@@ -45,3 +45,11 @@ I can't guarantee results. I never tie clients down to long-term commitments, th
 If you own or run an established B2B firm and this sounds like yours, write to me with a few lines about it and the growth you're after.
 
 Button: Write to me about the audit → /contact
+
+## Labels on the drawings (each one comes from the copy above)
+
+Weeks under each depth: unit squares, one for each week, with the depth's own timing as the label.
+The two documents: Findings · Building plan
+Headings on the building plan: The first lever to pull · The result we expect · An owner and a date for every action · The figures we'll watch
+The year after the audit: Every month · Every quarter
+The 4× story: The old monthly fee · Our retainers now
