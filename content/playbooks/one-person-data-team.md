@@ -3,6 +3,7 @@ title: "The one-person data team"
 description: "How an AI agent plus public data does the research you used to need analysts for: verified contact lists, competitor capability maps, and buying signals, built in the background while you work."
 date: 2026-07-06
 draft: false
+lever: 8
 ---
 
 There is a category of work every B2B business wants done and almost none can afford: research at scale. I know this from experience, both when we were trying to figure stuff out for ourselves and when we needed to help some of our clients, most of whom are small B2B brands themselves, too. 

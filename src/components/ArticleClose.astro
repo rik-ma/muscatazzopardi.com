@@ -1,0 +1,52 @@
+---
+// The end of an essay or playbook, on yellow: an invitation to talk (the sentence that closes About, word for word;
+// content/pages/about.md) and the next piece to read, with its own title and description. No button: nothing is sold here.
+// Copy master for the two short lines: content/pages/site.md, "End of an essay or playbook".
+import TextLink from './TextLink.astro';
+import RelatedMark from './RelatedMark.astro';
+import type { Related } from '../data/related';
+
+interface Props {
+  next?: { href: string; title: string; description: string; rel: Related | null } | null;
+  /** The index this piece belongs to. */
+  index: { href: string; label: string };
+}
+const { next, index } = Astro.props;
+---
+
+<section class="end on-yellow" aria-label="After reading">
+  <div class="wrap g">
+    <p class="sp h talk" style="--a:1;--n:6">If any of that sounds like the start of a conversation, <a href="/contact">I’d like to hear from you</a>.</p>
+    {next && (
+      <div class="sp next" style="--a:8;--n:6">
+        <p class="txt lead">Read this one next.</p>
+        <h2 class="h ttl"><a href={next.href}>{next.title}</a></h2>
+        <p class="txt desc">{next.description}</p>
+        {next.rel && <RelatedMark rel={next.rel} class="mark" />}
+        <p class="more"><TextLink href={index.href}>{index.label}</TextLink></p>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .end { padding-block: var(--s-14) var(--s-15); }
+  .end .g { align-items: start; }
+  .talk { font-size: clamp(36px, 4.4vw, 64px); line-height: 0.98; }
+  .talk a { text-decoration-thickness: 0.07em; text-underline-offset: 0.1em; }
+  .lead { font-size: 22px; line-height: 1.4; }
+  .ttl { margin-top: var(--s-4); font-size: clamp(30px, 3vw, 44px); line-height: 1; }
+  .ttl a { text-decoration: none; display: inline-block; padding-block: var(--s-1); }
+  .ttl a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
+  .desc { margin-top: var(--s-4); font-size: 19px; line-height: 1.45; max-width: 30em; }
+  .next :global(.mark) { margin-top: var(--s-7); width: 200px; }
+  .more { margin-top: var(--s-5); }
+  @media (max-width: 1059px) {
+    .end .g > .sp { grid-column: 1 / -1; }
+    .next { margin-top: var(--s-12); }
+  }
+  @media (max-width: 759px) {
+    .end { padding-block: var(--s-12) var(--s-13); }
+    .next { margin-top: var(--s-11); }
+  }
+</style>

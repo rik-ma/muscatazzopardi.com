@@ -1,83 +1,137 @@
 ---
-// The article block: the question as the title, an optional short answer between two 1px ink rules,
-// the argument, and an optional margin column (hidden on phones). Essays and playbooks render
-// their Markdown into the default slot.
+// The article block for essays and playbooks: the question as the title, the byline, the argument in one reading
+// column, and a margin column that stays with the reader. The margin carries the tally as a reading mark (a stroke turns
+// to ink for each tenth read; src/scripts/progress.ts) and the lever the piece is about, linked to its place on
+// /growth-levers (src/data/related.ts). On a phone the tally rides in a strip at the top and the lever follows the text.
+// In the Markdown, a plain blockquote is a pull-quote; a blockquote that opens with bold ("In short.") is the short
+// answer, set between two 1px ink rules.
+import Tally from './Tally.astro';
+import RelatedMark from './RelatedMark.astro';
+import type { Related } from '../data/related';
+
 interface Props {
   title: string;
-  /** The short answer, about sixty words. Omit for articles that have none. */
-  answer?: string;
-  /** A label line under the title, e.g. the month and reading time. */
+  /** A label line under the title, e.g. the reading time. */
   meta?: string;
   /** Byline: the author's name, then the date as a <time> (ISO date and its display text). */
   author?: string;
   date?: string;
   dateText?: string;
+  /** What the piece is about, from its frontmatter. */
+  rel?: Related | null;
 }
-const { title, answer, meta, author, date, dateText } = Astro.props;
-const hasMargin = Astro.slots.has('margin');
+const { title, meta, author, date, dateText, rel } = Astro.props;
+const linked = rel && rel.href ? rel : null;
 ---
 
-<article class="article wrap">
-  <div class="g">
-    <header class="sp" style="--a:1;--n:11">
-      <h1>{title}</h1>
-      {(author || date || meta) && (
-        <p class="lab meta soft">
-          {author && <span class="by">{author}</span>}
-          {author && date && ' · '}
-          {date && <time datetime={date}>{dateText ?? date}</time>}
-          {meta && (author || date) && ' · '}
-          {meta}
-        </p>
-      )}
-    </header>
-  </div>
-  <section class="g">
-    <div class="sp" style="--a:1;--n:8">
-      {answer && (
-        <div class="answer">
-          <p class="lab">The short answer</p>
-          <p class="txt">{answer}</p>
-        </div>
-      )}
-      <div class="body"><slot /></div>
+<article class="article">
+  <div class="strip" aria-hidden="true"><div class="wrap"><span class="pm" data-progress><Tally size="small" /></span></div></div>
+  <div class="wrap">
+    <div class="g">
+      <header class="sp" style="--a:1;--n:11">
+        <h1>{title}</h1>
+        {(author || date || meta) && (
+          <p class="lab meta soft">
+            {author && <span class="by">{author}</span>}
+            {author && date && ' · '}
+            {date && <time datetime={date}>{dateText ?? date}</time>}
+            {meta && (author || date) && ' · '}
+            {meta}
+          </p>
+        )}
+      </header>
     </div>
-    {hasMargin && <aside class="sp margin" style="--a:10;--n:4" aria-label="Margin notes"><slot name="margin" /></aside>}
-  </section>
+    <section class="g cols">
+      <div class="sp body" style="--a:1;--n:8" data-progress-body><slot /></div>
+      <aside class="sp margin" style="--a:10;--n:4" aria-label={linked ? 'What this is about' : undefined}>
+        <div class="stick">
+          <span class="pm big" data-progress aria-hidden="true"><Tally size="head" /></span>
+          {linked && (
+            <div class="about">
+              <RelatedMark rel={linked} />
+              <p class="nm"><a href={linked.href}>{linked.kind === 'lever' && <b class="num">{linked.n}</b>} {linked.name}</a></p>
+              <p class="ln">{linked.line}</p>
+            </div>
+          )}
+        </div>
+      </aside>
+    </section>
+  </div>
 </article>
 
+<script>
+  import '../scripts/progress';
+</script>
+
 <style>
-  .article { padding-top: var(--s-12); padding-bottom: calc(var(--s-15) + var(--s-3)); }
-  h1 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(44px, 6vw, 88px); line-height: 0.96; letter-spacing: -0.005em; word-spacing: 0.06em; text-wrap: balance; }
-  .meta { margin-top: var(--s-5); }
-  .answer { margin-top: var(--s-9); padding-top: var(--s-5); padding-bottom: var(--s-6); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
-  .answer .lab { font-weight: 600; }
-  .answer p:last-child { margin-top: var(--s-3); font-size: 24px; line-height: 1.4; max-width: 34em; }
-  .body { margin-top: var(--s-13); font-size: 21px; line-height: 1.62; }
-  .body :global(p) { max-width: 62ch; }
-  .body :global(p + p), .body :global(ol + p), .body :global(ul + p), .body :global(.table-scroll + p) { margin-top: var(--s-5); }
-  .body :global(h2) { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 36px; line-height: 1; word-spacing: 0.06em; margin-top: var(--s-10); margin-bottom: var(--s-4); }
-  .body :global(h3) { font-family: var(--font-label); font-weight: 600; font-size: 22px; line-height: 1.2; margin-top: var(--s-8); margin-bottom: var(--s-3); }
+  .article { padding-bottom: var(--s-15); }
+  .article > .wrap { padding-top: var(--s-12); }
+  h1 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(44px, 6.6vw, 96px); line-height: 0.94; letter-spacing: -0.005em; word-spacing: 0.06em; text-wrap: balance; }
+  .meta { margin-top: var(--s-6); }
+
+  /* the reading mark: strokes not yet read are grey; without script every stroke stays ink */
+  .pm { display: block; }
+  .pm:global(.live) :global(path[data-lever]:not(.read)) { stroke: var(--line); }
+  .pm.big :global(.tally) { width: 172px; }
+  .strip { display: none; }
+
+  .cols { margin-top: var(--s-13); align-items: start; }
+  .margin { align-self: stretch; }
+  .stick { position: sticky; top: var(--s-9); }
+  .about { margin-top: var(--s-13); }
+  .nm { margin-top: var(--s-4); font-family: var(--font-label); font-weight: 600; font-size: 20px; line-height: 1.2; }
+  .nm a { text-decoration-thickness: 2px; display: inline-block; padding-block: var(--s-2); }
+  .num { font-weight: 700; margin-right: var(--s-2); }
+  .ln { margin-top: var(--s-1); font-size: 17px; line-height: 1.45; color: var(--soft); max-width: 20em; }
+
+  .body { font-size: 21px; line-height: 1.62; }
+  .body :global(p) { max-width: 62ch; text-wrap: pretty; }
+  /* the opening paragraph reads as the lead */
+  .body > :global(p:first-child) { font-size: 27px; line-height: 1.42; letter-spacing: -0.003em; max-width: 30em; }
+  .body :global(p + p), .body :global(ol + p), .body :global(ul + p), .body :global(.table-scroll + p), .body :global(blockquote + p) { margin-top: var(--s-5); }
+  .body > :global(p:first-child + p) { margin-top: var(--s-8); }
+  .body :global(h2) { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 40px; line-height: 1; word-spacing: 0.06em; margin-top: var(--s-12); margin-bottom: var(--s-5); max-width: 18em; }
+  .body :global(h3) { font-family: var(--font-label); font-weight: 600; font-size: 22px; line-height: 1.2; margin-top: var(--s-9); margin-bottom: var(--s-3); }
   .body :global(ul), .body :global(ol) { max-width: 62ch; margin-top: var(--s-5); padding-left: 1.25em; list-style: revert; }
   .body :global(li) { margin-top: var(--s-2); }
   .body :global(a) { text-decoration-thickness: 2px; }
   .body :global(hr) { border: 0; border-top: 1px solid var(--line); margin: var(--s-9) 0; }
   .body :global(strong) { font-weight: 600; }
   .body :global(code) { font-family: var(--font-label); font-size: 0.85em; }
-  .body :global(blockquote) { margin: var(--s-10) 0; font-style: italic; font-size: 40px; line-height: 1.14; text-wrap: pretty; max-width: 22em; }
-  .body :global(blockquote p) { max-width: none; }
+
+  /* pull-quote: Newsreader italic at display size, opened by one quotation mark in the headline face */
+  .body :global(blockquote) { margin: var(--s-12) 0; font-style: italic; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.12; letter-spacing: -0.008em; text-wrap: balance; }
+  .body :global(blockquote)::before { content: "“"; display: block; height: 0.42em; font-family: var(--font-display); font-style: normal; font-weight: 800; font-stretch: var(--stretch-display); font-size: 2.6em; line-height: 0.8; margin-left: -0.04em; }
+  .body :global(blockquote p) { max-width: none; font-size: inherit; line-height: inherit; }
+  /* the short answer: a blockquote that opens with a bold lead-in */
+  .body :global(blockquote:has(> p:first-child > strong:first-child)) { margin: var(--s-9) 0; padding: var(--s-5) 0 var(--s-6); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); font-style: normal; font-size: 24px; line-height: 1.4; letter-spacing: 0; text-wrap: pretty; }
+  .body :global(blockquote:has(> p:first-child > strong:first-child))::before { content: none; }
+  .body :global(blockquote:has(> p:first-child > strong:first-child) strong) { font-family: var(--font-label); font-weight: 600; font-size: 0.8em; }
+
   .body :global(.table-scroll) { overflow-x: auto; margin-top: var(--s-6); }
   .body :global(table) { width: 100%; border-collapse: collapse; font-family: var(--font-label); font-size: 16px; }
   .body :global(th), .body :global(td) { text-align: left; vertical-align: top; padding: var(--s-3) var(--s-5) var(--s-3) 0; }
   .body :global(thead th) { font-weight: 600; border-bottom: 1px solid var(--ink); }
   .body :global(tbody td) { border-bottom: 1px solid var(--line); }
-  .margin { min-height: 1px; }
+
+  @media (max-width: 1059px) {
+    /* the tally rides at the top of the screen; the lever follows the text */
+    .strip { display: block; position: sticky; top: 0; z-index: 5; background: var(--paper); }
+    .strip .wrap { display: flex; justify-content: flex-end; align-items: center; height: 40px; }
+    .strip :global(.tally) { width: 74px; height: 24px; }
+    .article > .wrap { padding-top: var(--s-7); }
+    .pm.big { display: none; }
+    .cols > .body, .cols > .margin { grid-column: 1 / -1; }
+    .stick { position: static; }
+    .about { margin-top: var(--s-12); }
+  }
   @media (max-width: 759px) {
-    .article { padding-top: var(--s-9); padding-bottom: var(--s-12); }
-    .answer p:last-child { font-size: 21px; }
+    .article { padding-bottom: var(--s-12); }
+    .cols { margin-top: var(--s-10); }
     .body { font-size: 19px; }
-    .body :global(h2) { font-size: 30px; }
-    .body :global(blockquote) { font-size: 28px; }
-    .margin { display: none; }
+    .body > :global(p:first-child) { font-size: 23px; }
+    .body :global(h2) { font-size: 32px; margin-top: var(--s-10); }
+    .body :global(blockquote) { margin: var(--s-10) 0; }
+    .body :global(blockquote:has(> p:first-child > strong:first-child)) { font-size: 21px; }
   }
 </style>

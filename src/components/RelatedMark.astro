@@ -1,0 +1,46 @@
+---
+// The small drawing for what an essay or playbook is about (src/data/related.ts), in the Growth Levers page's hand:
+//   a lever         its own mark (levers/LeverMark)
+//   a cross-cutter  the square in four strokes, with that one's side drawn heavy (as in levers/CrossCutters)
+//   all ten         the tally
+//   the foundation  ten squares, two in ink: the share that doesn't need the owner (levers/Units)
+//   the week        five squares, Friday open (about/Week)
+// Decorative: the name beside it says what it is.
+import type { Related } from '../data/related';
+import LeverMark from './levers/LeverMark.astro';
+import Units from './levers/Units.astro';
+import Week from './about/Week.astro';
+import { square, block } from './levers/draw';
+import tally from '../data/tally.json';
+
+interface Props { rel: Related; class?: string }
+const { rel, class: cls } = Astro.props;
+const sq = square(12, 10, 62, 2101, 5, 1.6);
+const fill = block(22, 64, 20, 62, 2100, 1.4);
+---
+
+<div class:list={['rm', `rm--${rel.kind}`, cls]} aria-hidden="true">
+  {rel.kind === 'lever' && <LeverMark n={rel.n} />}
+  {rel.kind === 'cutter' && (
+    <svg class="cut" viewBox="-4 0 264 82">
+      <path class="k" d={fill} />
+      {(['t', 'r', 'b', 'l'] as const).map((e) => <path class:list={['s', { hv: e === rel.edge }]} d={sq[e]} />)}
+    </svg>
+  )}
+  {rel.kind === 'all' && <svg class="ten" viewBox="-12 -12 528 164"><g>{tally.paths.map((d) => <path d={d} />)}</g></svg>}
+  {rel.kind === 'foundation' && <div class="fd"><Units count={10} solid={2} cols={10} rest="you" seed={9} label="" /></div>}
+  {rel.kind === 'week' && <div class="wk"><Week /></div>}
+</div>
+
+<style>
+  .rm { width: 264px; max-width: 100%; }
+  .rm svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .cut .s { fill: none; stroke: var(--ink); stroke-width: 2.6px; stroke-linecap: square; vector-effect: non-scaling-stroke; }
+  .cut .hv { stroke-width: 9px; }
+  .cut .k { fill: var(--ink); }
+  .ten path { fill: none; stroke: var(--ink); stroke-width: 9px; stroke-linecap: round; }
+  .ten { max-width: 172px; }
+  .fd { padding-block: 22px; }
+  .wk { width: 62%; }
+  .wk :global(text) { display: none; }
+</style>

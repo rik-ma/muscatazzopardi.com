@@ -3,6 +3,7 @@ title: "Why does a busy B2B firm swing between feast and famine?"
 description: "Most owner-led firms grow in bursts because the person meant to own growth also has to deliver. Here’s the cycle as I’ve watched it, and what breaks it."
 date: 2026-11-11
 draft: false
+related: foundation
 ---
 
 Because the person who owns growth also has another job. The minute a new client, a big job or a proposal comes in, growth work stops, because the firm has to deliver. The team is busy for a while. Then someone notices there are no new leads, everyone scrambles for work, the work comes in, and growth stops again.

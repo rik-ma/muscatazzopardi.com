@@ -76,3 +76,10 @@ Playbooks index description: Free, practical guides you can run on your own busi
 
 - Ask Claude before you rename a nav word. Each one is also the name of a route.
 - Each page's browser title and search description are at the top of that page's own file in this folder.
+
+## End of an essay or playbook (on yellow, after the text)
+
+Invitation (the closing sentence of About, reused): If any of that sounds like the start of a conversation, [I'd like to hear from you](/contact).
+Line above the next piece: Read this one next.
+Link under an essay: More essays
+Link under a playbook: More playbooks

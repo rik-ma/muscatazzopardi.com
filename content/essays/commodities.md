@@ -3,6 +3,7 @@ title: How good businesses become commodities (and how they stop)
 description: "Commoditization from the buyer’s chair: how firms doing excellent work end up chosen on price, and why the way out costs more than a rebrand."
 date: 2026-05-20
 draft: false
+related: position-and-reputation
 ---
 
 I spend a lot of my time on the buying side of the table. Chairing a Vistage group means sitting in rooms where CEOs compare accountants, lawyers, insurers, software vendors, and consultants (people like me get shortlisted and compared too, which keeps things honest). From that chair, I can tell you exactly how good businesses become commodities: they let the buyer run out of ways to tell them apart. That's the whole mechanism. The work can stay excellent the entire time.
