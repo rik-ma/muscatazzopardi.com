@@ -6,6 +6,8 @@
 // Nothing an owner types is stored or sent. "Send this figure" hands the sentence to the owner's own share sheet,
 // or copies it: it goes wherever the owner sends it and nowhere else.
 import { square } from '../../scripts/tools/marks';
+import Example from './Example.astro';
+import Actions from './Actions.astro';
 import './kit.css';
 
 interface Props {
@@ -15,8 +17,12 @@ interface Props {
 const { shareUrl } = Astro.props;
 const ROWS = 10;  // rows in the page; the first SHOWN are open, "Add another client" opens the rest one at a time
 const SHOWN = 3;
+// The example the table opens on: a made-up firm with 18 million in revenue and its three biggest clients.
+// [spent with the firm last year, the firm's share]. Master: content/pages/tools/money-on-the-table.md, "The example".
+const EXAMPLE = [['2,400,000', '40'], ['1,500,000', '60'], ['900,000', '25']];
 ---
 
+<Example text="A made-up firm with 18 million in revenue, and its three biggest clients." />
 <div class="mt" data-send-url={shareUrl}>
 <ol class="rows">
   {Array.from({ length: ROWS }, (_, i) => (
@@ -26,11 +32,11 @@ const SHOWN = 3;
         <div class="pair">
           <div class="field">
             <label for={`spend-${i}`}>Spent with you last year</label>
-            <input id={`spend-${i}`} type="text" inputmode="decimal" autocomplete="off" placeholder={i === 0 ? '250,000' : undefined} data-spend aria-describedby={`err-${i}`} />
+            <input id={`spend-${i}`} type="text" inputmode="decimal" autocomplete="off" placeholder={i === 0 ? '250,000' : undefined} value={EXAMPLE[i]?.[0]} data-spend aria-describedby={`err-${i}`} />
           </div>
           <div class="field share">
             <label for={`share-${i}`}>Your share</label>
-            <span class="withunit"><input id={`share-${i}`} type="number" inputmode="numeric" min="1" max="100" step="1" placeholder={i === 0 ? '40' : undefined} data-share aria-describedby={`err-${i}`} /><span class="unit">%</span></span>
+            <span class="withunit"><input id={`share-${i}`} type="number" inputmode="numeric" min="1" max="100" step="1" placeholder={i === 0 ? '40' : undefined} value={EXAMPLE[i]?.[1]} data-share aria-describedby={`err-${i}`} /><span class="unit">%</span></span>
           </div>
         </div>
         <p class="err" id={`err-${i}`} data-err hidden></p>
@@ -54,10 +60,14 @@ const SHOWN = 3;
   <li><Fragment set:html={square('gap', 5)} />Goes to your competitors</li>
   <li data-unit hidden></li>
 </ul>
-<p class="send" data-send hidden>
-  <button type="button" class="more" data-send-btn>Send this figure to someone at your firm</button>
-  <span class="sent" data-send-done role="status"></span>
-</p>
+<div class="after">
+  <p class="send" data-send hidden>
+    <button type="button" class="more" data-send-btn>Send this figure to someone at your firm</button>
+    <span class="sent" data-send-done role="status"></span>
+  </p>
+  <Actions slug="money-on-the-table" />
+  <p class="how"><b>How I count it.</b> I take your share as you guessed it. I divide what a client spent with you by that share to get everything they spend on work like yours, and I count the rest as going to your competitors. Every figure is for one year, and I round it.</p>
+</div>
 </div>
 
 <style>
@@ -68,16 +78,18 @@ const SHOWN = 3;
   .out { --cols: 24; padding-bottom: 2px; }
   .away { margin-top: var(--s-2); min-height: 1.3em; font-family: var(--font-label); font-weight: 600; font-size: 17px; line-height: 1.3; font-variant-numeric: tabular-nums lining-nums; }
   .add { margin-top: var(--s-8); }
-  .more { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.2; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
-  .more:hover { text-decoration-thickness: 4px; }
 
   .total { margin-top: var(--s-13); }
   .say { font-family: var(--font-text); font-size: 34px; line-height: 1.25; letter-spacing: -0.005em; max-width: 24em; text-wrap: pretty; }
   .fig + .say { margin-top: var(--s-6); }
   .rest { margin-top: var(--s-5); font-size: 21px; line-height: 1.5; }
   .key { margin-top: var(--s-9); }
-  .send { margin-top: var(--s-5); display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-5); }
+  .after { margin-top: var(--s-5); }
+  .send { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-5); }
   .send[hidden] { display: none; }
+  .after :global(.acts) { margin-top: 0; }
+  .how { margin-top: var(--s-5); max-width: 40em; font-family: var(--font-label); font-weight: 500; font-size: 16px; line-height: 1.45; }
+  .how b { font-weight: 700; }
   .sent { font-family: var(--font-label); font-weight: 600; font-size: 17px; line-height: 1.3; }
 
   @media (max-width: 1059px) {
@@ -97,7 +109,7 @@ const SHOWN = 3;
 </style>
 
 <script>
-  import { squares, num, money, niceCeil, toolUse } from '../../scripts/tools/marks';
+  import { squares, num, money, niceCeil, toolUse, onClear, summary } from '../../scripts/tools/marks';
 
   const TOOL = 'money-on-the-table';
   const MAX_UNITS = 24; // the longest row runs to about this many squares
@@ -115,6 +127,8 @@ const SHOWN = 3;
     const sendDone = app.querySelector<HTMLElement>('[data-send-done]')!;
     const sendUrl = app.querySelector<HTMLElement>('[data-send-url]')?.dataset.sendUrl ?? location.href;
     let message = '';
+    let own = false; // the owner has typed something: until then the figures are the example's, and nothing is reported
+    const setSummary = summary(app, TOOL);
     const EMPTY_SAY = say.textContent ?? '';
     const drawn = new Map<HTMLElement, string>();
 
@@ -150,6 +164,8 @@ const SHOWN = 3;
       const got = rows.map(read);
       const live = got.filter((g): g is NonNullable<typeof g> => g !== null);
       const unit = niceCeil(Math.max(0, ...live.map((g) => g.total)) / MAX_UNITS);
+      let running = 0, counted = 0; // the total so far, row by row
+      const lines: string[] = [];
 
       rows.forEach((row, i) => {
         const g = got[i];
@@ -168,7 +184,10 @@ const SHOWN = 3;
           key = `${ink}:${gap}`;
           html = squares([['ink', ink], ['gap', gap]], i + 1);
           label = `${name}: ${money(g.spend)} comes to you and about ${money(g.gap)} goes to your competitors.`;
-          away.textContent = g.gap > 0 ? `About ${money(g.gap)} goes to your competitors` : 'All of it comes to you';
+          running += g.gap; counted++;
+          away.textContent = (g.gap > 0 ? `About ${money(g.gap)} goes to your competitors` : 'All of it comes to you')
+            + (counted > 1 && running > 0 ? `. That’s ${money(running)} so far.` : '');
+          lines.push(`${name}: ${money(g.spend)} with us at a ${num(g.total > 0 ? (g.spend / g.total) * 100 : 100)}% share. About ${money(g.gap)} goes to competitors.`);
         }
         if (drawn.get(row) !== key) {
           marks.classList.toggle('step', drawn.get(row) === 'empty' && key !== 'empty');
@@ -181,6 +200,7 @@ const SHOWN = 3;
       if (!live.length) {
         fig.hidden = true; rest.hidden = true; unitKey.hidden = true; send.hidden = true;
         say.textContent = EMPTY_SAY;
+        setSummary('');
         return;
       }
       const gap = live.reduce((s, g) => s + g.gap, 0);
@@ -207,10 +227,18 @@ const SHOWN = 3;
       if (next !== message) sendDone.textContent = '';
       message = next;
       send.hidden = !(gap > 0);
-      toolUse(TOOL, 'complete');
+      setSummary(['Money on the table, by my own estimates', ...lines,
+        `Together: about ${text} a year goes to competitors, out of about ${money(total)} these clients spend on work like ours.`,
+        `I counted it here: ${sendUrl}`].join('\n'));
+      if (own) toolUse(TOOL, 'complete');
     };
 
-    app.addEventListener('input', () => { toolUse(TOOL, 'start'); update(); });
+    app.addEventListener('input', () => { own = true; toolUse(TOOL, 'start'); update(); });
+    onClear(app, () => {
+      for (const el of app.querySelectorAll<HTMLInputElement>('[data-spend], [data-share]')) el.value = '';
+      update();
+      rows[0].querySelector<HTMLInputElement>('[data-spend]')!.focus();
+    });
     // on leaving a money field, set it with commas
     app.addEventListener('focusout', (ev) => {
       const el = ev.target as HTMLInputElement;

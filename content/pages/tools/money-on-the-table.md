@@ -16,12 +16,22 @@ List your top clients. For each one, type what they spent with you last year and
 
 Your figures stay in your browser. I never see them.
 
+## The example (what the page opens on) and what an owner can do with a result
+
+Label: An example.
+Button beside it: Clear and use my numbers
+Under the result: Copy a summary (the result as plain text, copied to the clipboard; after a copy: Copied. Paste it into an email or a message.)
+Link beside it: Discuss these numbers → /contact?from=money-on-the-table (the contact form then opens with one line about the tool; see contact.md)
+Beside the label: A made-up firm with 18 million in revenue, and its three biggest clients.
+The example's figures: 2,400,000 at a 40% share, 1,500,000 at 60% and 900,000 at 25%, which come to 7,300,000.
+
 ## The table (a row for each client, three to start, ten at most)
 
 Row name: Client 1
 Field 1: Spent with you last year
 Field 2: Your share (%)
 Under a row with figures: About {amount} goes to your competitors
+From the second row on, the running total follows: That's {amount} so far.
 Under a row where the share is 100: All of it comes to you
 Link under the table: Add another client
 
@@ -46,6 +56,8 @@ Link under the result, once there is a figure: Send this figure to someone at yo
 What it sends (through the phone's share sheet, or copied): By my count, {5} of our clients spend about {amount} a year with our competitors, on work like ours. I counted it here: {this page's address}
 With one client: By my count, one of our clients spends about {amount} a year with our competitors, on work like ours. I counted it here: {this page's address}
 After a copy: Copied. Paste it into an email or a message.
+
+How I count it. I take your share as you guessed it. I divide what a client spent with you by that share to get everything they spend on work like yours, and I count the rest as going to your competitors. Every figure is for one year, and I round it.
 
 ## Without JavaScript
 

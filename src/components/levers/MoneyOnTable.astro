@@ -88,7 +88,7 @@ const competitors = deepen[0].line.split('. ').slice(1).join('. ');
     .calc :global(.mt) { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); column-gap: var(--s-12); align-items: start; }
     .calc :global(.rows), .calc :global(.add), .calc :global(.key) { grid-column: 1; }
     .calc :global(.total) { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
-    .calc :global(.send) { grid-column: 2; grid-row: 3; margin-top: 0; }
+    .calc :global(.after) { grid-column: 2; grid-row: 3; margin-top: 0; }
     .calc :global(.key) { grid-row: 3; margin-top: var(--s-5); align-self: center; }
     .calc :global(.row > .in) { grid-column: 1 / span 6; }
     .calc :global(.row > .out) { grid-column: 7 / span 7; --cols: 12; }

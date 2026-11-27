@@ -9,6 +9,8 @@
 // The drawing is one square for each proposal (about one in several, past forty proposals): ink for the ones won, yellow
 // for the quiet ones, an outline for the ones that were chased and lost.
 import ToolPage from '../../components/tools/ToolPage.astro';
+import Example from '../../components/tools/Example.astro';
+import Actions from '../../components/tools/Actions.astro';
 import { square } from '../../scripts/tools/marks';
 ---
 
@@ -25,26 +27,27 @@ import { square } from '../../scripts/tools/marks';
     <p class="quiet">Your figures stay in your browser. I never see them.</p>
   </Fragment>
 
+  <Example text="A made-up firm with 18 million in revenue." />
   <div class="g">
     <div class="sp in" style="--a:1;--n:5">
       <div class="field">
         <label for="qq-n">Proposals you sent in the last 18 months</label>
-        <input id="qq-n" type="number" inputmode="numeric" min="1" max="5000" step="1" placeholder="40" data-n aria-describedby="qq-err-n" />
+        <input id="qq-n" type="number" inputmode="numeric" min="1" max="5000" step="1" placeholder="120" value="120" data-n aria-describedby="qq-err-n" />
         <p class="err" id="qq-err-n" data-err-n hidden></p>
       </div>
       <div class="field">
         <label for="qq-w">How many of them you won</label>
-        <span class="withunit"><input id="qq-w" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="25" data-w aria-describedby="qq-err-w" /><span class="unit">%</span></span>
+        <span class="withunit"><input id="qq-w" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="30" value="30" data-w aria-describedby="qq-err-w" /><span class="unit">%</span></span>
         <p class="err" id="qq-err-w" data-err-w hidden></p>
       </div>
       <div class="field">
         <label for="qq-d">Your average deal</label>
-        <input id="qq-d" type="text" inputmode="decimal" autocomplete="off" placeholder="20,000" data-d aria-describedby="qq-err-d" />
+        <input id="qq-d" type="text" inputmode="decimal" autocomplete="off" placeholder="150,000" value="150,000" data-d aria-describedby="qq-err-d" />
         <p class="err" id="qq-err-d" data-err-d hidden></p>
       </div>
       <div class="field">
         <label for="qq-q">Of the quotes you didn’t win, how many nobody followed up after 60 days</label>
-        <span class="withunit"><input id="qq-q" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="60" data-q aria-describedby="qq-err-q" /><span class="unit">%</span></span>
+        <span class="withunit"><input id="qq-q" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="50" value="50" data-q aria-describedby="qq-err-q" /><span class="unit">%</span></span>
         <p class="err" id="qq-err-q" data-err-q hidden></p>
       </div>
     </div>
@@ -60,6 +63,7 @@ import { square } from '../../scripts/tools/marks';
         <li><Fragment set:html={square('empty', 7)} />Chased and lost</li>
         <li data-unit></li>
       </ul>
+      <Actions slug="quotes-gone-quiet" />
     </div>
   </div>
 
@@ -106,7 +110,7 @@ import { square } from '../../scripts/tools/marks';
 </style>
 
 <script>
-  import { squares, num, money, parseMoney, toolUse } from '../../scripts/tools/marks';
+  import { squares, num, money, parseMoney, toolUse, onClear, summary } from '../../scripts/tools/marks';
 
   const TOOL = 'quotes-gone-quiet';
   const MAX_SQUARES = 40;
@@ -118,6 +122,8 @@ import { square } from '../../scripts/tools/marks';
     const errN = $('[data-err-n]'), errW = $('[data-err-w]'), errD = $('[data-err-d]'), errQ = $('[data-err-q]');
     const fig = $('[data-fig]'), say = $('[data-say]'), rest = $('[data-rest]'), marks = $('[data-marks]'), key = $('[data-key]'), unit = $('[data-unit]');
     const EMPTY_SAY = say.textContent ?? '';
+    let own = false; // the owner has typed something: until then the figures are the example's, and nothing is reported
+    const setSummary = summary(app, TOOL);
 
     const read = (el: HTMLInputElement, lo: number, hi: number, whole: boolean) => {
       const raw = el.value.trim();
@@ -141,6 +147,7 @@ import { square } from '../../scripts/tools/marks';
       if (N === null || w === null || q === null || D === null || [N, w, q, D].some(Number.isNaN)) {
         fig.hidden = rest.hidden = marks.hidden = key.hidden = true;
         say.textContent = EMPTY_SAY;
+        setSummary('');
         return;
       }
 
@@ -149,7 +156,9 @@ import { square } from '../../scripts/tools/marks';
       const quiet = lost * quietShare;
       const work = quiet * D;
       const back = work * win;
-      toolUse(TOOL, 'complete');
+      if (own) toolUse(TOOL, 'complete');
+      const head = [`The quotes nobody chased, by my own estimates`, `${num(N)} proposals in 18 months, ${num(w)}% won, an average deal of ${money(D)}, and nobody followed up ${num(q)}% of the ones we didn’t win.`];
+      const foot = 'I worked it out here: https://muscatazzopardi.com/tools/quotes-gone-quiet/';
 
       // the drawing: a square for each proposal, or about one in several past forty
       const S = Math.min(N, MAX_SQUARES);
@@ -167,6 +176,7 @@ import { square } from '../../scripts/tools/marks';
         say.textContent = win === 1 ? 'By your count you won every proposal, so nothing is sitting quiet.'
           : q === 0 ? 'By your count somebody followed up on every quote you didn’t win, so none of them has gone quiet.'
           : 'By your count, fewer than one quote has gone quiet.';
+        setSummary([...head, 'By my count, no quote has gone quiet.', foot].join('\n'));
         return;
       }
       const text = money(work);
@@ -176,9 +186,16 @@ import { square } from '../../scripts/tools/marks';
       say.textContent = `of work is in about ${quotes(Math.round(quiet))} nobody chased, with buyers who already know your firm.`;
       rest.textContent = `If a chase won them back at your usual win rate of ${num(w)}%, that’s about ${money(back)}. These are estimates from your own figures.`;
       rest.hidden = false;
+      setSummary([...head, `About ${money(work)} of work is in about ${quotes(Math.round(quiet))} nobody chased, with buyers who already know our firm.`,
+        `At our usual win rate, a chase might win back about ${money(back)}.`, foot].join('\n'));
     };
 
-    app.addEventListener('input', () => { toolUse(TOOL, 'start'); update(); });
+    app.addEventListener('input', () => { own = true; toolUse(TOOL, 'start'); update(); });
+    onClear(app, () => {
+      for (const el of [nEl, wEl, dEl, qEl]) el.value = '';
+      update();
+      nEl.focus();
+    });
     app.addEventListener('focusout', (ev) => {
       const el = ev.target as HTMLInputElement;
       if (!el.matches?.('[data-d]')) return;

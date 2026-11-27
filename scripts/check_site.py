@@ -345,7 +345,7 @@ def check_copy(b, base):
     record("copy", "the footer shows the site.md newsletter and links", all(n in foot for n in need), "; ".join(n for n in need if n not in foot))
     record("copy", "the footer has no Gozo line and no email address", "Gozo" not in foot and "@" not in foot, foot[:120])
     nav = pg.evaluate("[...document.querySelectorAll('#primaryNav a')].map(a => a.textContent.trim())")
-    record("copy", "the nav reads Home, Work with me, Growth Levers, Writing, About, Contact", nav == ["Home", "Work with me", "Growth Levers", "Writing", "About", "Contact"], str(nav))
+    record("copy", "the nav reads Home, Work with me, Growth Levers, Tools, Writing, About, Contact", nav == ["Home", "Work with me", "Growth Levers", "Tools", "Writing", "About", "Contact"], str(nav))
     pg.close()
     # llms.txt is its master, word for word
     raw = (MASTERS / "llms.md").read_text(encoding="utf-8").split("\n---\n", 1)[1].lstrip("\n")
@@ -494,7 +494,8 @@ def check_tracking(b, base):
 
 
 def check_tools(b, base):
-    """The five owner tools: the sums, the zero states, tool_use and cta_click, the no-JS sum, and where the tools are linked."""
+    """The five owner tools: the example each opens on and the way out of it, the sums, the zero states, the summary an owner
+    can copy, the link to /contact, tool_use and cta_click, the no-JS sum, and where the tools are linked."""
     def events(pg, name="tool_use"):
         return pg.evaluate("(n) => dataLayer.filter((e) => e.event === n).map(({tool, step, cta_location}) => [tool, step, cta_location].filter(Boolean).join(':'))", name)
 
@@ -504,10 +505,19 @@ def check_tools(b, base):
     def text(pg, sel):
         return norm(pg.evaluate("(s) => { const e = document.querySelector(s); return e && !e.hidden ? e.innerText : ''; }", sel))
 
+    def example(pg, name, fig_sel, fig, prompt):
+        """A tool opens on a labelled example with its result and reports nothing; Clear empties it back to the prompt."""
+        eg = text(pg, "[data-eg]")
+        record("tools", f"{name} opens on a labelled example that reads {fig}, with nothing sent", eg.startswith("An example.") and "Clear and use my numbers" in eg and fig in text(pg, fig_sel) and events(pg) == [] and text(pg, "[data-acts]").startswith("Copy a summary"), eg + " | " + text(pg, fig_sel) + str(events(pg)))
+        pg.click("[data-clear]"); pg.wait_for_timeout(100)
+        record("tools", f"{name}: Clear and use my numbers empties the tool, and the note and the actions go", text(pg, "[data-say]") == prompt and text(pg, "[data-eg]") == "" and text(pg, "[data-acts]") == "" and events(pg) == [], text(pg, "[data-say]") + str(events(pg)))
+
     pg = b.new_page(viewport={"width": 390, "height": 844})
-    # money on the table: 250,000 at a 40% share leaves 375,000 with competitors
+    # money on the table: the example, then 250,000 at a 40% share leaves 375,000 with competitors
     pg.goto(base + "/tools/money-on-the-table"); pg.wait_for_timeout(300)
-    record("tools", "money on the table opens on its prompt, with no figure and nothing sent", text(pg, "[data-say]") == "Fill in one client and you'll see the figure." and text(pg, "[data-fig]") == "" and events(pg) == [], text(pg, "[data-say]"))
+    away = norm(pg.evaluate("[...document.querySelectorAll('[data-away]')].slice(0, 3).map(e => e.textContent).join(' | ')"))
+    record("tools", "money on the table keeps a running total row by row, and says how it counts", "That's 4,600,000 so far" in away and "That's 7,300,000 so far" in away and "so far" not in away.split(" | ")[0] and text(pg, ".how").startswith("How I count it."), away)
+    example(pg, "money on the table", "[data-fig]", "7,300,000", "Fill in one client and you'll see the figure.")
     pg.fill("#spend-0", "250k"); pg.wait_for_timeout(100)
     record("tools", "one field of a row is not a result", text(pg, "[data-fig]") == "" and events(pg) == ["money-on-the-table:start"], str(events(pg)))
     pg.fill("#share-0", "40"); pg.wait_for_timeout(100)
@@ -518,13 +528,17 @@ def check_tools(b, base):
     record("tools", "a share over 100 is marked invalid, with a message, and the figure goes", pg.evaluate("document.querySelector('#share-0').getAttribute('aria-invalid')") == "true" and "1 to 100" in text(pg, "#err-0") and text(pg, "[data-fig]") == "", text(pg, "#err-0"))
     pg.fill("#share-0", "40"); pg.fill("#spend-1", "100000"); pg.fill("#share-1", "100"); pg.wait_for_timeout(100)
     record("tools", "a client at 100% adds nothing to the figure", text(pg, "[data-fig]") == "375,000" and "These 2 clients" in text(pg, "[data-say]"), text(pg, "[data-say]"))
+    pg.evaluate("""() => { window.__copied = null; Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t) => { window.__copied = t; return Promise.resolve(); } }, configurable: true }); }""")
+    pg.click("[data-copy]"); pg.wait_for_timeout(100)
+    copied = pg.evaluate("window.__copied") or ""
+    record("tools", "Copy a summary puts the result on the clipboard as plain text, with the page's address", "Client 1: 250,000 with us at a 40% share" in copied and "375,000" in copied and copied.endswith("https://muscatazzopardi.com/tools/money-on-the-table/") and "<" not in copied and "Copied" in text(pg, "[data-copied]") and events(pg)[-1] == "money-on-the-table:copy", copied[:160])
     n0 = pg.evaluate("document.querySelectorAll('[data-row]:not([hidden])').length")
     pg.click("[data-add]")
     record("tools", "Add another client opens one more row", n0 == 3 and pg.evaluate("document.querySelectorAll('[data-row]:not([hidden])').length") == 4)
 
     # price rise and discount: 40% margin and 10% is 33% more and 20%
     pg.goto(base + "/tools/price-rise-and-discount"); pg.wait_for_timeout(300)
-    record("tools", "price rise and discount opens on the worked example (33% more, 20%, 7 more, 3 of 20)", text(pg, "[data-d-fig]") == "33% more" and text(pg, "[data-r-fig]") == "20%" and "work of 7 more" in text(pg, "[data-d-post]") and "lose 3 of your 20 clients" in text(pg, "[data-r-post]") and events(pg) == [], text(pg, "[data-d-post]") + text(pg, "[data-r-post]"))
+    record("tools", "price rise and discount opens on a labelled worked example (33% more, 20%, 7 more, 3 of 20)", text(pg, "[data-eg]").startswith("An example.") and text(pg, "[data-d-fig]") == "33% more" and text(pg, "[data-r-fig]") == "20%" and "work of 7 more" in text(pg, "[data-d-post]") and "lose 3 of your 20 clients" in text(pg, "[data-r-post]") and events(pg) == [], text(pg, "[data-d-post]") + text(pg, "[data-r-post]"))
     set_range(pg, "#pr-m", "50"); pg.wait_for_timeout(100)
     record("tools", "one slider is a start, not a completion", events(pg) == ["price-rise-and-discount:start"], str(events(pg)))
     set_range(pg, "#pr-c", "25"); pg.wait_for_timeout(100)
@@ -538,7 +552,10 @@ def check_tools(b, base):
 
     # owner dependence: tenths in ink, the rest in grey, and no score
     pg.goto(base + "/tools/owner-dependence"); pg.wait_for_timeout(300)
-    record("tools", "owner dependence opens on its prompt with no stroke counted", text(pg, "[data-say]") == "Move all three sliders to your best guess." and pg.evaluate("document.querySelectorAll('.strokes path.on, [data-num][data-set]').length") == 0)
+    on = pg.evaluate("[...document.querySelectorAll('[data-num]')].map(r => r.querySelectorAll('.strokes path.on').length)")
+    record("tools", "owner dependence's example draws 2, 1 and 3 ink strokes of ten", on == [2, 1, 3], str(on))
+    example(pg, "owner dependence", "[data-say]", "depends on you most for closing", "Move all three sliders to your best guess.")
+    record("tools", "after Clear no stroke is counted", pg.evaluate("document.querySelectorAll('.strokes path.on, [data-num][data-set]').length") == 0)
     set_range(pg, "#od-start", "40"); set_range(pg, "#od-close", "20"); pg.wait_for_timeout(100)
     record("tools", "two sliders are not a result", text(pg, "[data-say]") == "Move all three sliders to your best guess." and events(pg) == ["owner-dependence:start"], str(events(pg)))
     set_range(pg, "#od-call", "60"); pg.wait_for_timeout(100)
@@ -552,7 +569,9 @@ def check_tools(b, base):
 
     # client concentration: 400k of 1.2m at a 40% margin and 40k of overhead a month
     pg.goto(base + "/tools/client-concentration"); pg.wait_for_timeout(300)
-    record("tools", "client concentration opens on its prompt, with no figure, no drawing and nothing sent", text(pg, "[data-say]").startswith("Fill in your biggest client") and text(pg, "[data-fig]") == "" and text(pg, "[data-shares]") == "" and events(pg) == [], text(pg, "[data-say]"))
+    record("tools", "client concentration's example (3m, 1.8m and 1.2m of 18m, 40%, 550k a month) reads 33% together, 11 months and 600,000 short", "33%" in text(pg, "[data-say]") and "about 11 months" in text(pg, "[data-months]") and "600,000 short" in text(pg, "[data-months]"), text(pg, "[data-months]"))
+    example(pg, "client concentration", "[data-fig]", "17%", "Fill in your biggest client, your total revenue and your gross margin and you'll see it.")
+    record("tools", "after Clear there is no figure and no drawing", text(pg, "[data-fig]") == "" and text(pg, "[data-shares]") == "")
     pg.fill("#cc-c1", "400k"); pg.fill("#cc-total", "1200000"); pg.wait_for_timeout(100)
     record("tools", "two fields are a start, not a result", text(pg, "[data-fig]") == "" and events(pg) == ["client-concentration:start"], str(events(pg)))
     pg.fill("#cc-margin", "40"); pg.wait_for_timeout(100)
@@ -567,7 +586,8 @@ def check_tools(b, base):
 
     # quotes gone quiet: 40 proposals, 25% won, 20k a deal, 60% of the rest never chased
     pg.goto(base + "/tools/quotes-gone-quiet"); pg.wait_for_timeout(300)
-    record("tools", "quotes gone quiet opens on its prompt, with no figure and nothing sent", text(pg, "[data-say]") == "Fill in all four and you'll see it." and text(pg, "[data-fig]") == "" and events(pg) == [], text(pg, "[data-say]"))
+    record("tools", "quotes gone quiet's example (120 proposals, 30% won, 150k a deal, 50% unchased) reads about 42 quotes and 1,890,000 back", "about 42 quotes" in text(pg, "[data-say]") and "1,890,000" in text(pg, "[data-rest]"), text(pg, "[data-say]") + text(pg, "[data-rest]"))
+    example(pg, "quotes gone quiet", "[data-fig]", "6,300,000", "Fill in all four and you'll see it.")
     pg.fill("#qq-n", "40"); pg.fill("#qq-w", "25"); pg.fill("#qq-d", "20k"); pg.wait_for_timeout(100)
     record("tools", "three of four fields are not a result", text(pg, "[data-fig]") == "" and events(pg) == ["quotes-gone-quiet:start"], str(events(pg)))
     pg.fill("#qq-q", "60"); pg.wait_for_timeout(100)
@@ -589,14 +609,24 @@ def check_tools(b, base):
         st = pg.evaluate("""() => { const m = document.querySelector('main'); const a = [...m.querySelectorAll('a[href="/work-with-me"]')];
             const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => { try { return JSON.parse(s.textContent)['@type']; } catch (e) { return 'bad'; } });
             return { h2: [...m.querySelectorAll('h2')].map(h => h.innerText.trim()).pop(), links: a.length, filled: m.querySelectorAll('.btn').length, forms: m.querySelectorAll('form, input[type=email]').length, ld,
-              small: [...m.querySelectorAll('input, button, a.txtlink')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).length, labels: [...m.querySelectorAll('input')].filter(i => !i.labels || !i.labels.length).length }; }""")
+              small: [...m.querySelectorAll('input, button, a.txtlink, a.more')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).length, labels: [...m.querySelectorAll('input')].filter(i => !i.labels || !i.labels.length).length,
+              discuss: [...m.querySelectorAll('[data-acts] a')].map(a => [a.getAttribute('href'), a.textContent.trim(), a.dataset.ctaLocation, !!a.offsetParent]), copy: [...m.querySelectorAll('[data-acts] [data-copy]')].map(k => [k.textContent.trim(), !!k.offsetParent]) }; }""")
+        record("tools", f"/tools/{slug} offers Copy a summary and Discuss these numbers, which links to /contact?from={slug}", st["discuss"] == [[f"/contact?from={slug}", "Discuss these numbers", f"tool-{slug}-discuss", True]] and st["copy"] == [["Copy a summary", True]], str(st["discuss"]) + str(st["copy"]))
         record("tools", f"/tools/{slug} ends with what the numbers can't see and one link to /work-with-me, with no button, form or email field", norm(st["h2"]) == "What these numbers can't see" and st["links"] == 1 and st["filled"] == 0 and st["forms"] == 0, str(st))
         record("tools", f"/tools/{slug} carries the Person and a WebApplication, every input has a label and every control is 44px tall", st["ld"] == ["Person", "WebApplication"] and st["small"] == 0 and st["labels"] == 0, str(st))
         pg.evaluate("() => { window.dataLayer.length = 0; document.addEventListener('click', (e) => e.preventDefault()); }")
         pg.click('main a[href="/work-with-me"]'); pg.wait_for_timeout(100)
         record("tools", f"/tools/{slug}: the link pushes cta_click with its location", events(pg, "cta_click") == [f"tool-{slug}"], str(events(pg, "cta_click")))
-    foot = pg.evaluate("""[!!document.querySelector('footer a[href="/tools"]'), !!document.querySelector('#primaryNav a[href^="/tools"]')]""")
-    record("tools", "Tools is linked in the footer and not in the main nav", foot == [True, False], str(foot))
+    foot = pg.evaluate("""[!!document.querySelector('footer a[href="/tools"]'), !!document.querySelector('#primaryNav a[href="/tools"]')]""")
+    record("tools", "Tools is linked in the footer and in the main nav", foot == [True, True], str(foot))
+    pg.goto(base + "/tools"); pg.wait_for_timeout(250)
+    idx = pg.evaluate("""[...document.querySelectorAll('main .item')].map(li => [li.querySelector('h2 a').getAttribute('href'), getComputedStyle(li.querySelector('h2 a')).textDecorationLine, (li.querySelector('.go a') || {}).textContent, li.querySelector('a.pic').getAttribute('href')])""")
+    record("tools", "on /tools every entry is an underlined name, an Open the tool link and a drawing that all open the tool", len(idx) == 5 and all(i[0] == i[3] and i[0].startswith("/tools/") and i[1] == "underline" and i[2] == "Open the tool" for i in idx), str(idx))
+    # /contact?from=<tool>: one line in the message, and only for a tool the site has
+    for q, want in (("?from=money-on-the-table", "I used your money on the table calculator, and I'd like to talk through my numbers."), ("?from=quotes-gone-quiet", "I estimated what's in the quotes nobody chased at my firm, and I'd like to talk through the numbers."), ("?from=%3Cscript%3E", ""), ("?from=constructor", ""), ("", "")):
+        pg.goto(base + "/contact" + q); pg.wait_for_timeout(250)
+        got = norm(pg.evaluate("document.querySelector('#message').value"))
+        record("tools", f"/contact{q} starts the message with {'one line about the tool' if want else 'nothing'}", got == want, got)
     pg.close()
     # no JS: the tool is hidden and the sum is on the page
     ctx = b.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844})
@@ -635,7 +665,8 @@ def check_levers_page(b, base):
     record("levers-page", "at most two photographs besides the portrait", st["imgs"] <= 2, str(st["imgs"]))
     pg.click('main .br a[href="#reactivation"]'); pg.wait_for_timeout(150)
     record("levers-page", "a link to a lever opens it", pg.evaluate("document.querySelector('#reactivation').open") is True)
-    pg.fill("#spend-0", "250000"); pg.fill("#share-0", "40"); pg.wait_for_timeout(100)
+    record("levers-page", "the embedded calculator opens on its labelled example", pg.evaluate("[document.querySelector('.calc [data-eg]').textContent.trim().startsWith('An example.'), document.querySelector('[data-fig]').textContent]") == [True, "7,300,000"])
+    pg.click(".calc [data-clear]"); pg.fill("#spend-0", "250000"); pg.fill("#share-0", "40"); pg.wait_for_timeout(100)
     calc = pg.evaluate("""[document.querySelector('[data-fig]').textContent, document.querySelector('[data-send]').hidden, document.querySelector('[data-send-btn]').getBoundingClientRect().height >= 44, document.querySelector('main').querySelectorAll('form, input[type=email]').length]""")
     record("levers-page", "the embedded calculator reads 375,000 for 250k at a 40% share, offers to send the figure, and asks for no email", calc == ["375,000", False, True, 0], str(calc))
     pg.evaluate("""() => { window.__copied = null; Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t) => { window.__copied = t; return Promise.resolve(); } }, configurable: true }); }""")

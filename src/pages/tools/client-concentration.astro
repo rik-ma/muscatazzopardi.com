@@ -8,12 +8,15 @@
 // Each client's share is a row of twenty squares (a square is a twentieth of the revenue, in ink). The months are a row of
 // twelve squares: ink for a month of overhead the owner can still pay, an outline for one they can't.
 import ToolPage from '../../components/tools/ToolPage.astro';
+import Example from '../../components/tools/Example.astro';
+import Actions from '../../components/tools/Actions.astro';
 import { square } from '../../scripts/tools/marks';
 
+// `eg` is the example the page opens on: a made-up firm with 18 million in revenue. Master: "The example".
 const clients = [
-  { id: 'c1', label: 'Your biggest client, revenue last year', ph: '300,000' },
-  { id: 'c2', label: 'Your second biggest client', ph: '150,000' },
-  { id: 'c3', label: 'Your third biggest client', ph: '100,000' },
+  { id: 'c1', label: 'Your biggest client, revenue last year', ph: '3,000,000', eg: '3,000,000' },
+  { id: 'c2', label: 'Your second biggest client', ph: '1,800,000', eg: '1,800,000' },
+  { id: 'c3', label: 'Your third biggest client', ph: '1,200,000', eg: '1,200,000' },
 ];
 ---
 
@@ -29,27 +32,28 @@ const clients = [
     <p class="quiet">Your figures stay in your browser. I never see them.</p>
   </Fragment>
 
+  <Example text="A made-up firm with 18 million in revenue." />
   <div class="g">
     <div class="sp in" style="--a:1;--n:5">
       {clients.map((c) => (
         <div class="field">
           <label for={`cc-${c.id}`}>{c.label}</label>
-          <input id={`cc-${c.id}`} type="text" inputmode="decimal" autocomplete="off" placeholder={c.ph} data-c={c.id} aria-describedby="cc-err-c" />
+          <input id={`cc-${c.id}`} type="text" inputmode="decimal" autocomplete="off" placeholder={c.ph} value={c.eg} data-c={c.id} aria-describedby="cc-err-c" />
         </div>
       ))}
       <div class="field">
         <label for="cc-total">All your revenue last year</label>
-        <input id="cc-total" type="text" inputmode="decimal" autocomplete="off" placeholder="1,200,000" data-total aria-describedby="cc-err-c" />
+        <input id="cc-total" type="text" inputmode="decimal" autocomplete="off" placeholder="18,000,000" value="18,000,000" data-total aria-describedby="cc-err-c" />
         <p class="err" id="cc-err-c" data-err-c hidden></p>
       </div>
       <div class="field">
         <label for="cc-margin">Your gross margin</label>
-        <span class="withunit"><input id="cc-margin" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="40" data-margin aria-describedby="cc-err-m" /><span class="unit">%</span></span>
+        <span class="withunit"><input id="cc-margin" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="40" value="40" data-margin aria-describedby="cc-err-m" /><span class="unit">%</span></span>
         <p class="err" id="cc-err-m" data-err-m hidden></p>
       </div>
       <div class="field">
         <label for="cc-over">Fixed overhead each month</label>
-        <input id="cc-over" type="text" inputmode="decimal" autocomplete="off" placeholder="30,000" data-over aria-describedby="cc-hint cc-err-o" />
+        <input id="cc-over" type="text" inputmode="decimal" autocomplete="off" placeholder="550,000" value="550,000" data-over aria-describedby="cc-hint cc-err-o" />
         <p class="hint" id="cc-hint">Pay, rent and the other costs that run whether or not you sell. Leave it empty to skip the months.</p>
         <p class="err" id="cc-err-o" data-err-o hidden></p>
       </div>
@@ -87,6 +91,7 @@ const clients = [
           </ul>
         </div>
       </div>
+      <Actions slug="client-concentration" />
     </div>
   </div>
 
@@ -140,7 +145,7 @@ const clients = [
 </style>
 
 <script>
-  import { squares, num, money, parseMoney, toolUse } from '../../scripts/tools/marks';
+  import { squares, num, money, parseMoney, toolUse, onClear, summary } from '../../scripts/tools/marks';
 
   const TOOL = 'client-concentration';
   const app = document.querySelector<HTMLElement>(`[data-tool="${TOOL}"]`);
@@ -154,6 +159,8 @@ const clients = [
     const rows = [...app.querySelectorAll<HTMLElement>('[data-share-row]')];
     const gpEl = $('[data-gp]'), monthsWrap = $('[data-months-wrap]'), monthsEl = $('[data-months]'), monthsMarks = $('[data-months-marks]');
     const EMPTY_SAY = say.textContent ?? '';
+    let own = false; // the owner has typed something: until then the figures are the example's, and nothing is reported
+    const setSummary = summary(app, TOOL);
     const names = ['Biggest client', 'Second biggest', 'Third biggest'];
     const pct = (x: number) => `${num(x * 100)}%`;
     const months = (x: number) => { const r = x < 10 ? Math.round(x * 10) / 10 : Math.round(x); return `${r} ${r === 1 ? 'month' : 'months'}`; };
@@ -183,6 +190,7 @@ const clients = [
       if (!ok) {
         fig.hidden = shares.hidden = loss.hidden = true;
         say.textContent = EMPTY_SAY;
+        setSummary('');
         return;
       }
 
@@ -229,10 +237,20 @@ const clients = [
         monthsWrap.hidden = true;
       }
       loss.hidden = false;
-      toolUse(TOOL, 'complete');
+      const mine = (t: string | null) => (t ?? '').replace(/\byour\b/g, 'our').replace(/\bYour\b/g, 'Our').replace(/\byou’d\b/g, 'we’d').replace(/\bYou’d\b/g, 'We’d').replace(/\byou\b/g, 'we');
+      setSummary(['How much rides on our biggest clients, by my own figures',
+        ...vals.map((v, i) => `${names[i]}: ${money(v)}, ${pct(v / T)} of our revenue`),
+        mine(gpEl.textContent), ...(over !== null ? [mine(monthsEl.textContent)] : []),
+        'I worked it out here: https://muscatazzopardi.com/tools/client-concentration/'].join('\n'));
+      if (own) toolUse(TOOL, 'complete');
     };
 
-    app.addEventListener('input', () => { toolUse(TOOL, 'start'); update(); });
+    app.addEventListener('input', () => { own = true; toolUse(TOOL, 'start'); update(); });
+    onClear(app, () => {
+      for (const el of [...cEls, totalEl, marginEl, overEl]) el.value = '';
+      update();
+      cEls[0].focus();
+    });
     // on leaving a money field, set it with commas
     app.addEventListener('focusout', (ev) => {
       const el = ev.target as HTMLInputElement;

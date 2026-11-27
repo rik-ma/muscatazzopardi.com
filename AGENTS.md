@@ -158,8 +158,8 @@ what your numbers might mean, the kindness line and the close. Rules that hold t
 - Without JavaScript every lever still opens (native `<details>`), the calculator is replaced by its paper sum
   (`tools/MoneySum.astro`) and the sliders and toggles stay hidden. `check_site.py` runs `check_levers_page`.
 
-**Nav:** Home, Work with me, Growth Levers, Writing, About, Contact. Now,
-Playbooks and Tools live in the footer.
+**Nav:** Home, Work with me, Growth Levers, Tools, Writing, About, Contact. Now
+and Playbooks live in the footer, and Tools is there too.
 
 **/cannabis:** unlisted landing page for suppliers to the cannabis industry
 (MJBizCon), built on BaseLayout's `bare` prop (wordmark only, no nav or
@@ -182,8 +182,13 @@ close link to `/growth-levers#reactivation` through `ToolPage`'s `extra` prop). 
 types leaves the browser; no currency sign (the price check runs on these routes); never show how the audit scores or
 weighs anything; every tool ends with what the numbers can't see and a text link to `/work-with-me`
 (`data-cta-location="tool-<slug>"`); no filled button. Each pushes `tool_use` `{tool, step}` (`start`, `complete`, and `share` on money on the table) from
-`src/scripts/tools/marks.ts`, which also draws the squares in the tally's hand. The tools are in the footer, the sitemap
-and llms.txt, never in the main nav. OG cards: `scripts/generate-og.py` reads each master's `og-title` line and writes
+`src/scripts/tools/marks.ts`, which also draws the squares in the tally's hand. The tools are in the main nav (after Growth
+Levers, since 28 Nov 2026), the footer, the sitemap and llms.txt. Every tool opens on a worked example for a made-up firm
+with about 18 million in revenue (`tools/Example.astro`: the label "An example." and "Clear and use my numbers"); the
+example reports no `tool_use` until the owner types. Under every result `tools/Actions.astro` offers "Copy a summary"
+(plain text to the clipboard, `tool_use` step `copy`) and "Discuss these numbers", a link to `/contact?from=<slug>`;
+`contact.astro` then starts the message with one line that names the tool. The link never carries a figure. Money on the
+table also keeps a running total row by row and says how it counts ("How I count it."). OG cards: `scripts/generate-og.py` reads each master's `og-title` line and writes
 `public/og/tools/<slug>-v2.png`. `check_site.py` runs `check_tools` on all five.
 
 ## How to add an essay

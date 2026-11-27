@@ -16,9 +16,10 @@ Mark: R/M/A
 Nav 1: Home
 Nav 2: Work with me
 Nav 3: Growth Levers
-Nav 4: Writing
-Nav 5: About
-Nav 6: Contact
+Nav 4: Tools
+Nav 5: Writing
+Nav 6: About
+Nav 7: Contact
 
 ## Footer (every page)
 

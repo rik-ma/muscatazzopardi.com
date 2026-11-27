@@ -15,3 +15,11 @@ If you're writing about an audit, tell me what your firm does, roughly how big i
 I like hearing about everything else too: a disagreement with something I've written, a half-formed idea, or a hello after we've met somewhere.
 
 I'm also on [LinkedIn](https://www.linkedin.com/in/richardmuscatazzopardi).
+
+[When a tool sent the visitor: a tool's "Discuss these numbers" link opens this page with the first line of the message already written. The visitor can change it or delete it. It names the tool and carries no figure.]
+
+[Money on the table: I used your money on the table calculator, and I'd like to talk through my numbers.]
+[Price rise and discount: I used your price rise and discount simulator, and I'd like to talk through my numbers.]
+[How much does the firm depend on you?: I counted how much my firm depends on me with your three numbers, and I'd like to talk through them.]
+[How much rides on your biggest clients?: I checked how much rides on my biggest clients with your tool, and I'd like to talk through the numbers.]
+[What's in the quotes nobody chased?: I estimated what's in the quotes nobody chased at my firm, and I'd like to talk through the numbers.]

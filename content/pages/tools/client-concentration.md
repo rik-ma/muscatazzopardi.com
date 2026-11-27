@@ -17,6 +17,15 @@ Type what your three biggest clients paid you last year, along with your total r
 
 Your figures stay in your browser. I never see them.
 
+## The example (what the page opens on) and what an owner can do with a result
+
+Label: An example.
+Button beside it: Clear and use my numbers
+Under the result: Copy a summary (the result as plain text, copied to the clipboard; after a copy: Copied. Paste it into an email or a message.)
+Link beside it: Discuss these numbers → /contact?from=client-concentration (the contact form then opens with one line about the tool; see contact.md)
+Beside the label: A made-up firm with 18 million in revenue.
+The example's figures: 3,000,000, 1,800,000 and 1,200,000 of 18,000,000 revenue, a 40% gross margin and 550,000 of overhead a month. It reads 17%, 33% together, about 11 months and 600,000 short.
+
 ## The inputs
 
 Field 1: Your biggest client, revenue last year
@@ -34,7 +43,7 @@ Errors: Type each amount in digits, like 300000 or 300k. / Your three clients co
 
 {33%} of your revenue comes from your biggest client. Your three biggest together are {54%}.
 
-The example: 400,000, 150,000 and 100,000 of 1,200,000 revenue, a 40% gross margin and 40,000 of overhead a month.
+The figures in braces below come from 400,000, 150,000 and 100,000 of 1,200,000 revenue, a 40% gross margin and 40,000 of overhead a month.
 
 Rows of twenty squares, one for each client: Biggest client: {33%}. Second biggest: {13%}. Third biggest: {8%}.
 Key: A twentieth of your revenue / The rest of your revenue

@@ -6,6 +6,8 @@
 // Each answer is a figure in type and a row of unit marks: a square is a client (or a twentieth of the work).
 // The page opens on a worked example (40% margin, 10%, 20 clients), so the result is there before anyone types.
 import ToolPage from '../../components/tools/ToolPage.astro';
+import Example from '../../components/tools/Example.astro';
+import Actions from '../../components/tools/Actions.astro';
 import { square } from '../../scripts/tools/marks';
 ---
 
@@ -20,6 +22,7 @@ import { square } from '../../scripts/tools/marks';
     <p>Set your gross margin and a percentage. You’ll see how much more you’d have to sell after a discount of that size, and how many clients you could lose after a price rise of the same size.</p>
   </Fragment>
 
+  <Example text="A made-up firm with a 40% gross margin and 20 clients, and a change of 10%." />
   <div class="g">
     <div class="sp in" style="--a:1;--n:5">
       <div class="field">
@@ -55,6 +58,7 @@ import { square } from '../../scripts/tools/marks';
         <li><Fragment set:html={square('gap', 5)} />Extra work you’d have to win</li>
         <li><Fragment set:html={square('empty', 7)} />Work you could lose</li>
       </ul>
+      <Actions slug="price-rise-and-discount" />
     </div>
   </div>
 
@@ -98,7 +102,7 @@ import { square } from '../../scripts/tools/marks';
 </style>
 
 <script>
-  import { squares, num, toolUse } from '../../scripts/tools/marks';
+  import { squares, num, toolUse, onClear, summary } from '../../scripts/tools/marks';
 
   const TOOL = 'price-rise-and-discount';
   const app = document.querySelector<HTMLElement>(`[data-tool="${TOOL}"]`);
@@ -112,6 +116,7 @@ import { square } from '../../scripts/tools/marks';
     const pct = (x: number) => `${num(x * 100)}%`;
     const setFig = (el: HTMLElement, text: string) => { el.textContent = text; el.style.setProperty('--n', String(text.length)); };
     const clients = (k: number) => `${num(k)} ${k === 1 ? 'client' : 'clients'}`;
+    const setSummary = summary(app, TOOL);
 
     const update = () => {
       const margin = +m.value, change = +c.value;
@@ -157,6 +162,11 @@ import { square } from '../../scripts/tools/marks';
       const out = N !== null && N <= 30 ? k : Math.round(lose * S);
       r.marks.innerHTML = squares([['ink', S - out], ['empty', out]], 17);
       r.marks.setAttribute('aria-label', `${S} squares for your work today. ${out} of them are outlines: work you could lose.`);
+      const mine = (t: string | null) => (t ?? '').replace(/\byour\b/g, 'our').replace(/\byou’d\b/g, 'we’d').replace(/\byou\b/g, 'we').replace(/\bYou\b/g, 'We').replace(/\bI stopped drawing at 60 extra squares\.?/, '').trim();
+      setSummary([`A ${change}% discount or price rise at a ${margin}% gross margin`,
+        mine(`${d.pre.textContent} ${d.fig.textContent}${change >= margin ? "." : ""} ${d.post.textContent}`).replace(/^Cut our/, 'If we cut our').replace(' and we have', ', we have'),
+        mine(`${r.pre.textContent} ${r.fig.textContent} ${r.post.textContent}`).replace(/^Raise our/, 'If we raise our').replace(' and we can', ', we can'),
+        'I worked it out here: https://muscatazzopardi.com/tools/price-rise-and-discount/'].join('\n'));
     };
 
     const touched = new Set<HTMLInputElement>();
@@ -170,6 +180,8 @@ import { square } from '../../scripts/tools/marks';
     };
     for (const type of ['input', 'change', 'pointerdown', 'keydown']) app.addEventListener(type, touch);
     app.addEventListener('input', update);
+    // the sliders always have a value, so clearing takes the example's clients away and leaves the two percentages to set
+    onClear(app, () => { n.value = ''; update(); m.focus(); });
     update();
   }
 </script>

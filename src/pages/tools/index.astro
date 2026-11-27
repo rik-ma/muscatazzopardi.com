@@ -1,9 +1,11 @@
 ---
 // Tools: the index of the owner tools. Copy master: content/pages/tools/index.md.
 // Each entry has a small drawing in the tool's own marks. The drawings are illustrations: they carry no figures.
+// Every entry shows that it opens: the name is underlined, a link under the line says so, and the drawing is a link too.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import tally from '../../data/tally.json';
+import TextLink from '../../components/TextLink.astro';
 import { squares } from '../../scripts/tools/marks';
 
 const tools = [
@@ -29,13 +31,13 @@ const tools = [
     href: '/tools/client-concentration',
     name: 'How much rides on your biggest clients?',
     line: 'Your three biggest clients as a share of your revenue, and what losing the biggest one would do to your gross profit and to the months of overhead it pays.',
-    rows: [squares([['ink', 6], ['empty', 14]], 8), squares([['ink', 3], ['empty', 17]], 9), squares([['ink', 2], ['empty', 18]], 10)],
+    rows: [squares([['ink', 4], ['empty', 8]], 8), squares([['ink', 2], ['empty', 10]], 9), squares([['ink', 1], ['empty', 11]], 10)],
   },
   {
     href: '/tools/quotes-gone-quiet',
     name: 'What’s in the quotes nobody chased?',
     line: 'The proposals you sent in the last 18 months and never followed up: an estimate of the work sitting with buyers who already know your firm.',
-    rows: [squares([['ink', 5], ['gap', 9], ['empty', 6]], 11), squares([['ink', 5], ['gap', 6], ['empty', 9]], 12)],
+    rows: [squares([['ink', 3], ['gap', 6], ['empty', 3]], 11)],
   },
 ];
 ---
@@ -56,15 +58,16 @@ const tools = [
           <div class="sp" style="--a:1;--n:7">
             <h2><a href={t.href}>{t.name}</a></h2>
             <p class="txt desc">{t.line}</p>
+            <p class="go"><TextLink href={t.href} aria-label={`Open the tool: ${t.name}`}>Open the tool</TextLink></p>
           </div>
-          <div class="sp pic" style="--a:9;--n:5" aria-hidden="true">
+          <a class="sp pic" style="--a:9;--n:5" href={t.href} tabindex="-1" aria-hidden="true">
             {t.rows && t.rows.map((r) => <div class="marks" set:html={r} />)}
             {t.strokes && (
               <svg class="strokes" viewBox={tally.big.viewBox}>
                 {tally.paths.map((d, i) => <path class:list={{ on: i < t.strokes }} d={d} />)}
               </svg>
             )}
-          </div>
+          </a>
         </li>
       ))}
     </ol>
@@ -75,11 +78,14 @@ const tools = [
   main { padding-bottom: var(--s-15); }
   .lead { font-size: 22px; line-height: 1.5; max-width: 34em; }
   .item { align-items: center; }
-  .item + .item { margin-top: var(--s-14); }
+  .item + .item { margin-top: var(--s-12); }
   h2 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(36px, 4.6vw, 64px); line-height: 0.98; letter-spacing: -0.005em; word-spacing: 0.06em; max-width: 12em; text-wrap: balance; }
-  h2 a { text-decoration: none; display: inline-block; padding-block: var(--s-1); }
-  h2 a:hover { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 0.12em; }
+  h2 a { display: inline-block; padding-block: var(--s-1); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
+  h2 a:hover, .item:has(.pic:hover) h2 a { text-decoration-thickness: 6px; }
   .desc { margin-top: var(--s-4); font-size: 21px; line-height: 1.5; max-width: 30em; }
+  .go { margin-top: var(--s-2); }
+  .go :global(.txtlink) { font-weight: 700; font-size: 19px; }
+  .pic { display: block; text-decoration: none; }
 
   .marks { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
   .marks + .marks { margin-top: var(--s-3); }
@@ -98,7 +104,7 @@ const tools = [
   }
   @media (max-width: 759px) {
     .lead { font-size: 20px; }
-    .item + .item { margin-top: var(--s-12); }
+    .item + .item { margin-top: var(--s-11); }
     .desc { font-size: 19px; }
   }
 </style>

@@ -1,0 +1,13 @@
+---
+// What an owner can do with a result: copy it as plain text, or write to Richard about it. The copy stays on the
+// owner's clipboard and the link carries the tool's name only, never a figure (src/pages/contact.astro reads `from`
+// and starts the message with one line). Shown once a tool has a result (src/scripts/tools/marks.ts, `summary`).
+interface Props { slug: string }
+const { slug } = Astro.props;
+---
+
+<p class="acts" data-acts hidden>
+  <button type="button" class="more" data-copy>Copy a summary</button>
+  <a class="more" href={`/contact?from=${slug}`} data-cta-location={`tool-${slug}-discuss`}>Discuss these numbers</a>
+  <span class="copied" data-copied role="status"></span>
+</p>

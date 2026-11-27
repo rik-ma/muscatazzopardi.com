@@ -5,7 +5,8 @@ browser-title: Tools for owners of B2B firms | Richard Muscat Azzopardi
 meta-description: Five short calculators for owners of B2B firms: the money your clients spend with competitors, what a discount or a price rise does to gross profit, how much the firm depends on you, how much rides on your biggest clients, and what is in the quotes nobody chased.
 og-title: Five sums for the owner of a B2B firm.
 # EDIT-THEN-SYNC. Prose master for src/pages/tools/index.astro.
-# The tools are in the footer only, never in the main menu.
+# The tools are in the main menu (after Growth Levers) and in the footer.
+# Under every tool's line there is a link: Open the tool.
 # Each tool has its own master in this folder.
 ---
 

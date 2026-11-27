@@ -1,6 +1,8 @@
 ---
 // Copy master: content/pages/contact.md. Form labels and messages: content/pages/site.md ("Contact form").
 // The form posts to /api/contact; Turnstile action "contact" (src/scripts/turnstile.ts).
+// A tool's "Discuss these numbers" link arrives as /contact?from=<tool>: the last script below starts the message with
+// one line that names the tool (content/pages/contact.md, "When a tool sent the visitor"). It carries no figure.
 // The page is two halves: Rik on yellow with the title, and on paper the three paragraphs and the form.
 // Each field is written on a hand-drawn line (the tally's hand, src/components/levers/draw.ts).
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -200,4 +202,18 @@ const rule = (seed: number) => line(0, 6, 1000, 5, seed, 6, 1.6);
       }
     });
   })();
+</script>
+
+<script>
+  // /contact?from=<tool>: start the message with one line. Only the five tool names are read; anything else is ignored.
+  const lines: Record<string, string> = {
+    'money-on-the-table': 'I used your money on the table calculator, and I’d like to talk through my numbers.',
+    'price-rise-and-discount': 'I used your price rise and discount simulator, and I’d like to talk through my numbers.',
+    'owner-dependence': 'I counted how much my firm depends on me with your three numbers, and I’d like to talk through them.',
+    'client-concentration': 'I checked how much rides on my biggest clients with your tool, and I’d like to talk through the numbers.',
+    'quotes-gone-quiet': 'I estimated what’s in the quotes nobody chased at my firm, and I’d like to talk through the numbers.',
+  };
+  const from = new URLSearchParams(location.search).get('from') ?? '';
+  const message = document.getElementById('message') as HTMLTextAreaElement | null;
+  if (message && !message.value && Object.hasOwn(lines, from)) message.value = `${lines[from]}\n\n`;
 </script>

@@ -54,11 +54,39 @@ export function niceCeil(x: number): number {
 
 /** tool_use reaches dataLayer once for each step of each tool (start, complete, and share where a tool has it). GTM listens for the name. */
 const sent = new Set<string>();
-export function toolUse(tool: string, step: 'start' | 'complete' | 'share') {
+export function toolUse(tool: string, step: 'start' | 'complete' | 'share' | 'copy') {
   const key = `${tool}:${step}`;
   if (sent.has(key)) return;
   sent.add(key);
   const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
   w.dataLayer = w.dataLayer || [];
   w.dataLayer.push({ event: 'tool_use', tool, step });
+}
+
+/** Every tool opens on a made-up firm's figures (tools/Example.astro). `clear` empties the tool; the note goes with them. */
+export function onClear(app: HTMLElement, clear: () => void) {
+  const note = app.querySelector<HTMLElement>('[data-eg]');
+  note?.querySelector('[data-clear]')?.addEventListener('click', () => { clear(); note.hidden = true; });
+}
+
+/** "Copy a summary" (tools/Actions.astro). A tool hands over its result as plain text each time it changes; an empty
+ *  string hides the row. The text goes to the owner's clipboard and nowhere else. */
+export function summary(app: HTMLElement, tool: string): (text: string) => void {
+  const row = app.querySelector<HTMLElement>('[data-acts]');
+  const done = row?.querySelector<HTMLElement>('[data-copied]');
+  let text = '';
+  row?.querySelector('[data-copy]')?.addEventListener('click', async () => {
+    toolUse(tool, 'copy');
+    try {
+      await navigator.clipboard.writeText(text);
+      if (done) done.textContent = 'Copied. Paste it into an email or a message.';
+    } catch {
+      if (done) done.textContent = text;
+    }
+  });
+  return (t) => {
+    if (t !== text && done) done.textContent = '';
+    text = t;
+    if (row) row.hidden = !t;
+  };
 }

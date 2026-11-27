@@ -17,6 +17,15 @@ I count three numbers with every owner. Set each one to your best guess and you'
 Key 1: You
 Key 2: Someone else in your firm
 
+## The example (what the page opens on) and what an owner can do with a result
+
+Label: An example.
+Button beside it: Clear and use my numbers
+Under the result: Copy a summary (the result as plain text, copied to the clipboard; after a copy: Copied. Paste it into an email or a message.)
+Link beside it: Discuss these numbers → /contact?from=owner-dependence (the contact form then opens with one line about the tool; see contact.md)
+Beside the label: A made-up firm whose owner still starts and closes most of its sales.
+The example's numbers: 20%, 10% and 30% (Brackwell's 2, 1 and 3 in ten, from the Growth Levers page).
+
 ## The three sliders (each from 0% to 100%, in tenths)
 
 Question 1: Of the new revenue your firm won last year, how much began with a conversation someone other than you started?

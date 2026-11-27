@@ -17,6 +17,15 @@ Tell me how many proposals you sent in the last 18 months and how they went. You
 
 Your figures stay in your browser. I never see them.
 
+## The example (what the page opens on) and what an owner can do with a result
+
+Label: An example.
+Button beside it: Clear and use my numbers
+Under the result: Copy a summary (the result as plain text, copied to the clipboard; after a copy: Copied. Paste it into an email or a message.)
+Link beside it: Discuss these numbers → /contact?from=quotes-gone-quiet (the contact form then opens with one line about the tool; see contact.md)
+Beside the label: A made-up firm with 18 million in revenue.
+The example's figures: 120 proposals, 30% won, an average deal of 150,000 and 50% never followed up. It reads 6,300,000 in about 42 quotes, and about 1,890,000 back.
+
 ## The inputs
 
 Field 1: Proposals you sent in the last 18 months

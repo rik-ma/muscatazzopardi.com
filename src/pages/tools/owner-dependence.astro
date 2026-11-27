@@ -2,15 +2,18 @@
 // Tool: how much does the firm depend on you? Copy master: content/pages/tools/owner-dependence.md.
 // The foundation's three numbers (src/data/levers.ts, `foundation`) as three sliders in tenths. Each is drawn as the
 // tally's ten strokes (src/data/tally.json): an ink stroke for every tenth someone else in the firm does, a grey
-// stroke for every tenth the owner does. Until the owner touches a slider its strokes stay as faint as a hairline.
+// stroke for every tenth the owner does. The page opens on an example (2, 1 and 3 in ten: the numbers of Brackwell, the
+// made-up firm on /growth-levers). After "Clear and use my numbers" a slider's strokes stay as faint as a hairline until the owner touches it.
 // The page names which of the three leans on the owner most, by the owner's own count. It gives no score.
 import ToolPage from '../../components/tools/ToolPage.astro';
+import Example from '../../components/tools/Example.astro';
+import Actions from '../../components/tools/Actions.astro';
 import tally from '../../data/tally.json';
 
 const numbers = [
-  { id: 'start', q: 'Of the new revenue your firm won last year, how much began with a conversation someone other than you started?' },
-  { id: 'close', q: 'How much of that new revenue did someone other than you close?' },
-  { id: 'call', q: 'Take the revenue from your twenty largest clients. How much of it comes from clients whose first call goes to someone other than you?' },
+  { id: 'start', eg: 20, q: 'Of the new revenue your firm won last year, how much began with a conversation someone other than you started?' },
+  { id: 'close', eg: 10, q: 'How much of that new revenue did someone other than you close?' },
+  { id: 'call', eg: 30, q: 'Take the revenue from your twenty largest clients. How much of it comes from clients whose first call goes to someone other than you?' },
 ];
 const frame = tally.big;
 ---
@@ -26,6 +29,7 @@ const frame = tally.big;
     <p>I count three numbers with every owner. Set each one to your best guess and you’ll see it as ten tally strokes. The grey strokes are yours, and the ink strokes are someone else’s in your firm.</p>
   </Fragment>
 
+  <Example text="A made-up firm whose owner still starts and closes most of its sales." />
   <ul class="key">
     <li><svg class="k you" viewBox="0 0 20 40" aria-hidden="true"><path d="M11 4 Q8 20 10 36" /></svg>You</li>
     <li><svg class="k" viewBox="0 0 20 40" aria-hidden="true"><path d="M11 4 Q8 20 10 36" /></svg>Someone else in your firm</li>
@@ -37,8 +41,8 @@ const frame = tally.big;
         <div class="sp ask" style="--a:1;--n:6">
           <label class="q" for={`od-${x.id}`}>{x.q}</label>
           <div class="sl">
-            <input id={`od-${x.id}`} type="range" min="0" max="100" step="10" value="0" aria-valuetext="0 percent" />
-            <output class="val" for={`od-${x.id}`}>0%</output>
+            <input id={`od-${x.id}`} type="range" min="0" max="100" step="10" value={x.eg} aria-valuetext={`${x.eg} percent`} />
+            <output class="val" for={`od-${x.id}`}>{x.eg}%</output>
           </div>
         </div>
         <div class="sp pic" style="--a:8;--n:6">
@@ -53,6 +57,7 @@ const frame = tally.big;
 
   <div class="verdict" aria-live="polite">
     <p class="say" data-say>Move all three sliders to your best guess.</p>
+    <Actions slug="owner-dependence" />
   </div>
 
   <Fragment slot="nojs">
@@ -109,7 +114,7 @@ const frame = tally.big;
 </style>
 
 <script>
-  import { toolUse } from '../../scripts/tools/marks';
+  import { toolUse, onClear, summary } from '../../scripts/tools/marks';
 
   const TOOL = 'owner-dependence';
   const app = document.querySelector<HTMLElement>(`[data-tool="${TOOL}"]`);
@@ -132,22 +137,31 @@ const frame = tally.big;
       svg: row.querySelector<SVGElement>('.strokes')!,
       paths: [...row.querySelectorAll<SVGPathElement>('.strokes path')],
       cap: row.querySelector<HTMLElement>('[data-cap]')!,
-      touched: false,
+      touched: true, // the example's three numbers are set when the page opens
     }));
+    let own = false; // the owner has moved a slider: until then the numbers are the example's, and nothing is reported
+    const setSummary = summary(app, TOOL);
+    const short: Record<string, string> = { start: 'New revenue someone other than me started', close: 'New revenue someone other than me closed', call: 'Revenue from our twenty largest clients whose first call goes to someone other than me' };
 
     const update = () => {
       for (const r of rows) {
         const v = +r.input.value, n = Math.round(v / 10);
         r.out.textContent = `${v}%`;
         r.input.setAttribute('aria-valuetext', `${v} percent`);
-        if (!r.touched) continue;
+        if (!r.touched) {
+          r.row.removeAttribute('data-set');
+          r.paths.forEach((p) => p.classList.remove('on'));
+          r.cap.textContent = '';
+          r.svg.setAttribute('aria-label', 'Ten tally strokes, not counted yet.');
+          continue;
+        }
         r.row.setAttribute('data-set', '');
         r.paths.forEach((p, i) => p.classList.toggle('on', i < n));
         const [none, some, all] = caps[r.id];
         r.cap.textContent = n === 0 ? none : n === 10 ? all : some(n);
         r.svg.setAttribute('aria-label', `Ten tally strokes: ${n} in ink for someone else in your firm, ${10 - n} in grey for you.`);
       }
-      if (rows.some((r) => !r.touched)) { say.textContent = EMPTY_SAY; return; }
+      if (rows.some((r) => !r.touched)) { say.textContent = EMPTY_SAY; setSummary(''); return; }
       const vals = rows.map((r) => +r.input.value);
       const low = Math.min(...vals);
       const lowest = rows.filter((r) => +r.input.value === low).map((r) => names[r.id]);
@@ -155,7 +169,9 @@ const frame = tally.big;
         : Math.max(...vals) === 0 ? 'By your count, every new sale and every large client goes through you.'
         : lowest.length === 3 ? 'By your count, the firm depends on you about as much for all three.'
         : `By your count, the firm depends on you most for ${lowest.join(' and ')}.`;
-      toolUse(TOOL, 'complete');
+      setSummary(['How much the firm depends on me, by my own estimates', ...rows.map((r) => `${short[r.id]}: ${r.input.value}%`), say.textContent,
+        'I counted it here: https://muscatazzopardi.com/tools/owner-dependence/'].join('\n'));
+      if (own) toolUse(TOOL, 'complete');
     };
 
     const touch = (ev: Event) => {
@@ -163,10 +179,16 @@ const frame = tally.big;
       if (!r) return;
       if (ev.type === 'keydown' && !/^(Arrow|Home|End|Page)/.test((ev as KeyboardEvent).key)) return;
       toolUse(TOOL, 'start');
+      own = true;
       r.touched = true;
       update();
     };
     for (const type of ['input', 'change', 'pointerdown', 'keydown']) app.addEventListener(type, touch);
+    onClear(app, () => {
+      for (const r of rows) { r.input.value = '0'; r.touched = false; }
+      update();
+      rows[0].input.focus();
+    });
     update();
   }
 </script>

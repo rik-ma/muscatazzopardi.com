@@ -14,6 +14,15 @@ og-title: What does a 10% discount cost you?
 
 Set your gross margin and a percentage. You'll see how much more you'd have to sell after a discount of that size, and how many clients you could lose after a price rise of the same size.
 
+## The example (what the page opens on) and what an owner can do with a result
+
+Label: An example.
+Button beside it: Clear and use my numbers
+Under the result: Copy a summary (the result as plain text, copied to the clipboard; after a copy: Copied. Paste it into an email or a message.)
+Link beside it: Discuss these numbers → /contact?from=price-rise-and-discount (the contact form then opens with one line about the tool; see contact.md)
+Beside the label: A made-up firm with a 40% gross margin and 20 clients, and a change of 10%.
+Clearing takes the 20 clients away; the two sliders keep a value, as a slider must.
+
 ## The inputs
 
 Slider 1: Your gross margin (10% to 80%)
