@@ -71,6 +71,7 @@ Writing index title: Writing | Richard Muscat Azzopardi
 Writing index description: Essays by Richard Muscat Azzopardi on growth, commoditization and running a business with kindness.
 Playbooks index title: Playbooks | Richard Muscat Azzopardi
 Playbooks index description: Free, practical guides you can run on your own business.
+Playbooks index line under the title: the same sentence as its description.
 
 ## Notes
 

@@ -15,7 +15,9 @@ const entries = (await getCollection('playbooks', ({ data }) => !data.draft)).so
   contained={false}
 >
   <main id="main" class="wrap">
-    <PageHead title="Playbooks" />
+    <PageHead title="Playbooks">
+      <p class="txt lead">Free, practical guides you can run on your own business.</p>
+    </PageHead>
     <section>
       <EntryList entries={entries} base="/playbooks" />
     </section>
@@ -23,5 +25,7 @@ const entries = (await getCollection('playbooks', ({ data }) => !data.draft)).so
 </BaseLayout>
 
 <style>
-  main { padding-bottom: var(--s-14); }
+  main { padding-bottom: var(--s-15); }
+  .lead { font-size: 26px; line-height: 1.38; }
+  @media (max-width: 759px) { .lead { font-size: 22px; } }
 </style>
