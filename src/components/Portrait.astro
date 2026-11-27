@@ -9,14 +9,21 @@ const { variant, alt = '' } = Astro.props;
 ---
 
 {variant === 'cutout' ? (
-  <div class="fig" aria-hidden="true"><img src="/images/portrait-cutout.png" width="1261" height="1004" alt="" /></div>
+  <div class="fig" aria-hidden="true"><picture>
+    <source type="image/webp" srcset="/images/portrait-cutout-480.webp 480w, /images/portrait-cutout-800.webp 800w, /images/portrait-cutout-1260.webp 1260w" sizes="(max-width: 1059px) min(78vw, 560px), min(879px, 60vw)" />
+    <img src="/images/portrait-cutout.png" width="1261" height="1004" alt="" fetchpriority="high" decoding="async" />
+  </picture></div>
 ) : (
-  <figure class="stage"><img src="/images/stage.jpg" width="760" height="950" alt={alt} loading="lazy" /></figure>
+  <figure class="stage"><picture>
+    <source type="image/webp" srcset="/images/stage-400.webp 400w, /images/stage-760.webp 760w" sizes="(max-width: 759px) 70vw, 380px" />
+    <img src="/images/stage.jpg" width="760" height="950" alt={alt} loading="lazy" decoding="async" />
+  </picture></figure>
 )}
 
 <style>
   /* the portrait: shown as is, bottom right, bleeding off the edge */
   .fig { position: absolute; z-index: 1; bottom: 0; right: calc(-1 * var(--s-10)); width: min(879px, calc(78svh * 1.256), calc(100% - 440px)); pointer-events: none; }
+  picture { display: block; }
   .fig img { width: 100%; height: auto; }
   .stage img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 44% 50%; }
   /* stacked banner: the face sits between the headline and the name, right-aligned, over the tally */
