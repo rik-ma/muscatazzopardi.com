@@ -1,9 +1,12 @@
 ---
 // Copy master: content/pages/contact.md. Form labels and messages: content/pages/site.md ("Contact form").
 // The form posts to /api/contact; Turnstile action "contact" (src/scripts/turnstile.ts).
+// The page is two halves: Rik on yellow with the title, and on paper the three paragraphs and the form.
+// Each field is written on a hand-drawn line (the tally's hand, src/components/levers/draw.ts).
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHead from '../components/PageHead.astro';
 import Button from '../components/Button.astro';
+import { line } from '../components/levers/draw';
+const rule = (seed: number) => line(0, 6, 1000, 5, seed, 6, 1.6);
 ---
 
 <BaseLayout
@@ -11,30 +14,37 @@ import Button from '../components/Button.astro';
   description="Write to Richard Muscat Azzopardi about a Growth Levers Audit, an essay or anything else."
   contained={false}
 >
-  <main id="main" class="wrap">
-    <PageHead title="Get in touch" />
+  <main id="main" class="split">
+    <header class="side on-yellow">
+      <h1>Get in touch</h1>
+      <div class="me fig" aria-hidden="true"><picture>
+        <source type="image/webp" srcset="/images/portrait-cutout-480.webp 480w, /images/portrait-cutout-800.webp 800w, /images/portrait-cutout-1260.webp 1260w" sizes="(max-width: 759px) 70vw, 46vw" />
+        <img src="/images/portrait-cutout.png" width="1261" height="1004" alt="" decoding="async" />
+      </picture></div>
+    </header>
 
-    <section class="g">
-      <div class="sp prose" style="--a:1;--n:7">
-        <p>If you’re writing about an audit, tell me what your firm does, roughly how big it is and the growth you’re after. You can read <a href="/work-with-me">how the audit works</a> first.</p>
+    <div class="write">
+      <section class="prose" aria-label="What to write">
+        <p class="first">If you’re writing about an audit, tell me what your firm does, roughly how big it is and the growth you’re after. You can read <a href="/work-with-me">how the audit works</a> first.</p>
         <p>I like hearing about everything else too: a disagreement with something I’ve written, a half-formed idea, or a hello after we’ve met somewhere.</p>
         <p>I’m also on <a href="https://www.linkedin.com/in/richardmuscatazzopardi">LinkedIn</a>.</p>
-      </div>
-    </section>
+      </section>
 
-    <section class="g form-row">
-      <form class="sp" style="--a:1;--n:6" id="contactForm" method="post" action="/api/contact" aria-label="Contact form">
+      <form id="contactForm" method="post" action="/api/contact" aria-label="Contact form">
         <div class="field">
           <label class="lab" for="name">Name</label>
           <input id="name" name="name" type="text" autocomplete="name" required>
+          <svg class="ul" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true"><path d={rule(2301)} /></svg>
         </div>
         <div class="field">
           <label class="lab" for="email">Email</label>
           <input id="email" name="email" type="email" autocomplete="email" required>
+          <svg class="ul" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true"><path d={rule(2311)} /></svg>
         </div>
         <div class="field">
           <label class="lab" for="message">Message</label>
           <textarea id="message" name="message" rows="5" required></textarea>
+          <svg class="ul" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true"><path d={rule(2321)} /></svg>
         </div>
         <!-- Honeypot: hidden from sighted users and screen readers, bots tend to fill it -->
         <div class="field hp-field" aria-hidden="true">
@@ -46,30 +56,71 @@ import Button from '../components/Button.astro';
         <div class="act"><Button type="submit" id="submitBtn">Send</Button></div>
         <p class="form-status lab" id="formStatus" role="status" aria-live="polite"></p>
       </form>
-    </section>
+    </div>
   </main>
 </BaseLayout>
 
 <style>
-  main { padding-bottom: var(--s-14); }
-  .prose p { font-size: 21px; line-height: 1.6; max-width: 62ch; }
+  /* two halves: the yellow one runs from the left edge of the screen into the content column */
+  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .side { position: relative; overflow: hidden; min-height: 720px; padding: var(--s-12) var(--s-9) 0 max(var(--m), calc((100vw - 1280px) / 2)); }
+  h1 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(56px, 8vw, 96px); line-height: 0.92; letter-spacing: -0.005em; word-spacing: 0.06em; text-wrap: balance; max-width: 5em; position: relative; z-index: 1; }
+  .me { position: absolute; left: 4%; bottom: 0; width: 118%; pointer-events: none; }
+  .me img { width: 100%; height: auto; }
+  .write { padding: var(--s-12) max(var(--m), calc((100vw - 1280px) / 2)) var(--s-15) var(--s-13); max-width: calc(var(--s-13) + 620px + max(var(--m), calc((100vw - 1280px) / 2))); }
+
+  .prose p { font-size: 21px; line-height: 1.55; text-wrap: pretty; }
   .prose p + p { margin-top: var(--s-5); }
+  .prose .first { font-size: 27px; line-height: 1.38; letter-spacing: -0.003em; }
+  .prose .first + p { margin-top: var(--s-7); }
   .prose a { text-decoration-thickness: 2px; }
-  .form-row { margin-top: var(--s-15); }
-  form { display: flex; flex-direction: column; gap: var(--s-7); }
-  .field { display: flex; flex-direction: column; gap: var(--s-1); }
-  .field label { font-weight: 600; }
+
+  form { margin-top: var(--s-12); display: flex; flex-direction: column; gap: var(--s-8); }
+  .field { display: flex; flex-direction: column; }
+  .field label { font-weight: 600; font-size: 18px; }
   .field input, .field textarea {
-    font-family: var(--font-text); font-size: 21px; line-height: 1.4; color: var(--ink); background: transparent;
-    border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: var(--s-2) 0; min-height: 48px; resize: vertical;
+    font-family: var(--font-text); font-size: 23px; line-height: 1.4; color: var(--ink); background: transparent;
+    border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: var(--s-2) 0 var(--s-1); min-height: 50px; resize: vertical;
+    /* the field's straight edge is cut away: the line a reader sees is the hand-drawn one under it, which thickens on focus */
+    clip-path: inset(0 0 3px 0);
   }
-  .field textarea { min-height: 7.5em; }
+  .field textarea { min-height: 6.5em; }
+  .ul { display: block; width: 100%; height: 12px; margin-top: -4px; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 3px; stroke-linecap: round; }
+  .ul path { vector-effect: non-scaling-stroke; }
+  .field:focus-within .ul { stroke-width: 7px; }
+  /* the keyboard ring sits inside the field, where the cut edge cannot clip it */
+  .field input:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; padding-inline: var(--s-3); }
   .hp-field { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .act { display: flex; }
-  .form-status { min-height: 1.4em; margin-top: calc(-1 * var(--s-3)); }
+  .form-status { min-height: 1.4em; margin-top: calc(-1 * var(--s-4)); }
   /* The Turnstile slot takes no room until Cloudflare needs the visitor and sets data-visible. */
   .cf-check:not([data-visible]) { position: absolute; width: 1px; height: 1px; overflow: hidden; }
-  @media (max-width: 759px) { .prose p { font-size: 19px; } .form-row { margin-top: var(--s-9); } .field input, .field textarea { font-size: 19px; } }
+
+  @media (min-width: 1200px) { h1 { font-stretch: var(--stretch-display); font-size: clamp(112px, 9.4vw, 148px); line-height: 0.88; letter-spacing: -0.012em; } }
+  /* wide screens: the paragraphs and the form sit side by side, so the page is one screen */
+  @media (min-width: 1500px) {
+    .split { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+    .write { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-13); max-width: none; align-items: start; }
+    form { margin-top: 0; }
+    .me { width: 126%; }
+  }
+  @media (max-width: 1059px) {
+    .split { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+    .side { padding-right: var(--s-5); }
+    .me { left: 0; width: 190%; }
+    .write { padding-left: var(--s-9); }
+  }
+  @media (max-width: 759px) {
+    .split { display: block; }
+    .side { min-height: 0; padding: var(--s-8) var(--m) 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+    h1 { grid-area: 1 / 1; font-size: clamp(52px, 15vw, 64px); max-width: 4em; padding-bottom: var(--s-13); }
+    .me { grid-area: 1 / 1; position: relative; left: auto; bottom: auto; align-self: end; justify-self: end; width: 70vw; min-width: 0; margin-right: -14vw; margin-top: var(--s-12); }
+    .write { padding: var(--s-10) var(--m) var(--s-13); max-width: none; }
+    .prose p { font-size: 19px; }
+    .prose .first { font-size: 23px; }
+    form { margin-top: var(--s-11); gap: var(--s-7); }
+    .field input, .field textarea { font-size: 21px; }
+  }
 </style>
 
 <script>
