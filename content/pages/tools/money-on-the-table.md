@@ -1,0 +1,62 @@
+---
+page: tools/money-on-the-table
+url: /tools/money-on-the-table
+browser-title: Money on the table: a share-of-wallet calculator
+meta-description: List your top clients, what each spent with you last year and your rough share of their spend on work like yours. You see how much of it goes to your competitors, drawn client by client.
+og-title: How much do your clients spend with your competitors?
+# EDIT-THEN-SYNC. Prose master for src/pages/tools/money-on-the-table.astro.
+# The page shows no currency sign, so an owner in the US and one in the UK
+# read the same page. Lines in {braces} are figures the page works out.
+# The sum: spend with you ÷ your share − spend with you.
+---
+
+# Money on the table
+
+List your top clients. For each one, type what they spent with you last year and your rough share of everything they spend on work like yours. You'll see how much goes to your competitors.
+
+Your figures stay in your browser. I never see them.
+
+## The table (a row for each client, three to start, ten at most)
+
+Row name: Client 1
+Field 1: Spent with you last year
+Field 2: Your share (%)
+Under a row with figures: About {amount} goes to your competitors
+Under a row where the share is 100: All of it comes to you
+Link under the table: Add another client
+
+If the amount isn't a number: Type the amount in digits, like 250000 or 250k.
+If the share isn't from 1 to 100: Type your share as a number from 1 to 100.
+
+## The result
+
+Before any figures: Fill in one client and you'll see the figure.
+
+With figures: These {5} clients spend about {amount} a year with your competitors, on work like yours.
+
+With one client: This client spends about {amount} a year with your competitors, on work like yours.
+
+Under it: They spend about {amount} a year on work like yours, and {amount} of it comes to you. {Client 1} spends the most with your competitors.
+
+Key 1: Comes to you
+Key 2: Goes to your competitors
+Key 3: One square is about {amount}
+
+## Without JavaScript
+
+You need JavaScript switched on to use this calculator. You can do the same sum on paper.
+
+For each client, divide what they spent with you last year by your share of their spend on work like yours. Take away what they spent with you. Add up the answers for all your clients.
+
+Spend with you ÷ your share − spend with you = what goes to your competitors
+
+A client who spent 250,000 with you, where you have 40% of their spend, spends 375,000 with your competitors.
+
+## What these numbers can't see
+
+You guessed the shares, so the figure is as good as your guesses. From these numbers I can't tell which of that work a client would give you if you asked, what they'd buy that you've never offered them, or who in your firm would do the asking.
+
+In a Growth Levers Audit I go through your quotes and your billing with your finance lead, client by client, and we count it. I've written about [counting it yourself in an afternoon](/writing/how-much-of-your-clients-spend-goes-to-your-competitors).
+
+Link: See how the audit works → /work-with-me
+Second link: More tools → /tools

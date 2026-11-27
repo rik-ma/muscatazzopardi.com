@@ -5,6 +5,9 @@
 // consent is granted: GTM's consent settings decide whether the GA4 tags fire, so the site does not gate them.
 // The other events (generate_lead, sign_up, lever_select) are pushed where they happen.
 
+// tool_use { tool, step } comes from the owner tools (src/scripts/tools/marks.ts): step 'start' at the first input,
+// 'complete' once the inputs are in. Each is sent once for a page view.
+
 declare global {
   interface Window { dataLayer: Record<string, unknown>[]; }
 }

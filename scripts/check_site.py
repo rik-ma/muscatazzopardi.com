@@ -341,7 +341,7 @@ def check_copy(b, base):
     record("copy", "404 shows the site.md heading and body", "Nothing here." in t404 and norm("The page you were after has moved, or never existed. Start again from the home page.") in t404, t404[:80])
     pg.goto(base + "/about"); pg.wait_for_timeout(250)
     foot = norm(pg.evaluate("document.querySelector('footer').innerText"))
-    need = ["New essays by email.", "I send one when I've written something worth your time.", "Subscribe", "Richard Muscat Azzopardi", "Fractional Chief Growth Officer", "Work with me", "Contact", "Now", "Playbooks", "LinkedIn"]
+    need = ["New essays by email.", "I send one when I've written something worth your time.", "Subscribe", "Richard Muscat Azzopardi", "Fractional Chief Growth Officer", "Work with me", "Contact", "Now", "Playbooks", "Tools", "LinkedIn"]
     record("copy", "the footer shows the site.md newsletter and links", all(n in foot for n in need), "; ".join(n for n in need if n not in foot))
     record("copy", "the footer has no Gozo line and no email address", "Gozo" not in foot and "@" not in foot, foot[:120])
     nav = pg.evaluate("[...document.querySelectorAll('#primaryNav a')].map(a => a.textContent.trim())")
@@ -493,6 +493,98 @@ def check_tracking(b, base):
         record("tracking", f"{path} pushes its event inside the res.ok branch", ok)
 
 
+def check_tools(b, base):
+    """The three owner tools: the sums, the zero states, tool_use and cta_click, the no-JS sum, and where the tools are linked."""
+    def events(pg, name="tool_use"):
+        return pg.evaluate("(n) => dataLayer.filter((e) => e.event === n).map(({tool, step, cta_location}) => [tool, step, cta_location].filter(Boolean).join(':'))", name)
+
+    def set_range(pg, sel, v):
+        pg.evaluate("([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", [sel, v])
+
+    def text(pg, sel):
+        return norm(pg.evaluate("(s) => { const e = document.querySelector(s); return e && !e.hidden ? e.innerText : ''; }", sel))
+
+    pg = b.new_page(viewport={"width": 390, "height": 844})
+    # money on the table: 250,000 at a 40% share leaves 375,000 with competitors
+    pg.goto(base + "/tools/money-on-the-table"); pg.wait_for_timeout(300)
+    record("tools", "money on the table opens on its prompt, with no figure and nothing sent", text(pg, "[data-say]") == "Fill in one client and you'll see the figure." and text(pg, "[data-fig]") == "" and events(pg) == [], text(pg, "[data-say]"))
+    pg.fill("#spend-0", "250k"); pg.wait_for_timeout(100)
+    record("tools", "one field of a row is not a result", text(pg, "[data-fig]") == "" and events(pg) == ["money-on-the-table:start"], str(events(pg)))
+    pg.fill("#share-0", "40"); pg.wait_for_timeout(100)
+    record("tools", "250k at a 40% share reads 375,000, and tool_use complete is sent once", text(pg, "[data-fig]") == "375,000" and events(pg) == ["money-on-the-table:start", "money-on-the-table:complete"], text(pg, "[data-fig]") + str(events(pg)))
+    sq = pg.evaluate("[document.querySelectorAll('[data-row] [data-marks]')[0].querySelectorAll('.sq-ink').length, document.querySelectorAll('[data-row] [data-marks]')[0].querySelectorAll('.sq-gap').length]")
+    record("tools", "the row is drawn as 5 ink squares and 8 yellow ones, at 50,000 a square", sq == [5, 8] and text(pg, "[data-unit]") == "One square is about 50,000", str(sq))
+    pg.fill("#share-0", "140"); pg.wait_for_timeout(100)
+    record("tools", "a share over 100 is marked invalid, with a message, and the figure goes", pg.evaluate("document.querySelector('#share-0').getAttribute('aria-invalid')") == "true" and "1 to 100" in text(pg, "#err-0") and text(pg, "[data-fig]") == "", text(pg, "#err-0"))
+    pg.fill("#share-0", "40"); pg.fill("#spend-1", "100000"); pg.fill("#share-1", "100"); pg.wait_for_timeout(100)
+    record("tools", "a client at 100% adds nothing to the figure", text(pg, "[data-fig]") == "375,000" and "These 2 clients" in text(pg, "[data-say]"), text(pg, "[data-say]"))
+    n0 = pg.evaluate("document.querySelectorAll('[data-row]:not([hidden])').length")
+    pg.click("[data-add]")
+    record("tools", "Add another client opens one more row", n0 == 3 and pg.evaluate("document.querySelectorAll('[data-row]:not([hidden])').length") == 4)
+
+    # price rise and discount: 40% margin and 10% is 33% more and 20%
+    pg.goto(base + "/tools/price-rise-and-discount"); pg.wait_for_timeout(300)
+    record("tools", "price rise and discount opens on the worked example (33% more, 20%, 7 more, 3 of 20)", text(pg, "[data-d-fig]") == "33% more" and text(pg, "[data-r-fig]") == "20%" and "work of 7 more" in text(pg, "[data-d-post]") and "lose 3 of your 20 clients" in text(pg, "[data-r-post]") and events(pg) == [], text(pg, "[data-d-post]") + text(pg, "[data-r-post]"))
+    set_range(pg, "#pr-m", "50"); pg.wait_for_timeout(100)
+    record("tools", "one slider is a start, not a completion", events(pg) == ["price-rise-and-discount:start"], str(events(pg)))
+    set_range(pg, "#pr-c", "25"); pg.wait_for_timeout(100)
+    record("tools", "50% margin and 25% reads 100% more and 33%, and tool_use complete is sent", text(pg, "[data-d-fig]") == "100% more" and text(pg, "[data-r-fig]") == "33%" and events(pg) == ["price-rise-and-discount:start", "price-rise-and-discount:complete"], text(pg, "[data-d-fig]") + str(events(pg)))
+    sq = pg.evaluate("[document.querySelectorAll('[data-d-marks] .sq-ink').length, document.querySelectorAll('[data-d-marks] .sq-gap').length, document.querySelectorAll('[data-r-marks] .sq-ink').length, document.querySelectorAll('[data-r-marks] .sq-empty').length]")
+    record("tools", "the marks show 20 clients and 20 more, then 14 kept and 6 an owner could lose", sq == [20, 20, 14, 6], str(sq))
+    set_range(pg, "#pr-m", "20"); pg.wait_for_timeout(100)
+    record("tools", "a discount bigger than the margin gets its own answer and no marks", "more than your 20% margin" in text(pg, "[data-d-post]") and pg.evaluate("document.querySelectorAll('[data-d-marks] .sq').length") == 0, text(pg, "[data-d-post]"))
+    pg.fill("#pr-n", ""); pg.wait_for_timeout(100)
+    record("tools", "without a number of clients the answers stay as shares", "clients" not in text(pg, "[data-r-post]") and pg.evaluate("document.querySelector('#pr-n').getAttribute('aria-invalid')") == "false", text(pg, "[data-r-post]"))
+
+    # owner dependence: tenths in ink, the rest in grey, and no score
+    pg.goto(base + "/tools/owner-dependence"); pg.wait_for_timeout(300)
+    record("tools", "owner dependence opens on its prompt with no stroke counted", text(pg, "[data-say]") == "Move all three sliders to your best guess." and pg.evaluate("document.querySelectorAll('.strokes path.on, [data-num][data-set]').length") == 0)
+    set_range(pg, "#od-start", "40"); set_range(pg, "#od-close", "20"); pg.wait_for_timeout(100)
+    record("tools", "two sliders are not a result", text(pg, "[data-say]") == "Move all three sliders to your best guess." and events(pg) == ["owner-dependence:start"], str(events(pg)))
+    set_range(pg, "#od-call", "60"); pg.wait_for_timeout(100)
+    on = pg.evaluate("[...document.querySelectorAll('[data-num]')].map(r => r.querySelectorAll('.strokes path.on').length)")
+    record("tools", "40, 20 and 60 draw 4, 2 and 6 ink strokes of ten and name closing", on == [4, 2, 6] and text(pg, "[data-say]") == "By your count, the firm depends on you most for closing." and events(pg) == ["owner-dependence:start", "owner-dependence:complete"], str(on) + text(pg, "[data-say]"))
+    colors = pg.evaluate("(() => { const p = document.querySelector('#od-start').closest('[data-num]').querySelectorAll('.strokes path'); return [getComputedStyle(p[0]).stroke, getComputedStyle(p[9]).stroke]; })()")
+    record("tools", "the firm's strokes are ink and the owner's are grey", colors == ["rgb(13, 15, 21)", "rgb(136, 134, 126)"], str(colors))
+    pg.focus("#od-close"); pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(100)
+    record("tools", "the arrow keys move a slider by a tenth", text(pg, "[data-num='close'] output") == "30%", text(pg, "[data-num='close'] output"))
+    record("tools", "no tool shows a score", not re.search(r"\bscore|out of (?:5|30|100)\b", norm(pg.evaluate("document.querySelector('main').innerText")), re.I))
+
+    for slug in ("money-on-the-table", "price-rise-and-discount", "owner-dependence"):
+        pg.goto(f"{base}/tools/{slug}"); pg.wait_for_timeout(250)
+        st = pg.evaluate("""() => { const m = document.querySelector('main'); const a = [...m.querySelectorAll('a[href="/work-with-me"]')];
+            const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => { try { return JSON.parse(s.textContent)['@type']; } catch (e) { return 'bad'; } });
+            return { h2: [...m.querySelectorAll('h2')].map(h => h.innerText.trim()).pop(), links: a.length, filled: m.querySelectorAll('.btn').length, forms: m.querySelectorAll('form, input[type=email]').length, ld,
+              small: [...m.querySelectorAll('input, button, a.txtlink')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).length, labels: [...m.querySelectorAll('input')].filter(i => !i.labels || !i.labels.length).length }; }""")
+        record("tools", f"/tools/{slug} ends with what the numbers can't see and one link to /work-with-me, with no button, form or email field", norm(st["h2"]) == "What these numbers can't see" and st["links"] == 1 and st["filled"] == 0 and st["forms"] == 0, str(st))
+        record("tools", f"/tools/{slug} carries the Person and a WebApplication, every input has a label and every control is 44px tall", st["ld"] == ["Person", "WebApplication"] and st["small"] == 0 and st["labels"] == 0, str(st))
+        pg.evaluate("() => { window.dataLayer.length = 0; document.addEventListener('click', (e) => e.preventDefault()); }")
+        pg.click('main a[href="/work-with-me"]'); pg.wait_for_timeout(100)
+        record("tools", f"/tools/{slug}: the link pushes cta_click with its location", events(pg, "cta_click") == [f"tool-{slug}"], str(events(pg, "cta_click")))
+    foot = pg.evaluate("""[!!document.querySelector('footer a[href="/tools"]'), !!document.querySelector('#primaryNav a[href^="/tools"]')]""")
+    record("tools", "Tools is linked in the footer and not in the main nav", foot == [True, False], str(foot))
+    pg.close()
+    # no JS: the tool is hidden and the sum is on the page
+    ctx = b.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844})
+    pg = ctx.new_page()
+    for slug in ("money-on-the-table", "price-rise-and-discount", "owner-dependence"):
+        pg.goto(f"{base}/tools/{slug}")
+        st = pg.evaluate("[getComputedStyle(document.querySelector('.tool .app')).display, (document.querySelector('.tool .nojs') || {innerText: ''}).innerText]")
+        record("tools", f"/tools/{slug}: with JavaScript off the inputs are hidden and the sum is written out", st[0] == "none" and "\u00f7" in st[1] and "JavaScript" in st[1], st[0] + " " + st[1][:60])
+    ctx.close()
+    # reduced motion: the squares are there at once
+    ctx = b.new_context(reduced_motion="reduce", viewport={"width": 390, "height": 844})
+    pg = ctx.new_page(); pg.goto(base + "/tools/money-on-the-table"); pg.wait_for_timeout(250)
+    pg.fill("#spend-0", "250000"); pg.fill("#share-0", "40")
+    st = pg.evaluate("[document.getAnimations().filter(a => a.playState === 'running').length, [...document.querySelectorAll('[data-marks] .sq-ink, [data-marks] .sq-gap')].every(s => getComputedStyle(s).opacity === '1')]")
+    record("tools", "with reduced motion the squares are drawn at once", st == [0, True], str(st))
+    ctx.close()
+    sm = "".join(f.read_text(encoding="utf-8") for f in DIST.glob("sitemap-*.xml"))
+    record("tools", "the sitemap lists /tools and the three tools", all(f"/tools/{s}" in sm for s in ("", "money-on-the-table/", "price-rise-and-discount/", "owner-dependence/")))
+    live = (ROOT / "public" / "llms.txt").read_text(encoding="utf-8")
+    record("tools", "llms.txt lists /tools and the three tools", all(f"https://muscatazzopardi.com/tools/{s}" in live for s in ("", "money-on-the-table/", "price-rise-and-discount/", "owner-dependence/")))
+
+
 def check_og():
     """Every built page carries absolute, versioned og:image and twitter:image tags that point at a card in dist/."""
     bad = []
@@ -617,7 +709,7 @@ def main():
                         check_leverbar_short_phone(b, base)
                     except Exception as e:
                         record("leverbar", "the 375x667 lever bar checks run to the end", False, repr(e)[:200])
-                    for fn in (check_copy, check_forms, check_schema, check_consent, check_tracking, check_banner_phone):
+                    for fn in (check_copy, check_forms, check_schema, check_consent, check_tracking, check_banner_phone, check_tools):
                         try:
                             fn(b, base)
                         except Exception as e:

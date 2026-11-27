@@ -140,14 +140,27 @@ and one worked example are public; how one lever is chosen over another, the wei
 Brackwell Controls is a made-up firm and every line about it carries that label. The photos in
 `public/images/levers/` are stand-ins: each slot's `data-alt` describes the picture it is waiting for.
 
-**Nav:** Home, Work with me, Growth Levers, Writing, About, Contact. Now and
-Playbooks live in the footer.
+**Nav:** Home, Work with me, Growth Levers, Writing, About, Contact. Now,
+Playbooks and Tools live in the footer.
 
 **/cannabis:** unlisted landing page for suppliers to the cannabis industry
 (MJBizCon), built on BaseLayout's `bare` prop (wordmark only, no nav or
 newsletter), noindex, left out of the sitemap, `_headers` and llms.txt. It
 sells the Growth Levers Audit; the one ask is a 30-minute call via a form that
 posts to /api/contact (Turnstile action `contact`).
+
+**Owner tools (`/tools`, added 27 Nov 2026):** three calculators for owners, each its own page under
+`src/pages/tools/` on the shared shell `src/components/tools/ToolPage.astro` (fields, sliders, unit marks, the large
+figure, the no-JavaScript sum and the close). Masters: `content/pages/tools/<slug>.md` and `index.md` (edit then sync).
+`money-on-the-table` (share of wallet, drawn as a table of squares), `price-rise-and-discount` (the old discount
+calculator's sums, both ways) and `owner-dependence` (the foundation's three numbers as tally strokes, grey for the
+owner and ink for the firm). Rules: the whole result shows at once and no tool asks for an email; nothing an owner
+types leaves the browser; no currency sign (the price check runs on these routes); never show how the audit scores or
+weighs anything; every tool ends with what the numbers can't see and a text link to `/work-with-me`
+(`data-cta-location="tool-<slug>"`); no filled button. Each pushes `tool_use` `{tool, step}` (`start`, `complete`) from
+`src/scripts/tools/marks.ts`, which also draws the squares in the tally's hand. The tools are in the footer, the sitemap
+and llms.txt, never in the main nav. OG cards: `scripts/generate-og.py` reads each master's `og-title` line and writes
+`public/og/tools/<slug>-v2.png`. `check_site.py` runs `check_tools` on all three.
 
 ## How to add an essay
 

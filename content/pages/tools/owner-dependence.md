@@ -1,0 +1,59 @@
+---
+page: tools/owner-dependence
+url: /tools/owner-dependence
+browser-title: How much does your firm depend on you? Three numbers
+meta-description: Three numbers for the owner of a B2B firm: the share of new revenue someone else started, the share someone else closed, and the share of your twenty largest clients whose first call goes to someone else.
+og-title: How much does the firm depend on you?
+# EDIT-THEN-SYNC. Prose master for src/pages/tools/owner-dependence.astro.
+# The three numbers are the foundation's, from src/data/levers.ts, asked as
+# questions. On the page I name the number that depends on the owner most,
+# and I never give a score.
+---
+
+# How much does the firm depend on you?
+
+I count three numbers with every owner. Set each one to your best guess and you'll see it as ten tally strokes. The grey strokes are yours, and the ink strokes are someone else's in your firm.
+
+Key 1: You
+Key 2: Someone else in your firm
+
+## The three sliders (each from 0% to 100%, in tenths)
+
+Question 1: Of the new revenue your firm won last year, how much began with a conversation someone other than you started?
+Under its tally: Someone else starts {4} in 10. / You start every one. / Someone else starts every one.
+
+Question 2: How much of that new revenue did someone other than you close?
+Under its tally: Someone else closes {2} in 10. / You close all of it. / Someone else closes all of it.
+
+Question 3: Take the revenue from your twenty largest clients. How much of it comes from clients whose first call goes to someone other than you?
+Under its tally: {6} in 10 call someone else first. / They all call you first. / They all call someone else first.
+
+## The result
+
+Before the owner has moved all three: Move all three sliders to your best guess.
+
+One number is lowest: By your count, the firm depends on you most for {closing}.
+The names: starting the conversation / closing / your largest clients' first call
+
+All three are equal: By your count, the firm depends on you about as much for all three.
+
+All three are zero: By your count, every new sale and every large client goes through you.
+
+All three are 100%: By your count, the firm grows without you. Check the three numbers with your finance lead before you believe them.
+
+## Without JavaScript
+
+You need JavaScript switched on to use the sliders. You can count the three numbers on paper, each as a share out of 100.
+
+New revenue someone else started ÷ all new revenue = the first number
+
+The closer a number is to 100, the less that part of your firm's growth depends on you.
+
+## What these numbers can't see
+
+These are your guesses, and three numbers can't tell me which relationships only you can keep, or who in your firm could start and close a sale with some help. Nobody is asking you to stop selling.
+
+In a Growth Levers Audit I count all three from your quotes and your billing, and I interview you and your leaders about what's behind them.
+
+Link: See how the audit works → /work-with-me
+Second link: More tools → /tools

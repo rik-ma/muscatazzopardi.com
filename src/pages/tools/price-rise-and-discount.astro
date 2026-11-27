@@ -1,0 +1,175 @@
+---
+// Tool: price rise and discount. Copy master: content/pages/tools/price-rise-and-discount.md.
+// The sums are the old discount calculator's (redesign/directions/dir-b/calc.js), run both ways on one percentage:
+//   after a discount d at gross margin m, extra volume to stand still = d / (m - d)
+//   after a rise r at gross margin m, volume the owner can lose and stand still = r / (m + r)
+// Each answer is a figure in type and a row of unit marks: a square is a client (or a twentieth of the work).
+// The page opens on a worked example (40% margin, 10%, 20 clients), so the result is there before anyone types.
+import ToolPage from '../../components/tools/ToolPage.astro';
+import { square } from '../../scripts/tools/marks';
+---
+
+<ToolPage
+  slug="price-rise-and-discount"
+  name="Price rise and discount simulator"
+  heading="Price rise and discount"
+  title="Price rise and discount simulator for B2B firms"
+  description="Set your gross margin and a percentage. You see how much more you have to sell to stand still after a discount, and how many clients you could lose after a price rise and still make more gross profit."
+>
+  <Fragment slot="lead">
+    <p>Set your gross margin and a percentage. You’ll see how much more you’d have to sell after a discount of that size, and how many clients you could lose after a price rise of the same size.</p>
+  </Fragment>
+
+  <div class="g">
+    <div class="sp in" style="--a:1;--n:5">
+      <div class="field">
+        <div class="hd"><label for="pr-m">Your gross margin</label><output class="val" for="pr-m" data-mo>40%</output></div>
+        <input id="pr-m" type="range" min="10" max="80" step="1" value="40" data-m aria-valuetext="40 percent" />
+      </div>
+      <div class="field">
+        <div class="hd"><label for="pr-c">The discount or the price rise</label><output class="val" for="pr-c" data-co>10%</output></div>
+        <input id="pr-c" type="range" min="1" max="30" step="1" value="10" data-c aria-valuetext="10 percent" />
+      </div>
+      <div class="field n">
+        <label for="pr-n">How many clients you have</label>
+        <input id="pr-n" type="number" inputmode="numeric" min="1" max="5000" step="1" value="20" data-n aria-describedby="pr-err" />
+        <p class="err" id="pr-err" data-err hidden></p>
+      </div>
+    </div>
+
+    <div class="sp res" style="--a:7;--n:7" aria-live="polite">
+      <div class="ans">
+        <p class="pre" data-d-pre>Cut your prices by 10% and you have to sell</p>
+        <p class="fig" data-d-fig style="--n:8">33% more</p>
+        <p class="post" data-d-post>to make the gross profit you make today. With 20 clients, you need the work of 7 more.</p>
+        <div class="marks" data-d-marks role="img"></div>
+      </div>
+      <div class="ans">
+        <p class="pre" data-r-pre>Raise your prices by 10% and you can lose</p>
+        <p class="fig" data-r-fig style="--n:3">20%</p>
+        <p class="post" data-r-post>of your work before you make less gross profit. You could lose 3 of your 20 clients and still be ahead.</p>
+        <div class="marks" data-r-marks role="img"></div>
+      </div>
+      <ul class="key">
+        <li><Fragment set:html={square('ink', 3)} /><span data-unit>One client</span></li>
+        <li><Fragment set:html={square('gap', 5)} />Extra work you’d have to win</li>
+        <li><Fragment set:html={square('empty', 7)} />Work you could lose</li>
+      </ul>
+    </div>
+  </div>
+
+  <Fragment slot="nojs">
+    <p>You need JavaScript switched on to use this simulator. You can do both sums on paper, with your gross margin and the percentage you have in mind.</p>
+    <p class="sum">After a discount, the extra you have to sell = discount ÷ (gross margin − discount)</p>
+    <p class="sum">After a price rise, the work you can lose = rise ÷ (gross margin + rise)</p>
+    <p>At a 40% gross margin, a 10% discount means you have to sell 33% more to make the same gross profit. After a 10% price rise you can lose 20% of your work before you make less.</p>
+  </Fragment>
+
+  <Fragment slot="cant">
+    <p>I’ve drawn every client the same size and given every sale the same margin, and your firm has neither. From these numbers I can’t tell which clients would leave after a rise, which of them you’d be glad to see go, or which of your prices haven’t moved in years.</p>
+    <p>A fair price rise comes with notice, a reason and a named person your client can call. In a Growth Levers Audit I go through your billing with your finance lead, and we find where you charge too little.</p>
+  </Fragment>
+</ToolPage>
+
+<style>
+  .in { display: flex; flex-direction: column; gap: var(--s-8); align-self: start; position: sticky; top: var(--s-7); }
+  .hd { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); }
+  .field label { font-size: 18px; }
+  .n input { max-width: 140px; }
+  .res { --cols: 20; }
+  .ans + .ans { margin-top: var(--s-12); }
+  .pre, .post { font-family: var(--font-label); font-weight: 600; font-size: 22px; line-height: 1.3; max-width: 26em; }
+  .fig { margin-block: var(--s-3) var(--s-4); }
+  .marks { margin-top: var(--s-6); }
+  .key { margin-top: var(--s-9); }
+
+  @media (max-width: 1059px) {
+    .g > .in, .g > .res { grid-column: 1 / -1; }
+    .in { position: static; }
+    .res { margin-top: var(--s-12); }
+  }
+  @media (max-width: 759px) {
+    .in { gap: var(--s-6); }
+    .res { --cols: 10; margin-top: var(--s-10); }
+    .ans + .ans { margin-top: var(--s-10); }
+    .pre, .post { font-size: 19px; }
+    .marks { margin-top: var(--s-5); }
+  }
+</style>
+
+<script>
+  import { squares, num, toolUse } from '../../scripts/tools/marks';
+
+  const TOOL = 'price-rise-and-discount';
+  const app = document.querySelector<HTMLElement>(`[data-tool="${TOOL}"]`);
+
+  if (app) {
+    const $ = <T extends HTMLElement>(s: string) => app.querySelector<T>(s)!;
+    const m = $<HTMLInputElement>('[data-m]'), c = $<HTMLInputElement>('[data-c]'), n = $<HTMLInputElement>('[data-n]');
+    const mo = $('[data-mo]'), co = $('[data-co]'), err = $('[data-err]'), unit = $('[data-unit]');
+    const d = { pre: $('[data-d-pre]'), fig: $('[data-d-fig]'), post: $('[data-d-post]'), marks: $('[data-d-marks]') };
+    const r = { pre: $('[data-r-pre]'), fig: $('[data-r-fig]'), post: $('[data-r-post]'), marks: $('[data-r-marks]') };
+    const pct = (x: number) => `${num(x * 100)}%`;
+    const setFig = (el: HTMLElement, text: string) => { el.textContent = text; el.style.setProperty('--n', String(text.length)); };
+    const clients = (k: number) => `${num(k)} ${k === 1 ? 'client' : 'clients'}`;
+
+    const update = () => {
+      const margin = +m.value, change = +c.value;
+      mo.textContent = `${margin}%`; co.textContent = `${change}%`;
+      m.setAttribute('aria-valuetext', `${margin} percent`); c.setAttribute('aria-valuetext', `${change} percent`);
+
+      // the number of clients is optional: without it the answers stay as shares, on twenty squares
+      const raw = n.value.trim();
+      const count = raw === '' && !n.validity.badInput ? null : Number(raw);
+      const bad = count !== null && !(Number.isInteger(count) && count >= 1 && count <= 5000);
+      n.setAttribute('aria-invalid', String(bad));
+      err.textContent = bad ? 'Type a whole number of clients, from 1 to 5,000.' : '';
+      err.hidden = !bad;
+      const N = bad ? null : count;
+      const S = N !== null && N <= 30 ? N : 20; // squares for today's work
+      unit.textContent = N !== null && N <= 30 ? 'One client today' : 'A twentieth of your work today';
+
+      // the discount
+      d.pre.textContent = `Cut your prices by ${change}% and you have to sell`;
+      if (change >= margin) {
+        setFig(d.fig, 'more than you can');
+        d.post.textContent = `A ${change}% discount is ${change === margin ? 'all of' : 'more than'} your ${margin}% margin, so you make nothing on a sale.`;
+        d.marks.innerHTML = '';
+        d.marks.removeAttribute('aria-label');
+      } else {
+        const extra = change / (margin - change);
+        setFig(d.fig, `${pct(extra)} more`);
+        d.post.textContent = 'to make the gross profit you make today.' + (N !== null ? ` With ${clients(N)}, you need the work of ${num(Math.max(1, Math.ceil(N * extra - 1e-9)))} more.` : '');
+        const want = Math.max(1, Math.round(extra * S));
+        const gap = Math.min(want, 60);
+        d.marks.innerHTML = squares([['ink', S], ['gap', gap]], 11);
+        d.marks.setAttribute('aria-label', `${S} ink squares for your work today and ${gap} yellow squares for the extra work you would have to win.`);
+        if (want > gap) d.post.textContent += ' I stopped drawing at 60 extra squares.';
+      }
+
+      // the rise
+      const lose = change / (margin + change);
+      r.pre.textContent = `Raise your prices by ${change}% and you can lose`;
+      setFig(r.fig, pct(lose));
+      const k = N === null ? 0 : Math.max(0, Math.ceil(N * lose - 1e-9) - 1); // the most clients the owner can lose and still make more
+      r.post.textContent = 'of your work before you make less gross profit.'
+        + (N === null ? '' : k > 0 ? ` You could lose ${num(k)} of your ${clients(N)} and still be ahead.` : N === 1 ? '' : ` With ${clients(N)}, you’d have to keep every one to be ahead.`);
+      const out = N !== null && N <= 30 ? k : Math.round(lose * S);
+      r.marks.innerHTML = squares([['ink', S - out], ['empty', out]], 17);
+      r.marks.setAttribute('aria-label', `${S} squares for your work today. ${out} of them are outlines: work you could lose.`);
+    };
+
+    const touched = new Set<HTMLInputElement>();
+    const touch = (ev: Event) => {
+      const el = ev.target as HTMLInputElement;
+      if (el !== m && el !== c && el !== n) return;
+      if (ev.type === 'keydown' && el !== n && !/^(Arrow|Home|End|Page)/.test((ev as KeyboardEvent).key)) return;
+      toolUse(TOOL, 'start');
+      if (el === m || el === c) touched.add(el);
+      if (touched.size === 2) toolUse(TOOL, 'complete');
+    };
+    for (const type of ['input', 'change', 'pointerdown', 'keydown']) app.addEventListener(type, touch);
+    app.addEventListener('input', update);
+    update();
+  }
+</script>
