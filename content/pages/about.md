@@ -5,8 +5,13 @@ title: About me
 browser-title: About | Richard Muscat Azzopardi
 meta-description: Richard Muscat Azzopardi is a Fractional Chief Growth Officer, Vistage Chair and co-owner of Switch. He lives in Gozo and believes growth and kindness are not a trade-off.
 # EDIT-THEN-SYNC. Edit the prose, tell Claude, it ports into src/pages/about.astro.
-# The Porto speaking photo is at the top of the page, beside the first paragraph.
-# The kindness line is the page's display line.
+# The restaurant portrait is at the top, beside the first paragraph; the speaking photo runs full width above the kindness line.
+# The kindness line is the page's display line, on yellow.
+# Two drawings: Switch's week (M T W T in ink, F open) beside the Switch paragraph, and the path under the third
+# paragraph. The path's labels are: 2016 Switch, with my brother Ed (2019 The four-day week) · 2018 Vistage member ·
+# 2020 Northeastern University, guest lecturer on marketing · 2022 Stanford Graduate School of Business, Executive
+# Leadership Program · 2023 Vistage Chair · ICOM, Strategic Committee (no year). 2016 and 2019 come from the
+# four-day-week and kindness essays.
 ---
 
 # About me

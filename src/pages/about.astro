@@ -1,8 +1,10 @@
 ---
 // Copy master: content/pages/about.md. Render the words as written.
+// The page runs: Rik and his face; Switch, with its four-day week drawn (about/Week); his path drawn as one stroke for
+// each thing he does (about/Path); the kindness line as the page's display line, on yellow; life away from work.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHead from '../components/PageHead.astro';
-import Portrait from '../components/Portrait.astro';
+import Week from '../components/about/Week.astro';
+import Path from '../components/about/Path.astro';
 ---
 
 <BaseLayout
@@ -10,64 +12,117 @@ import Portrait from '../components/Portrait.astro';
   description="Richard Muscat Azzopardi is a Fractional Chief Growth Officer, Vistage Chair and co-owner of Switch. He lives in Gozo and believes growth and kindness are not a trade-off."
   contained={false}
 >
-  <main id="main" class="wrap">
-    <PageHead title="About me" />
+  <main id="main">
+    <header class="top wrap g">
+      <div class="sp say" style="--a:1;--n:6">
+        <h1>About me</h1>
+        <p class="hi">Hi, I’m Rik. I’m a fractional chief growth officer. Owners of established B2B firms bring me in to find where the firm can grow and to write the plan for building that growth, and I can stay on to deliver it with their team. Most of them are in the US and the UK. You can read <a href="/work-with-me">how I work with them</a>.</p>
+      </div>
+      <figure class="sp face" style="--a:8;--n:6">
+        <img src="/images/portrait-45-853.webp" srcset="/images/portrait-45-480.webp 480w, /images/portrait-45-853.webp 853w" sizes="(max-width: 759px) 78vw, 580px" width="853" height="1067" alt="Richard Muscat Azzopardi at a table in a restaurant, smiling" fetchpriority="high" decoding="async" />
+      </figure>
+    </header>
 
-    <section class="g intro">
+    <section class="switch wrap g" aria-label="Switch">
       <div class="sp text" style="--a:1;--n:7">
-        <p>Hi, I’m Rik. I’m a fractional chief growth officer. Owners of established B2B firms bring me in to find where the firm can grow and to write the plan for building that growth, and I can stay on to deliver it with their team. Most of them are in the US and the UK. You can read <a href="/work-with-me">how I work with them</a>.</p>
         <p>I also run <a href="https://switch.com.mt">Switch</a>, a B2B brand consultancy, with my brother Ed. We took it from a 360° agency serving every kind of client in Malta to a consultancy with clients mostly in the UK and the US, on a four-day week with a fully remote team. Our retainers now regularly run at four times the old monthly fee.</p>
-        <p>I’ve been a Vistage member since 2018 and a Vistage Chair since 2023, so I spend part of every month helping a group of business leaders make better decisions. I completed Stanford Graduate School of Business’s Executive Leadership Program in 2022. I’ve guest lectured on marketing at Northeastern University’s D’Amore-McKim School of Business since 2020, and I’m on the Strategic Committee of <a href="https://icomagencies.com">ICOM</a>, one of the world’s largest networks of independent agencies.</p>
       </div>
-      <div class="sp photo" style="--a:9;--n:5">
-        <Portrait variant="stage" alt="Richard Muscat Azzopardi speaking on stage" />
-      </div>
+      <div class="sp week" style="--a:9;--n:5"><Week /></div>
     </section>
 
-    <section class="belief" aria-labelledby="belief-h">
-      <div class="g">
-        <h2 id="belief-h" class="sp">Growth and <strong>kindness</strong> are not a trade-off.</h2>
-      </div>
-      <div class="g">
+    <section class="path-sec" aria-label="My path">
+      <div class="wrap g">
         <div class="sp text" style="--a:1;--n:7">
-          <p>Every growth lever needs someone to say yes, and the levers you can keep pulling leave that person no worse off. When I help an owner raise a price, the client gets notice, a reason and a named person to call. Switch is my working proof, and I wrote about what kindness has cost us there and what we’ve gotten back in <a href="/writing/kindness">You can run a successful business with kindness</a>.</p>
+          <p>I’ve been a Vistage member since 2018 and a Vistage Chair since 2023, so I spend part of every month helping a group of business leaders make better decisions. I completed Stanford Graduate School of Business’s Executive Leadership Program in 2022. I’ve guest lectured on marketing at Northeastern University’s D’Amore-McKim School of Business since 2020, and I’m on the Strategic Committee of <a href="https://icomagencies.com">ICOM</a>, one of the world’s largest networks of independent agencies.</p>
+        </div>
+      </div>
+      <Path />
+    </section>
+
+    <figure class="room">
+      <picture>
+        <source media="(max-width: 759px)" srcset="/images/speaking-43-800.webp" />
+        <img src="/images/speaking-21-1600.webp" srcset="/images/speaking-21-800.webp 800w, /images/speaking-21-1600.webp 1600w" sizes="100vw" width="1600" height="800" alt="Richard speaking to a room of people seated at round tables" loading="lazy" decoding="async" />
+      </picture>
+    </figure>
+
+    <section class="belief on-yellow" aria-labelledby="belief-h">
+      <div class="wrap">
+        <h2 id="belief-h">Growth and <strong>kindness</strong> are not a trade-off.</h2>
+        <div class="g">
+          <div class="sp text" style="--a:7;--n:7">
+            <p>Every growth lever needs someone to say yes, and the levers you can keep pulling leave that person no worse off. When I help an owner raise a price, the client gets notice, a reason and a named person to call. Switch is my working proof, and I wrote about what kindness has cost us there and what we’ve gotten back in <a href="/writing/kindness">You can run a successful business with kindness</a>.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="away" aria-labelledby="away-h">
-      <div class="g">
-        <h2 id="away-h" class="sp" style="--a:1;--n:7">Away from work</h2>
-      </div>
-      <div class="g">
-        <div class="sp text" style="--a:1;--n:7">
-          <p>I live in Gozo with my wife Sarah, an amazingly talented artist across many mediums who focuses on embroidery with <a href="https://www.instagram.com/the_secret_rose/">The Secret Rose</a>. We’re slowly (oh so slowly) rebuilding and renovating a 400-year-old farmhouse. I write, I hike, I run (very slow marathons included; I train for them regularly, with mixed grace), and I shoot street and architecture photography. I read a lot of philosophy, with a soft spot for the existentialists and the Stoics, though I’ll make the case for the Epicureans and even the hedonists over a glass of wine.</p>
-          <p>If any of that sounds like the start of a conversation, <a href="/contact">I’d like to hear from you</a>.</p>
-        </div>
+    <section class="away wrap g" aria-labelledby="away-h">
+      <h2 id="away-h" class="sp h" style="--a:1;--n:5">Away from work</h2>
+      <div class="sp text" style="--a:7;--n:7">
+        <p>I live in Gozo with my wife Sarah, an amazingly talented artist across many mediums who focuses on embroidery with <a href="https://www.instagram.com/the_secret_rose/">The Secret Rose</a>. We’re slowly (oh so slowly) rebuilding and renovating a 400-year-old farmhouse. I write, I hike, I run (very slow marathons included; I train for them regularly, with mixed grace), and I shoot street and architecture photography. I read a lot of philosophy, with a soft spot for the existentialists and the Stoics, though I’ll make the case for the Epicureans and even the hedonists over a glass of wine.</p>
+        <p>If any of that sounds like the start of a conversation, <a href="/contact">I’d like to hear from you</a>.</p>
       </div>
     </section>
   </main>
+
+  <script>
+    import '../scripts/draw';
+  </script>
 </BaseLayout>
 
 <style>
-  main { padding-bottom: var(--s-15); }
-  .text p { font-size: 21px; line-height: 1.6; max-width: 62ch; }
+  .top { padding-top: var(--s-12); align-items: end; }
+  h1 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(56px, 8vw, 96px); line-height: 0.96; letter-spacing: -0.005em; word-spacing: 0.06em; }
+  .hi { margin-top: var(--s-10); font-size: 28px; line-height: 1.38; letter-spacing: -0.003em; text-wrap: pretty; max-width: 25em; }
+  .face img { width: 100%; height: auto; filter: grayscale(1); }
+  a { text-decoration-thickness: 2px; }
+
+  .text p { font-size: 22px; line-height: 1.55; max-width: 62ch; text-wrap: pretty; }
   .text p + p { margin-top: var(--s-5); }
-  .text a { text-decoration-thickness: 2px; }
-  .intro { align-items: start; }
-  .belief { margin-top: calc(var(--s-15) + var(--s-3)); }
-  .belief h2 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(48px, 8vw, 96px); line-height: 0.96; letter-spacing: -0.005em; word-spacing: 0.06em; text-wrap: balance; max-width: 20ch; }
+
+  .switch { margin-top: var(--s-15); align-items: center; }
+  .path-sec { margin-top: var(--s-15); }
+  .path-sec :global(.path) { margin-top: var(--s-12); }
+
+  .room { margin-top: var(--s-15); }
+  .room img { width: 100%; height: auto; filter: grayscale(1); }
+
+  .belief { padding-block: var(--s-15) var(--s-15); }
+  .belief h2 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(52px, 13.6vw, 104px); line-height: 0.92; letter-spacing: -0.005em; word-spacing: 0.06em; text-wrap: balance; }
   .belief h2 strong { font-weight: 800; }
-  .belief .g + .g { margin-top: var(--s-8); }
-  .away { margin-top: calc(var(--s-15) + var(--s-3)); }
-  .away h2 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 36px; line-height: 1; word-spacing: 0.06em; }
-  .away .g + .g { margin-top: var(--s-5); }
-  @media (min-width: 1200px) { .belief h2 { font-stretch: var(--stretch-display); font-size: 120px; line-height: 0.92; max-width: 20ch; } }
+  .belief .g { margin-top: var(--s-12); }
+
+  .away { padding-block: var(--s-15); align-items: start; }
+  .away h2 { font-size: clamp(36px, 4.6vw, 64px); }
+
+  @media (min-width: 1200px) {
+    h1 { font-stretch: var(--stretch-display); font-size: 112px; line-height: 0.92; letter-spacing: -0.01em; }
+    .belief h2 { font-stretch: var(--stretch-display); font-size: clamp(150px, 13.4vw, 200px); line-height: 0.86; letter-spacing: -0.012em; max-width: 9em; }
+  }
+  @media (min-width: 760px) and (max-width: 1059px) {
+    .top > .say { grid-column: 1 / span 8; }
+    .top > .face { grid-column: 9 / -1; }
+    .hi { font-size: 24px; }
+    .switch > .text, .away > .text { grid-column: 1 / span 8; }
+    .switch > .week { grid-column: 10 / -1; }
+    .away > h2 { grid-column: 1 / -1; margin-bottom: var(--s-6); }
+    .belief .g > .text { grid-column: 4 / -1; }
+  }
   @media (max-width: 759px) {
+    .top { padding-top: var(--s-9); }
+    .hi { margin-top: var(--s-6); font-size: 22px; }
+    .face { margin-top: var(--s-9); width: 78%; margin-left: auto; margin-right: calc(-1 * var(--m)); }
     .text p { font-size: 19px; }
-    .photo { margin-top: var(--s-8); }
-    .belief { margin-top: var(--s-12); }
-    .away { margin-top: var(--s-11); }
-    .away h2 { font-size: 30px; }
+    .switch { margin-top: var(--s-12); }
+    .week { width: 260px; }
+    .path-sec { margin-top: var(--s-13); }
+    .path-sec :global(.path) { margin-top: var(--s-10); }
+    .room { margin-top: var(--s-13); }
+    .belief { padding-block: var(--s-13); }
+    .belief .g { margin-top: var(--s-9); }
+    .away { padding-block: var(--s-13); }
+    .away > h2 { margin-bottom: var(--s-5); }
+    .week { margin-top: var(--s-8); }
   }
 </style>
