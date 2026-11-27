@@ -12,6 +12,8 @@ interface Props {
   publishedTime?: string;
   /** Unlisted pages: keep them out of search engines and AI indexes. */
   noindex?: boolean;
+  /** Landing pages: wordmark only (no nav, no theme switch, no newsletter). Fill the header's right side with slot="header-right". */
+  bare?: boolean;
 }
 
 const {
@@ -21,6 +23,7 @@ const {
   ogType = 'website',
   publishedTime,
   noindex = false,
+  bare = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -28,10 +31,10 @@ const ogImageAbsolute = new URL(ogImage, Astro.site);
 
 const navItems = [
   { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
+  { label: 'Work with me', href: '/work-with-me' },
+  { label: 'Growth Levers', href: '/growth-levers' },
   { label: 'Writing', href: '/writing' },
-  { label: 'Playbooks', href: '/playbooks' },
-  { label: 'Now', href: '/now' },
+  { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ];
 
@@ -98,31 +101,38 @@ const isCurrent = (href: string) =>
     <div class="page">
       <div class="page-inner">
         <header class="site-header">
-          <div class="header-row">
-            <a href="/" class="wordmark" aria-label="Richard Muscat Azzopardi — home">R/M/A</a>
-            <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="primaryNav">Menu</button>
-            <nav class="primary-nav" id="primaryNav" aria-label="Primary">
-              <button type="button" class="menu-close" id="menuClose">Close</button>
-              {navItems.map((item) =>
-                isCurrent(item.href) ? (
-                  <span class="current" aria-current="page"><span class="marker">/</span>{item.label}</span>
-                ) : (
-                  <a href={item.href}>{item.label}</a>
-                )
-              )}
-              <button type="button" class="theme-switch" id="themeToggle" role="switch" aria-checked="false" aria-label="Switch to light theme"><span class="thumb" aria-hidden="true"></span></button>
-            </nav>
-          </div>
+          {bare ? (
+            <div class="header-row">
+              <a href="/" class="wordmark" aria-label="Richard Muscat Azzopardi — home">R/M/A</a>
+              <slot name="header-right" />
+            </div>
+          ) : (
+            <div class="header-row">
+              <a href="/" class="wordmark" aria-label="Richard Muscat Azzopardi — home">R/M/A</a>
+              <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="primaryNav">Menu</button>
+              <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+                <button type="button" class="menu-close" id="menuClose">Close</button>
+                {navItems.map((item) =>
+                  isCurrent(item.href) ? (
+                    <span class="current" aria-current="page"><span class="marker">/</span>{item.label}</span>
+                  ) : (
+                    <a href={item.href}>{item.label}</a>
+                  )
+                )}
+                <button type="button" class="theme-switch" id="themeToggle" role="switch" aria-checked="false" aria-label="Switch to light theme"><span class="thumb" aria-hidden="true"></span></button>
+              </nav>
+            </div>
+          )}
         </header>
 
         <slot />
 
         <footer class="site-footer">
           <hr class="hairline" />
-          <Newsletter />
+          {!bare && <Newsletter />}
           <div class="footer-row">
             <div class="footer-left">
-              Richard Muscat Azzopardi · <a href="/contact">Contact</a> · <a href="https://www.linkedin.com/in/richardmuscatazzopardi">LinkedIn</a>
+              Richard Muscat Azzopardi · <a href="/contact">Contact</a> · <a href="/now">Now</a> · <a href="/playbooks">Playbooks</a> · <a href="https://www.linkedin.com/in/richardmuscatazzopardi">LinkedIn</a>
             </div>
             <div class="footer-right">R/M/A</div>
           </div>
@@ -134,6 +144,7 @@ const isCurrent = (href: string) =>
       (function () {
         var root = document.documentElement;
         var btn = document.getElementById('themeToggle');
+        if (!btn) return; // bare landing pages have no theme switch or menu
 
         function sync() {
           var current = root.getAttribute('data-theme') || 'dark';

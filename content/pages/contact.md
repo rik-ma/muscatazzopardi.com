@@ -12,13 +12,13 @@ I like hearing from people. Interesting problems, half-formed ideas, disagreemen
 <!-- [DEVIATION from your locked copy] Your original line named your email address
 and asked people to email you directly. We route through the form instead so the
 address isn't sitting in the page for spam bots to scrape. Same sentiment, safer. - RMA - ALL GOOD -->
-The best way to reach me is the form below. I read everything, and I reply to almost everything, though sometimes it takes me a few days.
+The best way to reach me is the form below. I read everything, and I reply within two working days.
 
 <!-- [DEVIATION — new line, not in your locked copy] Added to give US/UK readers a
 concrete sense of turnaround across the time-zone gap. Delete if you'd rather not. -->
 I'm based in Europe, and work from Gozo, a tiny and beautiful island in the Mediterranean sea. I'm six hours ahead of New York, which in practice means my answers are usually in your inbox before your morning coffee.
 
-If you're writing about working together: I take on strategy consulting and fractional CMO work with a small number of companies, and the number stays small on purpose. There isn't always room, but say so in your message and I'll be straight with you about timing.
+If you're writing about working together, tell me a little about your business and the growth you're after (and who mentioned me, if someone did). I work with no more than four owners at a time as their fractional chief growth officer. There isn't always room, but I'll be straight with you about timing. [Here's how I work](/work-with-me).
 
 I'm also on [LinkedIn](https://www.linkedin.com/in/richardmuscatazzopardi), where I'm reasonably active.
 

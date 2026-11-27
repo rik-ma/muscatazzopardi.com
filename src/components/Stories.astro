@@ -1,0 +1,124 @@
+---
+// Stories: anonymised proof of real work, from src/data/stories.ts.
+// variant "full" (Work with me): every paragraph. variant "compact" (Home,
+// /cannabis): the one-line version. Numbers are type, never stat blocks:
+// no boxes, no rules around the stories, hierarchy by scale only.
+import { stories } from '../data/stories';
+
+interface Props {
+  variant?: 'full' | 'compact';
+  heading?: string;
+  intro?: string;
+  headingId?: string;
+}
+const {
+  variant = 'compact',
+  heading = 'Recent work',
+  intro = 'I don’t name clients. Two of these are anonymised; the third is my own firm.',
+  headingId = 'stories-title',
+} = Astro.props;
+---
+
+<section class={`stories stories--${variant}`} aria-labelledby={headingId}>
+  <h2 id={headingId} class="stories-h">{heading}</h2>
+  {intro && <p class="stories-intro">{intro}</p>}
+  <div class="stories-list">
+    {stories.map((s) => (
+      <article class="story">
+        <p class="story-meta">{s.meta}</p>
+        <h3 class="story-title">{s.title}</h3>
+        <p class="story-figure"><span class="story-num">{s.figure}</span> <span class="story-note">{s.figureNote}</span></p>
+        {variant === 'full'
+          ? s.body.map((para) => <p class="story-body">{para}</p>)
+          : <p class="story-body">{s.short}</p>}
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .stories { padding-bottom: clamp(3.5rem, 9vh, 6rem); }
+  .stories-h {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.9rem, 4vw, 3rem);
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    color: var(--fg);
+    margin: 0 0 0.75rem 0;
+  }
+  .stories-intro {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--fgSoft);
+    margin: 0 0 clamp(2rem, 5vh, 3rem) 0;
+    max-width: 60ch;
+  }
+  .stories--compact .stories-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(2rem, 4vw, 3.5rem);
+  }
+  .stories--full .story + .story { margin-top: clamp(3rem, 7vh, 4.5rem); }
+  .story { min-width: 0; }
+  .story-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: var(--fgSoft);
+    margin: 0 0 0.75rem 0;
+  }
+  .story-title {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    color: var(--fg);
+    margin: 0 0 1.1rem 0;
+    text-wrap: balance;
+  }
+  .stories--full .story-title { max-width: 30ch; }
+  .story-figure {
+    margin: 0 0 1rem 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+  .story-num {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: clamp(2.6rem, 5vw, 3.75rem);
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    color: var(--fg);
+    flex: none;
+  }
+  .story-note {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--fgSoft);
+    max-width: 34ch;
+  }
+  .story-body {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--fg);
+    margin: 0 0 0.9rem 0;
+    max-width: 62ch;
+  }
+  .stories--compact .story-body { color: var(--fgSoft); }
+  /* Narrow columns: caption under the number, so wide figures ("6 of 12") don't squeeze it. */
+  .stories--compact .story-figure {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  @media (max-width: 900px) {
+    .stories--compact .stories-list { grid-template-columns: 1fr; }
+  }
+</style>

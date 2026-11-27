@@ -19,7 +19,7 @@ Meanwhile the thing buyers actually lack has become obvious. I am not short of i
 
 That sentence is worth more than the hundred pages underneath it. Firms that sell clarity and judgment will keep their margins. Firms that sell process will compete on price until they can't.
 
-The standard response, once a firm notices its margins thinning, is to call an agency and ask for a rebrand. I run an agency, so believe me when I say a rebrand is a pleasant thing to sell, and I refuse the work countless times. Because on its own it fixes nothing, because the sameness was never a writing problem. 
+The standard response, once a firm notices its margins thinning, is to call an agency and ask for a rebrand. I run an agency, so believe me when I say a rebrand is a pleasant thing to sell, and I've turned the work down more times than I can count, because on its own it fixes nothing. The sameness was never a writing problem. 
 
 Those twenty websites sound alike because the firms behind them made the same decisions: serve every client who calls, keep every service line, hold every accreditation, and never say no to revenue. Identical strategies produce identical copy. Any honest copywriter handed the same inputs will keep arriving at "professional, experienced, tailored solutions," because that is what a firm shaped like every other firm can truthfully say about itself.
 

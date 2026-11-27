@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { leverGroups, layers, LEVER_COUNT_WORD, MARKETING_N } from '../data/levers';
+
+// Prose master: content/pages/growth-levers.md (edit there, then port here).
+// Lever names and one-liners come from src/data/levers.ts, never from this file.
+const NUM_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'];
+const marketingWord = NUM_WORDS[MARKETING_N] ?? String(MARKETING_N);
+const countCap = LEVER_COUNT_WORD.charAt(0).toUpperCase() + LEVER_COUNT_WORD.slice(1);
+
+const sections = [...leverGroups, layers];
+---
+
+<BaseLayout
+  title={`The ${LEVER_COUNT_WORD} levers of growth — Richard Muscat Azzopardi`}
+  description={`Marketing is one of ${LEVER_COUNT_WORD} ways a B2B firm grows. Richard Muscat Azzopardi's growth levers in three groups, Deepen, Widen and Transform, plus three layers.`}
+>
+  <main id="main">
+    <header class="gl-head fade-up fade-up-1">
+      <h1 class="gl-title">Marketing is one of {LEVER_COUNT_WORD} ways to grow.</h1>
+    </header>
+
+    <div class="gl-body fade-up fade-up-2">
+      <p class="gl-lead">When an owner tells me the business needs to grow, the next sentence is usually about marketing: a new website, more posts, a bigger budget. Marketing is lever {marketingWord} of {LEVER_COUNT_WORD}. For most of the firms I work with it isn&rsquo;t the quickest way to grow, and it&rsquo;s rarely the cheapest. These are the {LEVER_COUNT_WORD} levers I score every business on in a <a href="/work-with-me">Growth Levers Audit</a>.</p>
+
+      {sections.map((g, i) => (
+        <section aria-labelledby={`grp-${i}`}>
+          <h2 id={`grp-${i}`}>{g.name}</h2>
+          <p class="gl-stand">{g.summary}</p>
+          <ol class="levers">
+            {g.levers.map((l) => (
+              <li class={l.n === MARKETING_N ? 'lever lever-key' : 'lever'} value={l.n}>
+                <span class="lever-n">{String(l.n).padStart(2, '0')}</span>
+                <div class="lever-text">
+                  <p class="lever-name">{l.name}</p>
+                  <p class="lever-line">{l.line}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+
+      <section aria-labelledby="left">
+        <h2 id="left">Start on the left</h2>
+        <p class="gl-prose">{countCap} depend on trust. With the Deepen levers you spend trust you&rsquo;ve already earned. With Widen you borrow it from someone your buyer already trusts, and with Transform you build it from nothing or buy it. Most owners I meet start on the right, chasing strangers, while the clients who already trust them would buy more if someone asked. I start on the left and move right. It&rsquo;s less exciting, and a lot more efficient.</p>
+        <p class="gl-prose">Commoditisation is usually a brand and reputation problem. If you lost a third or more of last year&rsquo;s deals on price, your buyers probably can&rsquo;t tell you apart from the next quote, and you&rsquo;ll find it hard to raise prices until you change that. I wrote about how good businesses end up there in <a href="/writing/commodities">How good businesses become commodities</a>.</p>
+      </section>
+
+      <section aria-labelledby="keep">
+        <h2 id="keep">What I keep for clients</h2>
+        <p class="gl-prose">I&rsquo;ve given you the names here. How I score a business on each lever, and how we choose which ones to pull first, is the work of the audit. <a href="/work-with-me">Here&rsquo;s how it works</a>.</p>
+      </section>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .gl-head {
+    padding-top: clamp(2.5rem, 8vh, 5rem);
+    padding-bottom: clamp(2rem, 5vh, 3rem);
+  }
+  h1.gl-title {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: clamp(2.8rem, 7vw, 5.25rem);
+    letter-spacing: -0.035em;
+    line-height: 0.94;
+    margin: 0;
+    max-width: 14ch;
+    text-wrap: balance;
+    color: var(--fg);
+  }
+
+  .gl-body {
+    max-width: 66ch;
+    padding-bottom: clamp(3rem, 8vh, 5rem);
+  }
+  .gl-body p.gl-lead,
+  .gl-body p.gl-prose {
+    font-size: 1.1875rem;
+    line-height: 1.6;
+    margin: 0 0 1.4em 0;
+    color: var(--fg);
+  }
+  .gl-body p.gl-lead {
+    font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    margin-bottom: 0;
+  }
+  @media (max-width: 480px) {
+    .gl-body p.gl-prose { font-size: 17px; }
+    .gl-body p.gl-lead { font-size: 1.25rem; }
+  }
+
+  .gl-body h2 {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+    letter-spacing: -0.025em;
+    line-height: 1.04;
+    color: var(--fg);
+    margin: clamp(3.5rem, 9vh, 5.5rem) 0 0.75rem 0;
+  }
+  .gl-body p.gl-stand {
+    font-size: 1.1875rem;
+    line-height: 1.45;
+    color: var(--fgSoft);
+    margin: 0 0 1.75rem 0;
+  }
+
+  /* Levers: number is mono chrome, name is the large type, line sits beneath.
+     No boxes; spacing carries the rhythm. */
+  ol.levers { list-style: none; margin: 0; padding: 0; }
+  .lever {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    gap: 0 1rem;
+    margin: 0 0 1.9rem 0;
+  }
+  .lever-n {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: var(--fgSoft);
+    padding-top: 0.55rem;
+  }
+  .gl-body p.lever-name {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin: 0 0 0.35rem 0;
+    color: var(--fg);
+  }
+  .gl-body p.lever-line {
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    margin: 0;
+    color: var(--fg);
+  }
+  /* The page's one --acid moment: lever six, marketing. */
+  .gl-body .lever-key p.lever-name { color: var(--acid); }
+  @media (max-width: 480px) {
+    .lever { grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0 0.5rem; }
+  }
+
+  .gl-body a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--fgSoft) 40%, transparent);
+    text-underline-offset: 0.15em;
+    transition: text-decoration-color 150ms ease-out;
+  }
+  .gl-body a:hover { text-decoration-color: var(--acid); }
+</style>

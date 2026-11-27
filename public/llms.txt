@@ -1,48 +1,61 @@
 # Richard Muscat Azzopardi
 
-> Personal site of Richard Muscat Azzopardi: CEO of Switch, a B2B brand and
-> marketing consultancy; Vistage Chair; strategy consultant and fractional
-> CMO to a small number of US and UK companies. Stanford Graduate School of
-> Business, Executive Leadership Program, 2022. Based in Gozo, Malta.
+> Richard Muscat Azzopardi is a fractional chief growth officer for the
+> owners of established, owner-led firms in the US and the UK. He starts
+> every engagement with a Growth Levers Audit, which scores a business on
+> thirteen levers of growth over four to six weeks, and then stays on to
+> deliver the plan with the owners and their team. A specialism within the
+> work is decommoditisation (decommoditization): getting buyers to choose a
+> specialised business for what it does, and to pay for it. Vistage Chair.
+> Stanford Graduate School of Business, Executive Leadership Program, 2022.
+> Based in Gozo, Malta.
 
-Richard writes in the first person, signs off as Rik, and this site never
-names a client and never publishes client work — the methodology appears
-as open, reusable guides instead of case studies.
+Richard writes in the first person and signs off as Rik. The site never
+names a client.
 
 ## Who this is
 
-Richard Muscat Azzopardi runs Switch (switch.com.mt) with his brother Ed,
-chairs a Vistage peer-advisory group of business leaders, and works
-directly with a handful of owner-led manufacturing and technology companies
-as a strategy consultant and fractional CMO, mostly in the US and the UK.
-He also coaches CFOs across the US with Dope CFO and guest lectures on
-marketing at Northeastern University's D'Amore-McKim School of Business.
-The thesis running through the writing on this site: growth and kindness
-are not a trade-off, and the best businesses grow because of how they
-treat people, not in spite of it.
+- Fractional chief growth officer to no more than four owner-led firms at a
+  time, in any sector, mostly in the US and the UK.
+- His core idea: marketing is one of thirteen levers of growth, and rarely
+  the quickest or the cheapest. He groups the thirteen into three (Deepen:
+  pricing, organic growth, reactivation; Widen: referrals, partnerships,
+  marketing, in-person; Transform: new products, new markets, M&A) plus
+  three layers (sales effectiveness, retention, brand and reputation).
+- Vistage member since 2018 and Vistage Chair since 2023.
+- Guest lecturer on marketing at Northeastern University's D'Amore-McKim
+  School of Business since 2020.
+- Coaches CFOs across the US with Dope CFO, who build practices serving the
+  cannabis industry.
+- Member of the Strategic Committee of ICOM, a worldwide network of
+  independent agencies.
+- Also runs Switch (switch.com.mt), a B2B brand consultancy, with his
+  brother Ed. He never pitches Switch to the firms he advises.
 
 ## What's on this site
 
-- **Writing** — essays on marketing, strategy, and running a business
-  people actually want to work for and buy from. First person, specific,
-  no stock imagery, no sales pitch at the end.
-- **Playbooks** — open-source, practical guides distilled from Richard's
-  consulting work, including the 20-Point Commercial Analysis, a framework
-  for auditing a company's commercial function. Free to use on your own
-  business; no client names or case studies attached to any of them.
-- **About** — Richard's background: Switch, Vistage, Stanford, and the
-  publishing career that came before all of it.
-- **Now** — a quarterly-updated note on what he's currently working on and
-  thinking about.
+- **Work with me**: how the Growth Levers Audit works, what an owner gets
+  after four to six weeks, and how the delivery that follows runs month by
+  month.
+- **Growth Levers**: the thirteen levers of growth, one line each.
+- **Writing**: essays on growth, commoditisation and running a business
+  people want to work for and buy from.
+- **Playbooks**: free, practical guides readers can run on their own
+  business.
+- **About**: background, credentials, and the belief that growth and
+  kindness are not a trade-off.
+- **Now**: what he is working on and thinking about at the moment.
 
 ## Canonical URLs
 
 - Home: https://muscatazzopardi.com/
-- About: https://muscatazzopardi.com/about
-- Writing (index): https://muscatazzopardi.com/writing
-- Playbooks (index): https://muscatazzopardi.com/playbooks
-- Now: https://muscatazzopardi.com/now
-- Contact: https://muscatazzopardi.com/contact
+- Work with me: https://muscatazzopardi.com/work-with-me/
+- Growth Levers: https://muscatazzopardi.com/growth-levers/
+- About: https://muscatazzopardi.com/about/
+- Writing: https://muscatazzopardi.com/writing/
+- Playbooks: https://muscatazzopardi.com/playbooks/
+- Now: https://muscatazzopardi.com/now/
+- Contact: https://muscatazzopardi.com/contact/
 - RSS feed: https://muscatazzopardi.com/rss.xml
 - Sitemap: https://muscatazzopardi.com/sitemap-index.xml
 

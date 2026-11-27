@@ -1,0 +1,185 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Stories from '../components/Stories.astro';
+
+// Master copy: content/pages/work-with-me.md (edit there, then port here).
+const months = [
+  ['Month 1', 'A short guide to the new positioning for everyone who sells or delivers, and the clients and industries we go after first.'],
+  ['Month 2', 'A price review of your longest-standing accounts, and a plan for each conversation.'],
+  ['Month 3', 'An owner for each service you want to grow, and a list of existing clients to propose new work to.'],
+  ['Month 4', 'A referral ask built into a meeting you already have with clients, and a call to every lapsed client worth winning back.'],
+  ['Month 5', 'A tone of voice for your team, with a new proposal template and guides for emails.'],
+  ['Month 6', 'A review of the six months, next year’s objectives set against fresh figures, and the milestones for the next six.'],
+];
+---
+
+<BaseLayout
+  title="Work with me — Richard Muscat Azzopardi"
+  description="How Richard Muscat Azzopardi works with owners: a Growth Levers Audit across thirteen levers of growth in four to six weeks, then delivery with your team as fractional chief growth officer."
+>
+  <main id="main">
+    <header class="wt-head fade-up fade-up-1">
+      <h1 class="wt-title">Work with me</h1>
+    </header>
+
+    <div class="wt-body fade-up fade-up-2">
+      <p class="wt-lead">I work with the owners of established firms who are already doing well and want to grow on purpose. Most have a marketing team, often a young one, and nobody at the top table whose whole job is growth. I start with a Growth Levers Audit. If you see a commercial case in the plan, I stay on as your fractional chief growth officer and work with your team to deliver the plan, month by month.</p>
+
+      <section aria-labelledby="audit">
+        <h2 id="audit">The Growth Levers Audit</h2>
+        <p>Over four to six weeks I look at your business from your buyers&rsquo; side and from your own figures, across all <a href="/growth-levers">thirteen levers of growth</a>. The audit is a paid piece of work on its own, and you decide afterwards whether to go on.</p>
+        <div class="named">
+          <p><strong>Your leaders score the business on all thirteen levers.</strong> Everyone scores alone first, then we argue each lever to a score you all accept. They need about two hours for the scoring session, and I start wherever the scores are low or your leaders disagree.</p>
+          <p><strong>Your quotes, billing and clients.</strong> With your finance lead I go through your quotes or proposals, your billing and your client list. Which services do you win most often? Which clients buy one thing from you and could buy more? How often do you lose, and to whom?</p>
+          <p><strong>You next to your competitors.</strong> I study your main competitors from the outside and put your firm beside them the way a buyer would. When buyers can&rsquo;t tell firms apart they choose on price, and I want to know whether that&rsquo;s happening to you before anyone talks about marketing.</p>
+          <p><strong>Interviews with your senior people.</strong> Thirty minutes each, the same questions in the same order, so I can compare the answers. People tell me things in those interviews that never come up in a board meeting.</p>
+        </div>
+        <p>You get one written report with a score for every lever, and a session with the owners to go through it. Then we write the plan together: which levers we pull first, an owner and a date for every action, the figures we&rsquo;ll watch, and what I&rsquo;ll deliver in each month of our contract. You approve it, change it or send it back.</p>
+        <p>Some clients add one or more of these:</p>
+        <ul class="extras">
+          <li><strong>A full AI-search audit.</strong> I put the questions your buyers ask to ChatGPT, Gemini, Perplexity and Google&rsquo;s AI answers, hundreds of times, and record which firms the tools name and what they say about you. You also get a monthly tracker that shows whether the fixes work.</li>
+          <li><strong>Client interviews.</strong> I call some of your clients, and some of the prospects who turned you down, and ask them why.</li>
+          <li><strong>A strategy workshop</strong> with your leadership team to agree the direction.</li>
+          <li><strong>Training</strong> for your marketing and sales team on the new plan.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="after">
+        <h2 id="after">After the audit</h2>
+        <p>Once you&rsquo;ve agreed the plan, I run it with your team as your fractional chief growth officer: part time, on a fixed term, working with the owners on every lever we chose, marketing included. Each month I bring the owners the decisions that need them, and ask for an hour to make them. In between, I work with whoever owns the next step: your marketing lead, your sales lead, your finance team, a partner or a head of department. At the end of each month I send you a short written update on every milestone, saying what&rsquo;s done, what&rsquo;s on track and what&rsquo;s late. Every quarter I rerun the analysis of your quotes and billing, so we can both see whether the figures are moving.</p>
+        <p>Here&rsquo;s what six months can look like. Yours will be different, and we agree them before we start.</p>
+        <dl class="months">
+          {months.map(([m, d]) => (
+            <div class="month-row">
+              <dt>{m}</dt>
+              <dd>{d}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <Stories variant="full" heading="What it has looked like" headingId="wwm-stories" />
+
+      <section aria-labelledby="who">
+        <h2 id="who">Who I work with</h2>
+        <p>I work best with owners and managing partners who still make the big calls, whose firms are growing, and who are ready to put time and money into growing faster. The sector matters less than the owner. I work with no more than four clients at a time. If you want an agency to run campaigns, or a report to file away, I&rsquo;m the wrong person, and I&rsquo;ll tell you so.</p>
+      </section>
+
+      <section aria-labelledby="need">
+        <h2 id="need">What I need from you</h2>
+        <p>About two days of your leadership team&rsquo;s time across the whole audit, scoring session and interviews included, then an hour a month with the owners. Access to your quotes, billing, client list and marketing figures, and to your business plan if you have one. And one person on your side who owns the plan day to day and chases things internally.</p>
+      </section>
+
+      <p class="wt-close">If this sounds like your business, <a href="/contact">write to me</a> with a few lines about it and the growth you&rsquo;re after. I reply within two working days.</p>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .wt-head {
+    padding-top: clamp(2.5rem, 8vh, 5rem);
+    padding-bottom: clamp(2rem, 5vh, 3rem);
+  }
+  h1.wt-title {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: clamp(2.8rem, 7vw, 5.25rem);
+    letter-spacing: -0.035em;
+    line-height: 0.94;
+    margin: 0;
+    max-width: 14ch;
+    text-wrap: balance;
+    color: var(--fg);
+  }
+
+  .wt-body {
+    max-width: 66ch;
+    padding-bottom: clamp(3rem, 8vh, 5rem);
+  }
+  .wt-body p {
+    font-size: 1.1875rem;
+    line-height: 1.6;
+    margin: 0 0 1.4em 0;
+    color: var(--fg);
+  }
+  .wt-body p.wt-lead {
+    font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    margin-bottom: 0;
+  }
+  @media (max-width: 480px) {
+    .wt-body p { font-size: 17px; }
+    .wt-body p.wt-lead { font-size: 1.25rem; }
+  }
+  .wt-body strong { font-weight: 600; }
+
+  .wt-body h2 {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+    letter-spacing: -0.025em;
+    line-height: 1.04;
+    color: var(--fg);
+    margin: clamp(3.5rem, 9vh, 5.5rem) 0 1.5rem 0;
+  }
+
+  /* Named parts: bold lead-in, whitespace-separated (about-page credential grammar) */
+  .named { margin: 0 0 1.4em 0; }
+  .named p { margin: 0 0 1.6em 0; }
+
+  /* Optional extras: same grammar as .named, as a list without bullets */
+  ul.extras { list-style: none; margin: 0 0 1.4em 0; padding: 0; }
+  ul.extras li {
+    font-size: 1.1875rem;
+    line-height: 1.6;
+    margin: 0 0 1.4em 0;
+    color: var(--fg);
+  }
+  @media (max-width: 480px) {
+    ul.extras li { font-size: 17px; }
+  }
+
+  /* Sample months: mono time markers, sans content. The page's one --acid
+     moment is the square-ended bar beside the monthly milestones. */
+  dl.months {
+    margin: 2rem 0 2.5rem 0;
+    padding-left: clamp(1.25rem, 3vw, 2rem);
+    border-left: 3px solid var(--acid);
+  }
+  .month-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0 1.5rem;
+    padding: 0.9rem 0;
+  }
+  .month-row + .month-row {
+    border-top: 1px solid color-mix(in srgb, var(--fgSoft) 20%, transparent);
+  }
+  .months dt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: var(--fgSoft);
+    padding-top: 0.3rem;
+  }
+  .months dd {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--fg);
+  }
+  @media (max-width: 560px) {
+    .month-row { grid-template-columns: 1fr; gap: 0.3rem; }
+  }
+
+  .wt-body a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--fgSoft) 40%, transparent);
+    text-underline-offset: 0.15em;
+    transition: text-decoration-color 150ms ease-out;
+  }
+  .wt-body a:hover { text-decoration-color: var(--acid); }
+  .wt-body p.wt-close { margin-top: 2.5rem; font-weight: 600; }
+</style>

@@ -50,8 +50,8 @@ draft as final.
 ## The thesis word
 
 **Kindness.** The site's spine is "growth and kindness are not a
-trade-off" (Home thesis line, set in display type with "kindness" as the
-page's one `--acid` moment). Every piece of writing should be consistent
+trade-off" (since 27 Nov 2026 a display line on About, with "kindness" as
+that page's one `--acid` moment; Home now leads with the offer). Every piece of writing should be consistent
 with that thesis, or at least not contradict it. Don't reach for a
 synonym in copy that's meant to echo the thesis — the word is kindness,
 not decency, niceness, or compassion.
@@ -69,6 +69,13 @@ Playbooks — practical frameworks (like the 20-Point Commercial Analysis)
 that readers can run on their own businesses with zero reference to who
 they were built for. If a draft essay or playbook edges toward describing
 a real, identifiable engagement, generalize it before it ships.
+
+**Exception (Richard, 27 Nov 2026): anonymised proof stories.** Short stories
+of real work, with one approved number each, live in `src/data/stories.ts`
+(master `content/pages/stories.md`, component `src/components/Stories.astro`).
+Still no client names (Switch, Richard's own firm, is the only named one), and
+nothing that identifies a client inside its own market. Do not add the "never
+pitch Switch" or "no cloud AI" lines to any page: Richard removed them on purpose.
 
 ## Where content lives (moved — do not use src/content)
 
@@ -92,14 +99,30 @@ footer in `BaseLayout.astro`, so it appears on every page (subscribe after
 reading any post). It is NOT in `index.astro` anymore. Its copy is mirrored in
 `content/pages/site.md`.
 
-**Home entrypoint (settled, round three):** the homepage opens on the THESIS
-line at display scale ("Growth and kindness are not a trade-off.", kindness in
-`--acid`), with "Richard Muscat Azzopardi" as the page `<h1>` styled as a small
-mono byline directly beneath it — idea first for humans, name first for
-machines (entity SEO: browser title, H1, and schema all carry the full name).
-The name is never set at display scale, and there is no separate mid-page
-thesis slide. Richard explicitly rejected leading with his own name. Details in
-design-constitution-web.md §7.
+**Positioning and Home (settled 27 Nov 2026, supersedes the July thesis-first home):**
+Richard is a **Fractional Chief Growth Officer**. The offer is the paid
+**Growth Levers Audit** (four to six weeks, scoring a business on the growth
+levers) followed by delivery with the client's team. Core message: marketing is
+one of thirteen levers. Home opens on "Growth, made deliberate." ("deliberate"
+is the page's acid moment), with the name as the mono-byline H1 and the title
+under it. "Growth and kindness are not a trade-off" moved to About as a display
+line (kindness = About's acid moment). No prices anywhere. Decisions log:
+`C:/Claude/RMA/Site/offer-decisions.md`.
+
+**The growth levers:** `src/data/levers.ts` is the single source (names, one
+line each, groups, count). Pages render from it; never hard-code lever names.
+Richard may refresh the tool, so every page that mentions the levers or the
+count is listed in the register in `offer-decisions.md`: update it when you add one.
+Never publish the method (scoring, diagnosis, choosing).
+
+**Nav:** Home, Work with me, Growth Levers, Writing, About, Contact. Now and
+Playbooks live in the footer.
+
+**/cannabis:** unlisted landing page for suppliers to the cannabis industry
+(MJBizCon), built on BaseLayout's `bare` prop (wordmark only, no nav or
+newsletter), noindex, left out of the sitemap, `_headers` and llms.txt. It
+sells the Growth Levers Audit; the one ask is a 30-minute call via a form that
+posts to /api/contact (Turnstile action `contact`).
 
 ## How to add an essay
 

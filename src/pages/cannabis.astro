@@ -1,104 +1,818 @@
 ---
-// UNLISTED landing page for companies that sell to the cannabis industry. Not in the nav, the sitemap or llms.txt;
-// noindex here and an X-Robots-Tag in public/_headers. Shared by hand (link or QR code).
-// Master copy: content/pages/cannabis.md (edit there, then sync here).
+// UNLISTED landing page for companies that sell to the cannabis industry (follow-up to MJBizCon, Las Vegas).
+// Not in the nav, the sitemap or llms.txt; noindex here and an X-Robots-Tag in public/_headers. Bare layout.
+// Copy master: content/pages/cannabis.md (edit then sync). Evidence: C:\Claude\RMA\ai-search\landing\ (category_counts.json).
+// One ask only: a 30-minute conversation. The levers render from src/data/levers.ts.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Stories from '../components/Stories.astro';
+import { leverGroups, layers, LEVER_COUNT_WORD, MARKETING_N } from '../data/levers';
+
+// How often each firm was named, per category, in the US probe (21–22 Nov 2026).
+// Firms are anonymised on purpose; each count is "answers that named the firm".
+const cats = [
+  { k: 'software', label: 'Seed-to-sale and ERP', long: 'Seed-to-sale and ERP software', answers: 15, counts: [14, 14, 13, 11, 9, 6, 5, 4, 4, 4, 3, 2, 2, 2, 2, 2] },
+  { k: 'pos', label: 'Dispensary POS', long: 'Dispensary point of sale', answers: 6, counts: [6, 6, 5, 5, 5, 4, 1, 1] },
+  { k: 'packaging', label: 'Packaging', long: 'Child-resistant packaging', answers: 6, counts: [5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1] },
+  { k: 'hvac', label: 'HVAC and dehumidification', long: 'HVAC and dehumidification', answers: 7, counts: [7, 6, 5, 5, 5, 5, 5, 3, 3, 3, 3, 2, 2, 2] },
+  { k: 'lighting', label: 'Lighting', long: 'Commercial LED lighting', answers: 6, counts: [6, 5, 3, 3, 3, 2, 2, 1, 1] },
+  { k: 'irrigation', label: 'Fertigation', long: 'Fertigation and irrigation', answers: 6, counts: [6, 6, 4, 3, 2, 2, 1] },
+  { k: 'extraction', label: 'Extraction', long: 'Extraction equipment', answers: 6, counts: [5, 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 2, 1, 1] },
+  { k: 'lab', label: 'Lab equipment', long: 'Testing lab equipment', answers: 6, counts: [6, 6, 6, 5, 4, 2, 1] },
+  { k: 'facility', label: 'Facility build', long: 'Facility design and build', answers: 7, counts: [6, 5, 5, 3, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1] },
+];
+const DEFAULT_CAT = 'hvac';
+const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const w = (n: number) => (n < words.length ? words[n] : String(n));
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function caption(c: (typeof cats)[number]) {
+  const firms = c.counts.length;
+  const every = c.counts.filter((n) => n === c.answers).length;
+  const tail = c.counts.filter((n) => n <= 2).length;
+  const top = Math.max(...c.counts);
+  const tied = c.counts.filter((n) => n === top).length;
+  const lead =
+    every > 1
+      ? `${cap(w(every))} companies were named in every answer.`
+      : every === 1
+        ? `One company was named in every answer.`
+        : tied > 1
+          ? `The ${w(tied)} most-named companies each appeared in ${top} of ${c.answers}.`
+          : `The most-named company appeared in ${top} of ${c.answers}.`;
+  const tailText = tail < words.length ? cap(w(tail)) : `Of those, ${tail}`;
+  return `At least ${firms} companies named across ${c.answers} answers. ${lead} ${tailText} turned up only once or twice.`;
+}
+
+// Radio-driven chart switching: pure CSS (:has), so the picker works without JavaScript.
+// The honeypot field on the form is named hp_extra on purpose: autofill must never reach it.
+const pickerCss =
+  cats
+    .map(
+      (c) =>
+        `.cat-ui:has(#cat-${c.k}:checked) .cat-chart-${c.k}{display:block}` +
+        `#cat-${c.k}:checked + label{color:var(--fg);text-decoration-color:var(--fg)}` +
+        `#cat-${c.k}:focus-visible + label{outline:2px solid var(--acid);outline-offset:3px}`
+    )
+    .join('') + `@supports not selector(:has(*)){.cat-chart-${DEFAULT_CAT}{display:block}}`;
+
+const N = LEVER_COUNT_WORD;
+const Ncap = cap(N);
+const TITLE = `${Ncap} ways a cannabis supplier grows | Richard Muscat Azzopardi`;
+const DESC = `For companies that sell to the cannabis industry. A Growth Levers Audit across ${N} levers of growth, then delivery with your team. From Richard Muscat Azzopardi, fractional chief growth officer.`;
+
+const squares = (filled: number) => Array.from({ length: 20 }, (_, i) => i < filled);
 ---
 
-<BaseLayout
-  title="Is your company in the answer? · Richard Muscat Azzopardi"
-  description="An AI search audit for companies that sell to cannabis growers, processors, labs and dispensaries: what ChatGPT, Gemini, Perplexity and Google's AI Mode tell your buyers about you and your competitors, and how to fix it."
-  noindex={true}
->
-  <main id="main">
-    <section class="lp-head fade-up fade-up-1">
-      <h1 class="lp-title">Your buyers ask AI which supplier to use. Is your company in the <span class="accent">answer</span>?</h1>
-      <p class="lp-lede">You sell software, lighting, climate control, packaging, lab or extraction equipment to growers, processors, labs and dispensaries. They now put that question to ChatGPT, Gemini and Perplexity, and the answers decide whose name they see first. Most suppliers have never checked what the tools say about them. I check, and then I fix what&rsquo;s wrong.</p>
+<BaseLayout title={TITLE} description={DESC} noindex={true} bare={true}>
+  <a slot="header-right" class="head-cta" href="#talk">Ask for a 30-minute call</a>
+
+  <main id="main" class="lp">
+    <!-- 1. Hero -->
+    <section class="hero" aria-labelledby="lp-title">
+      <div class="handshake">
+        <img src="/images/rma-face-192.jpg" width="56" height="56" alt="" />
+        <p>
+          <span class="hs-name">Richard Muscat Azzopardi</span>
+          <span class="hs-line">We met at MJBizCon, or someone who did sent you this.</span>
+        </p>
+      </div>
+
+      <h1 id="lp-title" class="lp-h1">Most suppliers to the cannabis industry grow on one or two levers. There are {N}.</h1>
+
+      <p class="lp-lede">Most ad platforms restrict you, your customers squeeze every quote while they pay 280E, and when I asked Gemini about suppliers in your industry it refused most of the questions. I’m a fractional chief growth officer. I start with a paid Growth Levers Audit, four to six weeks across {LEVER_COUNT_WORD} levers of growth, then work part time with your team to deliver the plan.</p>
+
+      <div class="cta-block">
+        <a class="btn-acid" id="heroCta" href="#talk">Ask for a 30-minute call</a>
+        <p class="cta-note">A conversation about your company and the growth you’re after. No pitch deck.</p>
+      </div>
     </section>
 
-    <section class="essay-body lp-body fade-up fade-up-2">
-      <h2>What the tools said this month</h2>
-      <p>In November 2026, just before MJBizCon, I asked four AI tools ten questions your buyers ask when they choose a supplier, the way a US grower, processor, lab or dispensary would ask them: seed-to-sale and compliance software, dispensary point of sale, LED lighting, HVAC, child-resistant packaging, lab equipment, extraction systems, irrigation and facility design. I asked each question twice on each tool, 80 answers in all.</p>
-      <p>Gemini refused 14 of its 20. Asked which companies make child-resistant packaging for cannabis products in the US, it replied: &ldquo;I cannot provide recommendations or supplier lists for cannabis-related products or packaging.&rdquo; Then I asked it the same ten questions with the word &ldquo;cannabis&rdquo; taken out. It refused 3 of 20. The products, the buyers and the decisions were the same, and one word decided whether any supplier could be found. There are ways round that, and I test them before anyone changes a page.</p>
-      <p>ChatGPT, Perplexity and Google&rsquo;s AI Mode answered every time, but look at what they read. Perplexity built both of its answers on commercial LED lighting from home-grow sites such as I Love Growing Marijuana and Humboldt Seed Company, so a buyer fitting out a licensed facility got advice written for someone growing in a tent in the spare room. AI Mode leaned on online grow shops.</p>
-      <p>The software suppliers that came up most write the comparisons themselves. Canix&rsquo;s own guide to the leading seed-to-sale platforms was cited in 6 answers, and Distru, which publishes a guide to the best dispensary point-of-sale systems, in 10. The rest came from software review sites such as G2 and SoftwareConnect, trade press such as Cannabis Tech, state regulators and Metrc, and MJBizDaily&rsquo;s own buyer&rsquo;s guide and directory. A supplier can get onto every one of those, and none of it is advertising.</p>
+    <!-- 2. Thirteen ways -->
+    <section class="ways" aria-labelledby="ways-title">
+      <h2 id="ways-title" class="lp-h2">{Ncap} ways a supplier grows</h2>
+      <div class="lp-prose">
+        <p>When an owner tells me they need to grow, the next sentence is usually about marketing, and in this industry marketing is the lever with the most doors closed. It’s one of {N}.</p>
+      </div>
 
-      <h2>What I do</h2>
-      <p>An AI search audit. I ask the questions your buyers ask, on the tools they use, several times over and from the markets you sell into, and I read every answer. Then I go a step further than the tracking tools do: I read the pages the tools cite before they answer, to see which of them mention you and which mention only your competitors. (That step is where the fixes come from.)</p>
-      <p>You get a report in plain English:</p>
-      <ul>
-        <li>where you&rsquo;re named, against the competitors you choose, tool by tool;</li>
-        <li>what the tools get wrong about you, and the page each mistake comes from;</li>
-        <li>the sites the tools read before they answer, and whether they list you;</li>
-        <li>the fixes, in order, with the evidence behind each one.</li>
+      <div class="levers">
+        {leverGroups.map((g) => (
+          <div class="lv-group">
+            <p class="lv-name">{g.name}</p>
+            <ul class="lv-list">
+              {g.levers.map((l) => <li class={l.n === MARKETING_N ? 'lv-key' : undefined}>{l.name}</li>)}
+            </ul>
+          </div>
+        ))}
+        <div class="lv-group">
+          <p class="lv-name">{layers.name}</p>
+          <ul class="lv-list">
+            {layers.levers.map((l) => <li>{l.name}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <div class="lp-prose">
+        <p>With suppliers to this industry I look hardest at four of them. Pricing, because your customers’ margins are under pressure and every discount you give is hard to take back. In-person, because a show like MJBizCon puts your buyers in one hall, and most companies are slow to follow up afterwards. New markets, as more states open and the rules change in the ones you already serve. And brand and reputation, because when a buyer can’t tell you from the next supplier, they choose on price.</p>
+      </div>
+    </section>
+
+    <!-- 3. One lever, tested -->
+    <section class="lever" aria-labelledby="lever-title">
+      <h2 id="lever-title" class="lp-h2 lp-h2--wide">One lever, tested: what the person checking your quote reads</h2>
+
+      <figure class="transcript" aria-label="What Gemini said">
+        <p class="t-q"><span class="t-prompt" aria-hidden="true">&gt;</span> Canix vs Distru for a licensed cannabis cultivator: which is better, and what are the hidden costs?</p>
+        <blockquote class="t-a">“I cannot provide recommendations, analysis, or advice regarding software and business operations for regulated cannabis cultivation.”</blockquote>
+        <figcaption>Gemini, 22 November 2026</figcaption>
+      </figure>
+
+      <div class="exhibit" role="group" aria-label="How often Gemini refused">
+        <div class="refusals">
+          <div class="ref-row">
+            <p class="ref-num">15 <span>of 20</span></p>
+            <div class="units" aria-hidden="true">
+              {squares(15).map((on) => <span class={on ? 'u on' : 'u'} />)}
+            </div>
+            <p class="ref-label">times Gemini refused: ten supplier questions with the word “cannabis”, each asked twice</p>
+          </div>
+          <div class="ref-row">
+            <p class="ref-num ref-num--soft">3 <span>of 20</span></p>
+            <div class="units" aria-hidden="true">
+              {squares(3).map((on) => <span class={on ? 'u on' : 'u'} />)}
+            </div>
+            <p class="ref-label">when I reworded the same questions without it</p>
+          </div>
+          <p class="ref-foot">Asked to compare two named suppliers, Gemini refused 6 times in 12.</p>
+        </div>
+      </div>
+
+      <div class="reads">
+        <h3 class="lp-h3">What the person checking your quote reads</h3>
+        <div class="finds">
+          <div class="find">
+            <p class="find-lead">I Love Growing Marijuana. Humboldt Seed Company. This Is Why I’m High.</p>
+            <p>Perplexity cited all three in both of its answers on commercial LED lighting. A buyer fitting out a licensed facility got advice written for a grow tent in a spare bedroom.</p>
+          </div>
+          <div class="find">
+            <p class="find-lead">Your rival’s website, five times.</p>
+            <p>Asked to compare two dehumidification manufacturers by name, Perplexity cited one’s site five times and the other’s not at all. In both runs it also found room for a third manufacturer nobody had asked about.</p>
+          </div>
+          <div class="find">
+            <p class="find-lead">The firm that writes the guide gets the citation.</p>
+            <p>Distru publishes “best dispensary POS” guides, and its site was cited in 10 of the 24 answers about cannabis software. Canix, which publishes its own comparison of seed-to-sale platforms, was cited in 9.</p>
+          </div>
+          <div class="find">
+            <p class="find-lead">Most of it can’t be bought.</p>
+            <p>The tools also cited G2, Cannabis Business Times, Metrc, state regulators, MJBizDaily’s buyer’s guide and the MJBiz directory. A supplier can get onto every one of them. What counts is what your entry says when the tool reads it.</p>
+          </div>
+        </div>
+        <p class="source">Ten supplier questions and six head-to-head comparisons, put to four AI tools twice each from the US on 21 and 22 November 2026, plus the ten supplier questions reworded without “cannabis” for Gemini. A small test of the market.</p>
+      </div>
+
+      <div class="cat">
+        <h3 class="lp-h3" id="cat-title">Who gets named in your category</h3>
+        <p class="cat-intro">Each answer named about six companies. In most categories one or two turn up almost every time, then a long tail appears once or twice. Most suppliers are in that tail: named in some answers, missing from the rest.</p>
+
+        <div class="cat-ui">
+          <fieldset class="cat-picker">
+            <legend class="visually-hidden">Pick your category</legend>
+            {cats.map((c) => (
+              <Fragment>
+                <input type="radio" name="cat" id={`cat-${c.k}`} class="cat-radio" checked={c.k === DEFAULT_CAT} />
+                <label for={`cat-${c.k}`}>{c.label}</label>
+              </Fragment>
+            ))}
+          </fieldset>
+          <div class="cat-charts">
+            {cats.map((c) => (
+              <figure class={`cat-chart cat-chart-${c.k}`}>
+                <figcaption><strong>{c.long}.</strong> {caption(c)}</figcaption>
+                <ol class="bars" aria-label={`${c.long}: answers naming each company`}>
+                  {c.counts.map((n, i) => (
+                    <li>
+                      <span class="visually-hidden">Company {i + 1}:</span>
+                      <span class="bar-track" aria-hidden="true">
+                        <span class={n === Math.max(...c.counts) ? 'bar lead' : 'bar'} style={`--v:${(n / c.answers).toFixed(3)}`} />
+                      </span>
+                      <span class="bar-val">{n} of {c.answers}</span>
+                    </li>
+                  ))}
+                </ol>
+              </figure>
+            ))}
+          </div>
+        </div>
+        <p class="cat-foot">I’ve left the companies unnamed here. Ask me when we talk and I’ll tell you whether yours came up, and which companies the tools named instead.</p>
+      </div>
+
+      <div class="lp-prose lever-close">
+        <p>That’s one lever of the {N}, and the word your buyers type is a positioning decision. Banks and ad platforms flag “cannabis”, your buyers search with it, and Gemini refuses most questions that contain it. What you call yourself, which category you claim and which guides should list you are decisions about your growth, and I make them with the owners as part of the audit.</p>
+      </div>
+    </section>
+
+    <!-- 4. The Growth Levers Audit -->
+    <section class="audit" aria-labelledby="audit-title">
+      <h2 id="audit-title" class="lp-h2">The Growth Levers Audit</h2>
+      <div class="lp-prose">
+        <p>Over four to six weeks I look at your company from your buyers’ side and from your own figures, across all {N} levers.</p>
+      </div>
+      <ul class="creds audit-list">
+        <li><strong>Your leaders score the company on all {N} levers.</strong> Everyone scores alone first, then we argue each lever to a score you all accept.</li>
+        <li><strong>Your quotes, billing and customers.</strong> With your finance lead I look at which products and services you win most often, which customers buy one thing and could buy more, and how often you lose, and to whom.</li>
+        <li><strong>You next to your competitors.</strong> I put your company beside your main competitors the way a buyer would.</li>
+        <li><strong>Interviews with your senior people.</strong> Thirty minutes each, the same questions in the same order.</li>
       </ul>
-      <p>Before you publish anything, I test the bigger fixes: I put the changed page in front of the models and count how often they name you. In my last audit, one sentence on the client&rsquo;s own site took the models from 0 of 24 answers treating its old and new names as one company to 24 of 24.</p>
-      <p>If you want to know whether the fixes are working, I rerun everything every month and send you a private tracker.</p>
+      <div class="lp-prose audit-close">
+        <p>You get a written report with a score for every lever, and then we write the plan together: which levers we pull first, an owner and a date for every action, and the figures we’ll watch. Some companies add a full AI-search audit, with hundreds of answers to your buyers’ own questions and a monthly tracker. After the audit I can stay on as your fractional chief growth officer and work with your team to deliver the plan, month by month.</p>
+      </div>
+      <a class="btn-line" href="/work-with-me">How the audit and the work after it run</a>
+    </section>
+    <Stories variant="compact" headingId="lp-stories" />
 
-      <h2>Why it matters</h2>
-      <p>An AI answer is a shortlist of five or six names. A supplier that isn&rsquo;t on it gets compared on price, if it gets compared at all. I&rsquo;ve spent twenty years helping specialised B2B companies stop being chosen on price, and this is the newest place it happens.</p>
+
+    <!-- 5. Who you're dealing with -->
+    <section class="who" aria-labelledby="who-title">
+      <img class="who-img" src="/images/rma-portrait-600.jpg" width="600" height="800" alt="Richard Muscat Azzopardi" loading="lazy" />
+      <div class="who-copy">
+        <h2 id="who-title" class="lp-h2">Richard Muscat Azzopardi</h2>
+        <p class="who-lede">For twenty years I’ve built and advised B2B firms. I go through the figures your team hasn’t had time to pull apart, tell the owners what I’d do, and stay to help the team do it.</p>
+        <ul class="creds">
+          <li><strong>Vistage Chair.</strong> Every month I spend time with CEOs while they choose suppliers. Member since 2018, Chair since 2023.</li>
+          <li><strong>Cannabis finance.</strong> Through Dope CFO, I coach CFOs across the US who build practices serving cannabis operators, so 280E and banking come up in my week as often as marketing does.</li>
+          <li><strong>Fractional chief growth officer</strong> to no more than four owner-led firms at a time, in the US and the UK.</li>
+          <li><strong>Stanford GSB.</strong> Executive Leadership Program, 2022.</li>
+          <li><strong>Guest lecturer in marketing, Northeastern University.</strong> Based in Gozo, Malta, six hours ahead of New York.</li>
+        </ul>
+      </div>
     </section>
 
-    <section class="lp-close fade-up fade-up-3">
-      <p>If we met at MJBizCon in Las Vegas, you already know what I&rsquo;m going to say next. Send me your company&rsquo;s name and the two competitors you lose to most often, and I&rsquo;ll tell you what the tools say about all three.</p>
-      <a class="lp-button" href="/contact">Get in touch</a>
+    <!-- 6. Fair questions -->
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title" class="lp-h2">Fair questions</h2>
+      <details>
+        <summary>We already have a marketing agency.</summary>
+        <p>Keep them. Marketing is one lever of {N}, and they can run it. What they need from you is a plan that says which levers you’re pulling this year and why, and that plan is what I bring.</p>
+      </details>
+      <details>
+        <summary>My buyers don’t pick suppliers from ChatGPT.</summary>
+        <p>Maybe not. The person who signs off the purchase often wasn’t at your booth, though, and for a lot of people checking a supplier now starts with one question to an AI tool. It’s one of the things the audit looks at, and only one.</p>
+      </details>
+      <details>
+        <summary>What does it cost?</summary>
+        <p>The audit is a fixed fee, agreed in writing before we start, and it depends on the size of your company. I’ll give you a figure when we talk.</p>
+      </details>
+      <details>
+        <summary>Can you guarantee results?</summary>
+        <p>No one honest can. I agree milestones for every month we work together and send you a written update on each, so you’ll always know what’s done and what’s late.</p>
+      </details>
+      <details>
+        <summary>Why someone based in Malta?</summary>
+        <p>I’m six hours ahead of New York, so your answers are usually in your inbox before your morning coffee. And through Dope CFO and Vistage I spend most weeks with US owners and CFOs, a lot of them in this industry.</p>
+      </details>
+    </section>
+
+    <!-- 7. Ask for a 30-minute call -->
+    <section class="offer" id="talk" aria-labelledby="talk-title">
+      <div class="offer-copy">
+        <h2 id="talk-title" class="lp-h2">Ask for a 30-minute call</h2>
+        <p>Tell me a little about your company and I’ll reply within two working days to set a time.</p>
+      </div>
+
+      <form id="noteForm" class="note-form" method="post" action="/api/contact" novalidate>
+        <div class="field">
+          <label for="nf-name">Your name</label>
+          <input id="nf-name" name="name" type="text" autocomplete="name" required />
+        </div>
+        <div class="field">
+          <label for="nf-email">Work email</label>
+          <input id="nf-email" name="email" type="email" autocomplete="email" inputmode="email" required />
+        </div>
+        <div class="field">
+          <label for="nf-firm">Your company</label>
+          <input id="nf-firm" name="firm" type="text" autocomplete="organization" required />
+        </div>
+        <div class="field">
+          <label for="nf-goal">What growth are you after? <span>(optional)</span></label>
+          <textarea id="nf-goal" name="message" rows="3"></textarea>
+        </div>
+        <div class="hp-field" aria-hidden="true">
+          <label for="nf-hp" tabindex="-1">Leave this field empty</label>
+          <input id="nf-hp" name="hp_extra" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <div class="cf-check" id="noteTurnstile"></div>
+        <button type="submit" class="btn-acid" id="noteSubmit">Ask for a call</button>
+        <p class="form-status" id="noteStatus" role="status" aria-live="polite"></p>
+        <p class="alt-path">Or reply to my message, or find me on <a href="https://www.linkedin.com/in/richardmuscatazzopardi">LinkedIn</a>.</p>
+      </form>
     </section>
   </main>
+
+  <a class="sticky-cta" id="stickyCta" href="#talk" aria-hidden="true" tabindex="-1">Ask for a 30-minute call</a>
+  <Fragment set:html={`<style>${pickerCss}</style>`} />
 </BaseLayout>
 
 <style>
-  .lp-head {
-    padding-top: clamp(2.5rem, 8vh, 5rem);
-    padding-bottom: clamp(2.5rem, 6vh, 4rem);
+  /* ---------- Rhythm and type ---------- */
+  .lp { padding-bottom: clamp(3rem, 8vh, 5rem); }
+  .lp > section + section { margin-top: clamp(5rem, 13vh, 9rem); }
+
+  .lp-h1 {
+    font-weight: 600;
+    font-size: clamp(2.35rem, 6vw, 5.4rem);
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+    max-width: 16ch;
+    margin: 0;
+    text-wrap: balance;
   }
-  h1.lp-title {
+  .lp-h2 {
+    font-weight: 600;
+    font-size: clamp(1.85rem, 3.6vw, 3.1rem);
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+    max-width: 20ch;
+    margin: 0 0 clamp(1.5rem, 3vh, 2.25rem);
+    text-wrap: balance;
+  }
+  .lp-h2--wide { max-width: 24ch; }
+  .lp-h3 {
+    font-weight: 600;
+    font-size: clamp(1.35rem, 2.1vw, 1.75rem);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    max-width: 28ch;
+    margin: 0 0 1.5rem;
+    text-wrap: balance;
+  }
+  .lp p { margin: 0; }
+  .lp-prose { max-width: 62ch; }
+  .lp-prose p, .cat-intro, .offer-copy p, .find p:not(.find-lead), .who-lede, .faq details p {
+    font-size: 19px;
+    line-height: 1.55;
+  }
+  .lp-prose p + p { margin-top: 1.1em; }
+  .lp .source {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--fgSoft);
+    max-width: 70ch;
+    margin-top: 2rem;
+  }
+
+  /* ---------- Header link ---------- */
+  .head-cta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent);
+  }
+  .head-cta:hover { text-decoration-color: var(--fg); }
+
+  /* ---------- Buttons ---------- */
+  .btn-acid {
+    display: inline-block;
     font-family: 'Inter Tight', system-ui, sans-serif;
     font-weight: 600;
-    font-size: clamp(2.6rem, 6.5vw, 5.5rem);
-    letter-spacing: -0.04em;
-    line-height: 0.95;
-    margin: 0 0 2rem 0;
-    max-width: 20ch;
-    text-wrap: balance;
-    color: var(--fg);
-  }
-  h1.lp-title .accent { color: var(--acid); }
-  .lp-lede {
-    font-size: clamp(1.25rem, 2vw, 1.6rem);
-    line-height: 1.45;
-    max-width: 40ch;
-    margin: 0;
-    color: var(--fg);
-    text-wrap: pretty;
-  }
-  .lp-body {
-    max-width: 66ch;
-    padding-bottom: clamp(2.5rem, 6vh, 4rem);
-  }
-  .lp-close {
-    max-width: 52ch;
-    padding-bottom: clamp(4rem, 10vh, 7rem);
-  }
-  .lp-close p {
-    font-size: clamp(1.25rem, 2vw, 1.5rem);
-    line-height: 1.45;
-    margin: 0 0 2rem 0;
-    color: var(--fg);
-    text-wrap: pretty;
-  }
-  .lp-button {
-    display: inline-block;
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-weight: 600;
-    font-size: 0.9375rem;
-    letter-spacing: 0.02em;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    background: var(--acid);
     color: var(--paper);
-    background: var(--fg);
-    padding: 0.95rem 1.5rem;
     text-decoration: none;
+    border: 0;
     border-radius: 0;
-    transition: background-color 150ms ease-out;
+    padding: 1em 1.4em;
+    cursor: pointer;
   }
-  .lp-button:hover { background: var(--acid); }
-  .lp-button:focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
+  .btn-acid:hover { background: var(--fg); }
+  .btn-line {
+    display: inline-block;
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+    padding: 0.6em 0;
+  }
+  .btn-line:hover { text-decoration-color: var(--acid); }
+  .btn-acid:disabled { opacity: 0.6; cursor: default; }
+
+  /* ---------- 1. Hero ---------- */
+  .hero { padding-top: clamp(0.5rem, 3vh, 2rem); }
+  .handshake {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: clamp(2rem, 6vh, 3.5rem);
+  }
+  .handshake img { width: 56px; height: 56px; flex: none; display: block; object-fit: cover; }
+  .lp .handshake p { display: flex; flex-direction: column; gap: 0.15rem; }
+  .hs-name { font-weight: 600; font-size: 16px; }
+  .hs-line { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.5; color: var(--fgSoft); max-width: 52ch; }
+  .lp .lp-lede {
+    font-size: clamp(19px, 1.6vw, 22px);
+    line-height: 1.5;
+    max-width: 40em;
+    margin-top: clamp(1.5rem, 4vh, 2.25rem);
+  }
+  .cta-block { margin-top: clamp(1.75rem, 4vh, 2.5rem); }
+  .lp .cta-note {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--fgSoft);
+    margin-top: 0.9rem;
+  }
+
+  /* ---------- Thirteen ways ---------- */
+  .levers { display: flex; flex-direction: column; gap: 1.5rem; margin: clamp(2rem, 4vh, 2.75rem) 0; max-width: 62rem; }
+  .lv-group { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 0.4rem 2rem; align-items: baseline; }
+  .lp .lv-name { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fgSoft); }
+  .lv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1.6rem; }
+  .lv-list li { font-size: clamp(1.25rem, 1.9vw, 1.6rem); letter-spacing: -0.02em; line-height: 1.25; font-weight: 500; }
+  .lv-list li.lv-key { font-weight: 700; }
+
+  /* ---------- One lever, tested ---------- */
+  .lever > * + * { margin-top: clamp(3rem, 7vh, 4.5rem); }
+  .lever > .lp-h2 + * { margin-top: 0; }
+  .lever .transcript { max-width: 62rem; }
+
+  /* ---------- Audit ---------- */
+  .audit .audit-list { margin-top: 1.5rem; }
+  .audit .audit-close { margin-top: 1.75rem; }
+  .audit .btn-line { margin-top: 1.25rem; }
+
+  /* ---------- Exhibit: the refusal counts ---------- */
+  .exhibit {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content)) minmax(0, 1fr);
+    gap: 2.5rem clamp(2.5rem, 6vw, 6rem);
+    align-items: end;
+    border-top: 1px solid var(--rule);
+    padding-top: clamp(2.5rem, 6vh, 4rem);
+  }
+  .transcript { margin: 0; }
+  .t-q {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--fgSoft);
+    max-width: 52ch;
+  }
+  .t-prompt { color: var(--fg); margin-right: 0.4em; }
+  .t-a {
+    margin: 1.5rem 0 0;
+    padding: 0 0 0 1.25rem;
+    border-left: 3px solid var(--acid2);
+    font-size: clamp(1.45rem, 2.4vw, 2.1rem);
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+  }
+  .transcript figcaption {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--fgSoft);
+    margin-top: 1rem;
+    padding-left: calc(1.25rem + 3px);
+  }
+  .refusals { display: contents; }
+  .ref-row { display: grid; gap: 0.6rem; }
+  .ref-num {
+    font-weight: 600;
+    font-size: clamp(3.6rem, 7vw, 6.4rem);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ref-num span { font-size: 0.32em; letter-spacing: -0.01em; color: var(--fgSoft); font-weight: 500; }
+  .ref-num--soft { color: var(--fgSoft); }
+  .units { display: grid; grid-template-columns: repeat(20, 12px); gap: 4px; }
+  .u { width: 12px; height: 12px; background: color-mix(in srgb, var(--fgSoft) 22%, transparent); }
+  .u.on { background: var(--fg); }
+  .ref-num--soft + .units .u.on { background: var(--fgSoft); }
+  .ref-label { font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.5; color: var(--fgSoft); max-width: 40ch; }
+  .lp .ref-foot { font-size: 18px; line-height: 1.5; max-width: 30ch; align-self: end; padding-bottom: 0.2rem; }
+
+  /* ---------- 3. Reads ---------- */
+  .finds {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2.25rem, 5vh, 3.5rem) clamp(2rem, 5vw, 5rem);
+  }
+  .find { border-top: 1px solid var(--rule); padding-top: 1.25rem; max-width: 34em; }
+  .lp .find-lead {
+    font-weight: 600;
+    font-size: clamp(1.25rem, 1.9vw, 1.6rem);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.7rem;
+  }
+
+  /* ---------- 4. Category chart ---------- */
+  .cat-intro { max-width: 58ch; }
+  .cat-ui { margin-top: clamp(2rem, 4vh, 2.75rem); }
+  .cat-radio { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .cat-picker {
+    position: relative;
+    border: 0;
+    margin: 0 0 2rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.6rem;
+    max-width: 62rem;
+  }
+  .cat-picker label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--fgSoft);
+    cursor: pointer;
+    padding: 0.35rem 0;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.45em;
+    text-decoration-color: transparent;
+    transition: color 120ms ease-out;
+  }
+  .cat-picker label:hover { color: var(--fg); }
+  .cat-chart { display: none; margin: 0; max-width: 54rem; }
+  .cat-chart figcaption { font-size: 17px; line-height: 1.5; max-width: 56ch; margin-bottom: 1.5rem; }
+  .cat-chart figcaption strong { font-weight: 600; }
+  .bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .bars li { display: grid; grid-template-columns: minmax(0, 1fr) 7ch; align-items: center; gap: 1rem; }
+  .bar-track { display: block; height: 14px; }
+  .bar {
+    display: block;
+    height: 100%;
+    width: calc(var(--v) * 100%);
+    background: color-mix(in srgb, var(--fgSoft) 55%, transparent);
+    transform-origin: left center;
+  }
+  .bar.lead { background: var(--acid2); }
+  .bar-val { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--fgSoft); font-variant-numeric: tabular-nums; }
+  .lp .cat-foot { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--fgSoft); margin-top: 1.75rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .cat-chart .bar { animation: grow 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .bars li:nth-child(n + 2) .bar { animation-delay: 30ms; }
+    .bars li:nth-child(n + 4) .bar { animation-delay: 60ms; }
+    .bars li:nth-child(n + 8) .bar { animation-delay: 90ms; }
+  }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* ---------- 6. Offer ---------- */
+  .offer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+    gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: start;
+    border-top: 1px solid var(--rule);
+    padding-top: clamp(2.5rem, 6vh, 4rem);
+    scroll-margin-top: 1.5rem;
+  }
+  .offer-copy p { max-width: 36em; }
+  .note-form { display: flex; flex-direction: column; gap: 1.4rem; position: relative; }
+  .field { display: flex; flex-direction: column; gap: 0.45rem; }
+  .field[hidden] { display: none; }
+  .field label { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--fgSoft); }
+  .field input {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-size: 18px;
+    color: var(--fg);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--fgSoft);
+    border-radius: 0;
+    padding: 0.55em 0;
+    min-height: 48px;
+  }
+  .field textarea {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--fgSoft);
+    border-radius: 0;
+    padding: 0.55em 0;
+    resize: vertical;
+    min-height: 6rem;
+  }
+  .field input:focus, .field textarea:focus { border-bottom-color: var(--fg); }
+  .field input[aria-invalid='true'] { border-bottom-color: var(--acid2); }
+  .note-form .btn-acid { align-self: flex-start; margin-top: 0.4rem; }
+  .note-form .btn-acid[hidden] { display: none; }
+  .hp-field { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cf-check:not([data-visible]) { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+  .form-status { font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; color: var(--fgSoft); min-height: 1.2em; }
+  .form-status[data-state='success'] { color: var(--fg); font-family: 'Inter Tight', system-ui, sans-serif; font-size: 19px; line-height: 1.5; }
+  .form-status[data-state='error'] { color: var(--fg); }
+  .alt-path { font-size: 15px; line-height: 1.55; color: var(--fgSoft); }
+  .alt-path a { color: var(--fg); text-underline-offset: 0.2em; }
+
+  /* ---------- 8. Who ---------- */
+  .who {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .who-img { width: 100%; height: auto; display: block; }
+  .who-lede { max-width: 40em; }
+  .creds { list-style: none; margin: 1.75rem 0 0; padding: 0; max-width: 44em; }
+  .creds li { font-size: 17px; line-height: 1.55; padding: 0.85rem 0; border-top: 1px solid var(--rule); }
+  .creds strong { font-weight: 600; }
+
+  /* ---------- 9. FAQ ---------- */
+  .faq details { border-top: 1px solid var(--rule); max-width: 50rem; }
+  .faq details:last-of-type { border-bottom: 1px solid var(--rule); }
+  .faq summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.2rem 0;
+    font-weight: 600;
+    font-size: clamp(1.15rem, 1.6vw, 1.35rem);
+    letter-spacing: -0.015em;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; font-family: 'JetBrains Mono', monospace; font-weight: 400; color: var(--fgSoft); }
+  .faq details[open] summary::after { content: '–'; }
+  .lp .faq details p { padding: 0 0 1.4rem; max-width: 58ch; }
+
+  /* ---------- Phone sticky bar ---------- */
+  .sticky-cta { display: none; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .exhibit, .offer, .who { grid-template-columns: minmax(0, 1fr); }
+    .exhibit { gap: 2rem; }
+    .finds { grid-template-columns: minmax(0, 1fr); }
+    .lv-group { grid-template-columns: minmax(0, 1fr); }
+    .who-img { max-width: 15rem; }
+  }
+  @media (max-width: 760px) {
+    .head-cta { display: none; }
+    .lp-prose p, .cat-intro, .offer-copy p, .find p:not(.find-lead), .who-lede, .faq details p { font-size: 17px; }
+    .lp .lp-lede { font-size: 18px; }
+    .units { grid-template-columns: repeat(20, 10px); gap: 3px; }
+    .u { width: 10px; height: 10px; }
+    .btn-acid { display: block; text-align: center; width: 100%; }
+    .note-form .btn-acid { align-self: stretch; }
+    .bars li { grid-template-columns: minmax(0, 1fr) 6.5ch; gap: 0.6rem; }
+    .sticky-cta {
+      display: block;
+      position: fixed;
+      left: var(--bar-w);
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: var(--acid);
+      color: var(--paper);
+      font-weight: 600;
+      font-size: 16px;
+      text-align: center;
+      text-decoration: none;
+      padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+      transform: translateY(110%);
+      transition: transform 200ms ease-out;
+    }
+    .sticky-cta[data-show] { transform: translateY(0); }
+    .lp { padding-bottom: 5rem; }
+    :global(body) { padding-bottom: 4.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sticky-cta { transition: none; }
+  }
 </style>
+
+<script>
+  import { attachTurnstile, TURNSTILE_BLOCKED_MESSAGE } from '../scripts/turnstile';
+
+  // Follow-up links can open on the reader's category: /cannabis?c=extraction (keys match the cat-* radios).
+  (function () {
+    const c = new URLSearchParams(location.search).get('c');
+    if (!c || !/^[a-z]+$/.test(c)) return;
+    const radio = document.getElementById('cat-' + c) as HTMLInputElement | null;
+    if (radio && radio.classList.contains('cat-radio')) radio.checked = true;
+  })();
+
+  // Phone sticky bar: shown once the hero button has scrolled away, hidden while the form is on screen.
+  (function () {
+    const bar = document.getElementById('stickyCta');
+    const hero = document.getElementById('heroCta');
+    const offer = document.getElementById('talk');
+    if (!bar || !hero || !offer || !('IntersectionObserver' in window)) return;
+    let heroVisible = true;
+    let offerVisible = false;
+    const sync = () => {
+      if (!heroVisible && !offerVisible) {
+        bar.setAttribute('data-show', '');
+        bar.removeAttribute('aria-hidden');
+        bar.removeAttribute('tabindex');
+      } else {
+        bar.removeAttribute('data-show');
+        bar.setAttribute('aria-hidden', 'true');
+        bar.setAttribute('tabindex', '-1');
+      }
+    };
+    new IntersectionObserver((e) => { heroVisible = e[0].isIntersecting; sync(); }).observe(hero);
+    new IntersectionObserver((e) => { offerVisible = e[0].isIntersecting; sync(); }, { threshold: 0.15 }).observe(offer);
+  })();
+
+  // The call request posts to the same /api/contact endpoint as the contact page.
+  (function () {
+    const form = document.getElementById('noteForm') as HTMLFormElement | null;
+    const status = document.getElementById('noteStatus');
+    const btn = document.getElementById('noteSubmit') as HTMLButtonElement | null;
+    const container = document.getElementById('noteTurnstile');
+    if (!form || !status || !btn || !container) return;
+
+    const check = attachTurnstile(form, container, 'contact');
+    const el = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const fail = (msg: string) => {
+      status.textContent = msg;
+      status.setAttribute('data-state', 'error');
+    };
+    const GENERIC = 'That didn’t go through. Try again, or reply to my LinkedIn message with your company’s name.';
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      status.textContent = '';
+      status.removeAttribute('data-state');
+
+      const name = el('nf-name').value.trim();
+      const email = el('nf-email').value.trim();
+      const firm = el('nf-firm').value.trim();
+      const goal = el('nf-goal').value.trim();
+
+      const checks: Array<[HTMLInputElement, boolean]> = [
+        [el('nf-name'), !!name],
+        [el('nf-email'), EMAIL_RE.test(email)],
+        [el('nf-firm'), !!firm],
+      ];
+      const bad = checks.filter(([input, ok]) => {
+        input.setAttribute('aria-invalid', ok ? 'false' : 'true');
+        return !ok;
+      });
+      if (bad.length) {
+        const onlyEmail = bad.length === 1 && bad[0][0].id === 'nf-email' && email;
+        fail(onlyEmail ? 'Check the email address, then send it again.' : 'Add your name, work email and company, then send it again.');
+        bad[0][0].focus();
+        return;
+      }
+
+      const message =
+        'Company: ' + firm + '\n' +
+        'Growth they\u2019re after: ' + (goal || '(not given)') + '\n' +
+        '(Sent from the /cannabis page)';
+
+      btn.disabled = true;
+      status.textContent = 'Sending…';
+
+      let token = '';
+      try {
+        token = await check.getToken();
+      } catch {
+        fail(TURNSTILE_BLOCKED_MESSAGE);
+        btn.disabled = false;
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name,
+            email,
+            message,
+            company: el('nf-hp').value,
+            'cf-turnstile-response': token,
+          }),
+        });
+        if (res.ok) {
+          form.querySelectorAll('.field').forEach((f) => ((f as HTMLElement).hidden = true));
+          btn.hidden = true;
+          status.textContent = 'Thanks. I\u2019ll reply to set a time.';
+          status.setAttribute('data-state', 'success');
+          form.reset();
+        } else {
+          fail(GENERIC);
+        }
+      } catch {
+        fail(GENERIC);
+      } finally {
+        btn.disabled = false;
+        check.reset();
+      }
+    });
+  })();
+</script>

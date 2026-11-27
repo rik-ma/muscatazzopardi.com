@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { LEVER_COUNT_WORD } from '../data/levers';
 ---
 
 <BaseLayout
   title="About me — Richard Muscat Azzopardi"
-  description="Richard Muscat Azzopardi is the CEO of Switch, a fractional CMO, a Vistage Chair, and a believer that kindness and growth are not a trade-off."
+  description="Richard Muscat Azzopardi is a fractional chief growth officer for owner-led firms in the US and the UK, a Vistage Chair, and a believer that growth and kindness are not a trade-off."
 >
   <main id="main">
     <header class="about-head fade-up fade-up-1">
@@ -25,25 +26,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </div>
       <div class="prose-col">
         <div class="prose">
-          <p>I&rsquo;m the CEO of <strong>Switch</strong>, a B2B brand and marketing consultancy I run with my brother Ed. I co-founded Switch Digital in 2013; in 2016 we merged with Switch to create a single unified agency. In 2019 Ed and I bought out our two partners, and we&rsquo;ve run it together ever since.</p>
-
-          <p>The part of the Switch story I&rsquo;m proudest of is the transformation. We went from a 360&deg; agency serving every kind of client in Malta to a predominantly B2B consultancy working with brands that make a difference in the world around them, and in the past four years our clients went from Malta-only to mostly the UK and the US. We did it deliberately: a four-day work week, a fully remote team, and a culture where kindness is an operating principle rather than a poster in a kitchen.</p>
-
-          <p>None of that is incidental. One of my main goals in life is to prove that you can run successful businesses with kindness, and that the most sustainable businesses are a positive influence on their clients, their people, their communities, and the environment they operate in. Switch is my working proof.</p>
+          <p>I&rsquo;m a fractional chief growth officer. I work with no more than four owner-led firms at a time, mostly in the US and the UK. I start with a <a href="/work-with-me">Growth Levers Audit</a>, which looks at all <a href="/growth-levers">{LEVER_COUNT_WORD} ways a firm grows</a>, and then I stay on to deliver the plan with the owners and their team. A lot of the work is decommoditisation: getting buyers to choose a specialised business for what it does, and to pay for it.</p>
         </div>
       </div>
     </section>
 
     <div class="about-body fade-up fade-up-3">
-      <p>Alongside Switch:</p>
-
       <div class="credential-block">
-        <p><strong>I work as a fractional CMO and strategy consultant</strong> with a small number of owner-led manufacturing and technology companies, mostly in the US and the UK. The work is usually decommoditisation: getting a specialised business back to being chosen for what it does, rather than what it costs.</p>
-        <p><strong>I coach CFOs across the United States with Dope CFO</strong>, helping them build their own practices serving the cannabis industry.</p>
         <p><strong>I&rsquo;ve been a Vistage member since 2018 and a Vistage Chair since 2023</strong>, spending part of every month helping a group of business leaders make better decisions and build companies worth being proud of.</p>
         <p><strong>I completed Stanford Graduate School of Business&rsquo;s Executive Leadership Program in 2022</strong>, and I&rsquo;ve guest lectured on marketing at Northeastern University&rsquo;s D&rsquo;Amore-McKim School of Business since 2020.</p>
-        <p><strong>I sit on the Strategic Committee of <a href="https://icomagencies.com">ICOM</a></strong>, one of the world&rsquo;s largest networks of independent agencies.</p>
+        <p><strong>I coach CFOs across the United States with Dope CFO</strong>, helping them build their own practices serving the cannabis industry.</p>
+        <p><strong>I&rsquo;m on the Strategic Committee of <a href="https://icomagencies.com">ICOM</a></strong>, one of the world&rsquo;s largest networks of independent agencies.</p>
+        <p><strong>I run Switch, a B2B brand and marketing consultancy, with my brother Ed.</strong> I co-founded Switch Digital in 2013, we merged with Switch in 2016, and in 2019 Ed and I bought out our two partners.</p>
       </div>
+
+      <h2 class="belief">Growth and <span class="accent">kindness</span> are not a trade-off.</h2>
+
+      <p>One of my main goals in life is to prove that you can run successful businesses with kindness, and that the most sustainable businesses are a positive influence on their clients, their people, their communities, and the environment they operate in. Switch is my working proof. We went from a 360&deg; agency serving every kind of client in Malta to a mostly B2B consultancy working with brands that make a difference in the world around them, and in the past four years our clients went from Malta-only to mostly the UK and the US. We did it deliberately: a four-day work week, a fully remote team, and a culture where kindness is an operating principle (and not a poster in a kitchen).</p>
 
       <p>What clients seem to value most, after the strategy work itself, is stubbornness and reach. I stay with a problem until it moves. And two decades of building businesses across the US, the UK, and Europe means I usually know someone who has already solved whatever you&rsquo;re facing: a Vistage chair, an ICOM agency on the right continent, a specialist I can put in a room with you within the week.</p>
 
@@ -51,12 +50,26 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
       <p>Away from work, I live in Gozo with my wife Sarah &ndash; who&rsquo;s an amazingly talented artist across many mediums but focuses on embroidery with <a href="https://www.instagram.com/the_secret_rose/">The Secret Rose</a>. We&rsquo;re slowly (oh so slowly) rebuilding and renovating a 400-year-old farmhouse. I write, I hike, I run (very slow marathons included; I train for them regularly, with mixed grace), and I shoot street and architecture photography. I read a lot of philosophy, with a soft spot for the existentialists and the Stoics, though I&rsquo;ll make the case for the Epicureans and even the hedonists over a glass of wine. One of my favourite conversations is how we can collectively choose better, consume better, and leave things better than we found them.</p>
 
-      <p>If any of that sounds like the start of a conversation, <a href="/contact">I&rsquo;d genuinely like to hear from you</a>.</p>
+      <p>If any of that sounds like the start of a conversation, <a href="/contact">I&rsquo;d like to hear from you</a>.</p>
     </div>
   </main>
 </BaseLayout>
 
 <style>
+  /* The belief, moved here from Home (27 Nov 2026): display scale, kindness
+     is the page's one acid moment. */
+  h2.belief {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: clamp(2.2rem, 5.5vw, 4.25rem);
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    max-width: 18ch;
+    text-wrap: balance;
+    color: var(--fg);
+    margin: clamp(3rem, 8vh, 5rem) 0 clamp(1.5rem, 4vh, 2.25rem) 0;
+  }
+  h2.belief .accent { color: var(--acid); }
   .about-head {
     padding-top: clamp(2.5rem, 8vh, 5rem);
     padding-bottom: clamp(2rem, 5vh, 3rem);

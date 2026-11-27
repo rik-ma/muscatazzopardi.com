@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { LEVER_COUNT_WORD } from '../data/levers';
+import Stories from '../components/Stories.astro';
 
 const allWriting = await getCollection('writing', ({ data }) => !data.draft);
 const writing = allWriting.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -14,14 +16,27 @@ const isoMonth = (d: Date) => d.toISOString().slice(0, 7);
 ---
 
 <BaseLayout
-  title="Richard Muscat Azzopardi"
-  description="CEO of Switch, Vistage Chair, and fractional CMO to a small number of US and UK companies. I help specialised B2B businesses, mostly in manufacturing and technology, stop being chosen on price. Growth and kindness are not a trade-off."
+  title="Richard Muscat Azzopardi — Fractional Chief Growth Officer"
+  description={`Richard Muscat Azzopardi is a fractional chief growth officer for owners of established firms. A Growth Levers Audit across ${LEVER_COUNT_WORD} levers, then delivery with your team.`}
 >
   <main id="main">
     <section class="thesis-hero fade-up fade-up-1">
-      <p class="thesis-line">Growth and <span class="accent">kindness</span> are not a trade-off.</p>
+      <p class="thesis-line">Growth, made <span class="accent">deliberate</span>.</p>
       <h1 class="byline">Richard Muscat Azzopardi</h1>
-      <p class="byline-role">Decommoditisation and growth for specialised B2B businesses</p>
+      <p class="byline-role">Fractional Chief Growth Officer</p>
+      <p class="hero-lead">I work with the owners of established firms who are already doing well and want to grow on purpose. I start with a paid Growth Levers Audit: four to six weeks scoring your business on {LEVER_COUNT_WORD} levers of growth. Then I work part time with your team to deliver the plan.</p>
+      <p class="hero-links">
+        <a href="/work-with-me">How the audit works</a>
+        <a href="/growth-levers">The {LEVER_COUNT_WORD} levers</a>
+        <a href="/contact">Write to me</a>
+      </p>
+      <dl class="proof">
+        <div><dt>Vistage</dt><dd>Chair since 2023, member since 2018</dd></div>
+        <div><dt>Stanford GSB</dt><dd>Executive Leadership Program, 2022</dd></div>
+        <div><dt>Northeastern</dt><dd>Guest lecturer on marketing since 2020</dd></div>
+        <div><dt>ICOM</dt><dd>Strategic Committee</dd></div>
+        <div><dt>Based</dt><dd>Gozo, six hours ahead of New York</dd></div>
+      </dl>
     </section>
 
     <section class="intro fade-up fade-up-2">
@@ -39,13 +54,14 @@ const isoMonth = (d: Date) => d.toISOString().slice(0, 7);
       <div class="prose-col">
         <p class="intro-lead">Hi, I&rsquo;m Rik.</p>
         <div class="prose">
-          <p>I&rsquo;ve spent the last twenty years building businesses and helping other people build theirs. Most of that help now goes one way: getting specialised B2B companies out of the trap of being chosen on price. The word I use for it is decommoditisation, and I do most of it in manufacturing and technology. In practice it&rsquo;s three jobs: I&rsquo;m the CEO of <a href="https://switch.com.mt">Switch</a>, a B2B brand and marketing consultancy I run with my brother Ed; I chair a <a href="https://vistage.com">Vistage</a> group of business leaders; and I work with a small number of US and UK companies as a strategy consultant and fractional CMO. Along the way I picked up an executive education at Stanford&rsquo;s Graduate School of Business, which still shapes how I think about strategy.</p>
-          <p>The thread running through all of it is a simple belief: growth and kindness are not a trade-off. The best businesses I&rsquo;ve worked with grow <em>because</em> of how they treat their people and the world around them, not in spite of it. One of my goals in life is to prove that, repeatedly.</p>
-          <p>Two things tend to keep clients around longer than any deliverable. I don&rsquo;t leave a problem until it moves, and I bring my address book with me: twenty years of building businesses has filled it with Vistage members and chairs, the independent agencies of ICOM&rsquo;s worldwide network, and the CFOs I coach across the US. Part of the job, as I see it, is knowing who to call.</p>
-          <p>I write about marketing, strategy, and what it actually takes to run a good business over in <a href="/writing">Writing</a>. If you&rsquo;d like to get in touch, <a href="/contact">here&rsquo;s how</a>.</p>
+          <p>I&rsquo;ve spent twenty years building businesses and helping other people build theirs. These days I work with no more than four owners at a time as their fractional chief growth officer. The owners I work best with have built something good by working hard in the business, and now want someone senior beside them whose whole job is growth: someone who thinks like an owner and can turn that thinking into plans their team can run.</p>
+          <p>When an owner tells me they need to grow, the next sentence is usually about marketing. Marketing is one of the <a href="/growth-levers">{LEVER_COUNT_WORD} levers</a> I look at, and for most firms it&rsquo;s neither the quickest nor the cheapest. You&rsquo;ll usually see a faster return from pricing, from the clients you already have and from the ones who went quiet. I start every engagement with a <a href="/work-with-me">Growth Levers Audit</a> to find out which levers are loose in your business.</p>
+          <p>I also bring my address book: Vistage members and chairs, the independent agencies of ICOM&rsquo;s worldwide network, and the CFOs I coach across the US. Part of the job, as I see it, is knowing who to call. Alongside the practice I run <a href="https://switch.com.mt">Switch</a>, a B2B brand consultancy, with my brother Ed, and I chair a <a href="https://vistage.com">Vistage</a> group of business leaders.</p>
         </div>
       </div>
     </section>
+
+    <div class="fade-up fade-up-3"><Stories variant="compact" /></div>
 
     {featured && (
       <section class="featured fade-up fade-up-3">
@@ -76,22 +92,39 @@ const isoMonth = (d: Date) => d.toISOString().slice(0, 7);
   <script type="application/ld+json" set:html={JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'Person',
+    '@id': 'https://muscatazzopardi.com/#person',
     name: 'Richard Muscat Azzopardi',
     alternateName: 'Rik',
-    jobTitle: 'CEO, Switch · Vistage Chair · Strategy consultant & fractional CMO',
+    url: 'https://muscatazzopardi.com/',
+    image: 'https://muscatazzopardi.com/images/portrait.jpg',
+    jobTitle: 'Fractional Chief Growth Officer',
+    description: `Fractional chief growth officer for owners of established firms in the US and the UK. Starts with a Growth Levers Audit across ${LEVER_COUNT_WORD} levers of growth, then delivers the plan with the owners and their team.`,
+    knowsAbout: [
+      'Business growth strategy',
+      'Decommoditisation',
+      'Commoditization',
+      'B2B positioning',
+      'Pricing power',
+      'Fractional chief growth officer',
+      'Growth levers',
+      'AI search visibility',
+    ],
     alumniOf: {
       '@type': 'CollegeOrUniversity',
       name: 'Stanford University Graduate School of Business',
     },
-    worksFor: {
-      '@type': 'Organization',
-      name: 'Switch',
-      url: 'https://switch.com.mt',
-    },
+    memberOf: [
+      { '@type': 'Organization', name: 'Vistage', url: 'https://vistage.com' },
+      { '@type': 'Organization', name: 'ICOM', url: 'https://icomagencies.com' },
+    ],
+    affiliation: [
+      { '@type': 'Organization', name: 'Switch', url: 'https://switch.com.mt', description: 'B2B brand consultancy Richard runs with his brother Ed' },
+      { '@type': 'CollegeOrUniversity', name: "Northeastern University D'Amore-McKim School of Business" },
+    ],
+    homeLocation: { '@type': 'Place', name: 'Gozo, Malta' },
     sameAs: [
       'https://www.linkedin.com/in/richardmuscatazzopardi',
-      'https://switch.com.mt',
-      'https://icomagencies.com',
+      'https://icomagencies.com/leaders/richard-muscat-azzopardi/',
     ],
   })} />
 </BaseLayout>
@@ -132,6 +165,64 @@ const isoMonth = (d: Date) => d.toISOString().slice(0, 7);
     letter-spacing: 0.06em;
     color: var(--fgSoft);
     margin: 0.6rem 0 0 0;
+  }
+
+  .hero-lead {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-size: clamp(1.15rem, 1.8vw, 1.375rem);
+    line-height: 1.45;
+    color: var(--fg);
+    max-width: 46ch;
+    margin: 2rem 0 0 0;
+  }
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin: 1.75rem 0 0 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+  }
+  .hero-links a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+  .hero-links a:first-child {
+    font-weight: 600;
+    text-decoration-thickness: 2px;
+  }
+  .hero-links a::after { content: ' \2192'; }
+
+  /* Proof row: credentials as mono metadata, no boxes. */
+  .proof {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.25rem clamp(1rem, 2.5vw, 2rem);
+    margin: clamp(2.5rem, 6vh, 3.5rem) 0 0 0;
+    max-width: 1100px;
+  }
+  .proof div { min-width: 0; }
+  .proof dt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg);
+    margin: 0 0 0.35rem 0;
+  }
+  .proof dd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--fgSoft);
+    margin: 0;
+  }
+  @media (max-width: 900px) {
+    .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   /* ---------- Intro: portrait + prose ---------- */
