@@ -13,6 +13,9 @@ meta-description: Marketing is one of ten ways a B2B firm grows, and rarely the 
 # the four choices, the bridge, the three statements, the foundation's three
 # numbers and one worked example. Private: how one lever gets chosen over
 # another, the weighting for one firm, the quote and billing analysis, the plan.
+# Order since the second pass (27 Nov 2026): the argument, the reader's own
+# table (the calculator from /tools/money-on-the-table), the proof and the ask
+# come first; the ten levers follow as a list a reader compares and opens.
 # Brackwell Controls is a made-up firm; every figure is invented. Richard
 # approves every Brackwell line before the page goes live.
 ---
@@ -23,9 +26,7 @@ You've done well without touching most of what's on this page, and you'll have h
 
 Marketing is one of the ten, and rarely the quickest or the cheapest.
 
-Link: See how the audit works → /work-with-me
-
-## How much money are you leaving on the table?
+In a Growth Levers Audit I go through all ten with you, and you finish with a building plan. In the plan we name the first lever to pull and the result we expect, an owner and a date for every action, and the figures we'll watch.
 
 Drawing: one row of six squares, two solid and four on yellow.
 
@@ -33,15 +34,49 @@ One client. Six things you sell. They buy two.
 
 A solid square is work this client buys from you. They buy the four on yellow from someone else.
 
-The money a client spends in your field that doesn't come to you goes to your competitors.
+Name and title: Richard Muscat Azzopardi, Fractional Chief Growth Officer
+
+Button: See how the audit works → /work-with-me
+
+## How much money are you leaving on the table?
+
+Photo: an empty meeting table.
 
 Drawing: six clients, six rows.
 
 19 of 36 squares are empty at this made-up firm with six clients.
 
-Draw the same table for your firm and count the yellow. Few owners have drawn theirs, because a new sale is more exciting than growing a client they already have.
+The money a client spends in your field that doesn't come to you goes to your competitors.
 
 1 Account growth is the empty squares in a row you already have. 2 Pricing and packaging is the same square, worth more.
+
+### Draw the same table for your firm and count the yellow.
+
+Few owners have drawn theirs, because a new sale is more exciting than growing a client they already have.
+
+List your top clients. For each one, type what they spent with you last year and your rough share of everything they spend on work like yours. You'll see how much goes to your competitors.
+
+Your figures stay in your browser. I never see them.
+
+The calculator: the same one as /tools/money-on-the-table. Its words are in content/pages/tools/money-on-the-table.md, the "Send this figure" link included. Without JavaScript the page shows that master's paper sum.
+
+You guessed the shares, so the figure is as good as your guesses. From these numbers I can't tell which of that work a client would give you if you asked, what they'd buy that you've never offered them, or who in your firm would do the asking.
+
+In a Growth Levers Audit I go through your quotes and your billing with your finance lead, client by client, and we count it.
+
+Button: Write to me about the audit → /contact
+
+Photo: a drawer of files.
+
+## What changed in three firms.
+
+The three stories from content/pages/stories.md: each one's number, the line under the number and the one-sentence version.
+
+If you own or run an established B2B firm and this sounds like yours, write to me with a few lines about it and the growth you're after.
+
+Link: Write to me → /contact
+
+Link: Read the three stories in full → /work-with-me
 
 ## Who has to say yes?
 
@@ -49,31 +84,22 @@ Revenue grows when a person agrees to something. So I ask two questions about ev
 
 The ten levers run in order of distance to that person. The further away they stand, the more proof they need, so each step outward tends to cost more and take longer. That's my experience, and no study of firms this size proves it.
 
-Drawing: ten strokes fanned from one point, three short, five longer, two long, with four arcs across them.
+Drawing: ten level strokes with the lever's name beside each, three short for Deepen (people who already know your firm), five longer for Widen (new buyers for what you already sell), two full length for Transform (something new).
 
-Four arcs cross every stroke: a buyer chooses you, you win the work, you deliver it, you keep the client. The square at the pivot is the second question.
-
-### Deepen: people who already know your firm
-
-This is usually where the money is. Start with the clients you have.
-
-Under them, in grey, are the people who went quiet: past clients, people you quoted who never bought, buyers who moved company.
-
-### Widen: new buyers for what you already sell
-
-Five new rows, one for each way a first conversation starts.
-
-### Transform: something new
-
-A new column is something your clients could not buy from you before. The patch set apart is the same columns in a market where nobody knows you.
-
-The grey table is someone else's firm. Buying another firm is outside the ten. The line under everything is the foundation.
+Under the drawing: Near. Far from the person who says yes.
 
 ## The ten levers
 
 For each one: its parts, where to start, and when it's the wrong lever.
 
 One firm runs through all ten as the example. Brackwell Controls is a made-up firm; every figure is invented. It has 64 people, and it designs and installs control systems for food and drink plants.
+
+Above the list: Start with. Wrong lever when.
+
+Each lever shows its name, "Start with" and "Wrong lever when". A reader opens it for the rest. Account growth is open from the start on a wide screen.
+
+Link on a closed lever: Its parts and an example
+Link on an open lever: Close
 
 ### 1. Account growth
 
@@ -195,8 +221,6 @@ At Brackwell, a made-up firm. The owner asked for more marketing and a second tr
 
 Your people get into a room with buyers before anyone has asked for a meeting: shows, talks, dinners, visits to your own site.
 
-At one event I set up a short session for a client with 12 buyers from their market. Six of the twelve booked meetings afterward.
-
 Its parts:
 
 - Choosing rooms by who attends
@@ -292,7 +316,9 @@ I count three numbers with every owner:
 2. The share of new revenue that someone other than you closed.
 3. The share of revenue from your twenty largest clients where the client's first call goes to someone other than you.
 
-Under the three rows of squares: Ink is someone other than you. These are Brackwell's numbers. Brackwell Controls is a made-up firm; every figure is invented. Move each one to your own guess.
+Above the three rows of squares: Move each one to your own guess.
+
+Under them: Ink is someone other than you, and grey is you. These are Brackwell's numbers. Brackwell Controls is a made-up firm; every figure is invented.
 
 Nobody is asking you to stop selling. You keep the relationships only you can keep.
 
@@ -302,7 +328,7 @@ The firm is busy for a while. Then someone notices there are no new leads, every
 
 At Brackwell, a made-up firm. The operations director "owned growth" until the week a large project came in.
 
-Drawing labels: With someone dedicated to it. With someone who has another job.
+Link: How much does the firm depend on you? → /tools/owner-dependence
 
 ## How the work runs
 
@@ -341,8 +367,6 @@ Brackwell's owner opened with "we need more marketing and a second trade show." 
 
 Brackwell Controls is a made-up firm; every figure is invented.
 
-Link: See how the audit works → /work-with-me
-
 ## What your numbers might mean
 
 **"We need more marketing."** A real shortage of chances. Or enough chances and a poor win rate. Or a full firm that charges too little. Or a conversation about price, handover or a hire that marketing lets you avoid.
@@ -350,10 +374,6 @@ Link: See how the audit works → /work-with-me
 **Revenue is flat, clients are staying, everyone is busy.** Prices have not moved. Or each client gives you the same share as before. Or the firm is full. Or your own hours are the cap.
 
 **You win when you are in the meeting and lose when you are not.** Nobody else has learned to sell. Or only you can explain the offer. Or you win by discounting.
-
-## What changed in three firms.
-
-The three stories from content/pages/stories.md, as on Home.
 
 ## Growth and kindness are not a trade-off.
 
@@ -368,5 +388,7 @@ I go through all ten with you in a Growth Levers Audit.
 - From the inside, the market and the clients. Five to six weeks.
 
 Button: See how the audit works → /work-with-me
+
+Link: Write to me → /contact
 
 Link: Send this page to another owner

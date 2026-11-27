@@ -130,15 +130,29 @@ Richard may refresh the tool, so every page that mentions the levers or the
 count is listed in the register in `offer-decisions.md`: update it when you add one.
 Never publish the method (scoring, diagnosis, choosing).
 
-**The Growth Levers page and its drawings (27 Nov 2026).** `/growth-levers` runs on two drawings in one hand
-(`src/components/levers/`): `Table.astro` (the money: one row a client, one column a thing you sell, ten numbered
-tags on the places the levers change; geometry in `table.ts`) and `Reach.astro` (the distance drawing and the page's
-mark). `LeverMark.astro` has one small drawing for each lever and `Units.astro` counts in the table's squares; all are
-built to be reused in the book and on slides. What the page says about each lever beyond `levers.ts` is in
-`src/data/lever-details.ts`. Its public and private line is framework v2.2, section 11: parts, questions, the bridge
-and one worked example are public; how one lever is chosen over another, the weighting and the finance work are not.
-Brackwell Controls is a made-up firm and every line about it carries that label. The photos in
-`public/images/levers/` are stand-ins: each slot's `data-alt` describes the picture it is waiting for.
+**The Growth Levers page (27 Nov 2026, second pass the same day).** `/growth-levers` puts the argument, the reader's own
+figure, the proof and the ask first, then the ten levers as a list to compare. Order: the top (headline, what an owner
+gets, name and title, one row of six squares), money on the table (six clients, "19 of 36", then the calculator from
+`/tools`, embedded as the same component, `src/components/tools/MoneyTable.astro`, and the first ask), three proof
+stories on ink from `stories.ts` (`levers/ProofStrip.astro`) and the second ask, who has to say yes (`Distance.astro`:
+ten level strokes with their names), the ten levers (`TenLevers.astro`: one `<details>` each, with its own address such as
+`#account-growth`; closed it shows "Start with" and "Wrong lever when", open it shows the line, the parts and the
+Brackwell example; Account growth is open at the start), the four that cut across, the three numbers, how the work runs,
+what your numbers might mean, the kindness line and the close. Rules that hold the page together:
+- One color meaning in every drawing: ink is yours, yellow is money that isn't yours yet, grey is the owner's hand or a
+  client who went quiet. Every drawing explains something; none is there to fill a column.
+- The drawings share one hand (`src/components/levers/`): `Table.astro` (geometry in `table.ts`) and `Units.astro` are on
+  the page. `Reach.astro` (the fanned strokes) and `LeverMark.astro` are off the page and kept for the book and slides.
+- What the page says about each lever beyond `levers.ts` is in `src/data/lever-details.ts`. Its public and private line is
+  framework v2.2, section 11: parts, questions, the bridge and one worked example are public; how one lever is chosen
+  over another, the weighting and the finance work are not. There is no "best when" column for that reason.
+- Brackwell Controls is a made-up firm and every line about it carries that label.
+- Two photos at most (`public/images/levers/`: the empty table and the files, both stand-ins; each slot's `data-alt`
+  describes the picture it is waiting for), plus the portrait in the close.
+- Asks use wording from the masters only ("See how the audit works", "Write to me about the audit", "Write to me"). No
+  prices. One filled button per screen: the top, after the calculator and the close; the ask after the proof is a text link.
+- Without JavaScript every lever still opens (native `<details>`), the calculator is replaced by its paper sum
+  (`tools/MoneySum.astro`) and the sliders and toggles stay hidden. `check_site.py` runs `check_levers_page`.
 
 **Nav:** Home, Work with me, Growth Levers, Writing, About, Contact. Now,
 Playbooks and Tools live in the footer.
@@ -150,14 +164,16 @@ sells the Growth Levers Audit; the one ask is a 30-minute call via a form that
 posts to /api/contact (Turnstile action `contact`).
 
 **Owner tools (`/tools`, added 27 Nov 2026):** three calculators for owners, each its own page under
-`src/pages/tools/` on the shared shell `src/components/tools/ToolPage.astro` (fields, sliders, unit marks, the large
-figure, the no-JavaScript sum and the close). Masters: `content/pages/tools/<slug>.md` and `index.md` (edit then sync).
+`src/pages/tools/` on the shared shell `src/components/tools/ToolPage.astro` (the no-JavaScript sum and the close; the
+fields, sliders, unit marks and the large figure are styled in `tools/kit.css`, for anything inside `.kit`). The
+money-on-the-table table is its own component, `tools/MoneyTable.astro`, because `/growth-levers` shows it too; it ends
+with "Send this figure to someone at your firm" (the phone's share sheet, or a copy), which sends nothing to the site. Masters: `content/pages/tools/<slug>.md` and `index.md` (edit then sync).
 `money-on-the-table` (share of wallet, drawn as a table of squares), `price-rise-and-discount` (the old discount
 calculator's sums, both ways) and `owner-dependence` (the foundation's three numbers as tally strokes, grey for the
 owner and ink for the firm). Rules: the whole result shows at once and no tool asks for an email; nothing an owner
 types leaves the browser; no currency sign (the price check runs on these routes); never show how the audit scores or
 weighs anything; every tool ends with what the numbers can't see and a text link to `/work-with-me`
-(`data-cta-location="tool-<slug>"`); no filled button. Each pushes `tool_use` `{tool, step}` (`start`, `complete`) from
+(`data-cta-location="tool-<slug>"`); no filled button. Each pushes `tool_use` `{tool, step}` (`start`, `complete`, and `share` on money on the table) from
 `src/scripts/tools/marks.ts`, which also draws the squares in the tally's hand. The tools are in the footer, the sitemap
 and llms.txt, never in the main nav. OG cards: `scripts/generate-og.py` reads each master's `og-title` line and writes
 `public/og/tools/<slug>-v2.png`. `check_site.py` runs `check_tools` on all three.

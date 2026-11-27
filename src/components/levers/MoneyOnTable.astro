@@ -1,9 +1,13 @@
 ---
 // Growth Levers, section 2: money on the table. Copy master: content/pages/growth-levers.md.
-// The Table starts here with one client: six things sold, two bought, four not. Then six clients, and the count.
+// The top of the page showed one client. Here are six, and the count; then the reader draws their own table with the
+// calculator from /tools (components/tools/MoneyTable.astro, the same component), and the page asks for the first time.
 // The firm in the drawing is an illustration; its squares are invented (./table.ts).
 import Table from './Table.astro';
 import Shot from './Shot.astro';
+import Button from '../Button.astro';
+import MoneyTable from '../tools/MoneyTable.astro';
+import MoneySum from '../tools/MoneySum.astro';
 import { leverGroups } from '../../data/levers';
 import { leverId } from '../../data/lever-details';
 import { CORE_EMPTY, CORE_SQUARES } from './table';
@@ -14,70 +18,109 @@ const competitors = deepen[0].line.split('. ').slice(1).join('. ');
 ---
 
 <section class="money" aria-labelledby="money-h">
-  <div class="wrap">
-    <h2 id="money-h" class="h head">How much money are you leaving on the table?</h2>
-    <div class="row">
-      <Table view="row" draw label="One row of six squares. Two are solid: work this client buys from you. Four are outlined on yellow: work they buy from someone else." />
-    </div>
-    <p class="h say">One client. Six things you sell. They buy two.</p>
-  </div>
-
-  <div class="wrap g mid">
-    <div class="sp txt body" style="--a:1;--n:6">
-      <p>A solid square is work this client buys from you. They buy the four on yellow from someone else.</p>
-      <p>{competitors}</p>
-    </div>
-    <Shot class="sp ph" style="--a:8;--n:6" name="1-table" ratio="16 / 10" pos="50% 62%" ideal="A long meeting table after everyone has left, from above or from one end: chairs pushed back, cups, a few closed folders, daylight from one side. No people, no screens, no logos." />
-  </div>
-
   <div class="wrap g all">
-    <div class="sp pic" style="--a:1;--n:6">
+    <h2 id="money-h" class="h head sp" style="--a:1;--n:9">How much money are you leaving on the table?</h2>
+    <Shot class="sp tbl" style="--a:10;--n:4" name="1-table" ratio="16 / 9" pos="50% 70%" sizes="(max-width: 899px) 60vw, 30vw" ideal="A long meeting table after everyone has left, from above or from one end: chairs pushed back, cups, a few closed folders, daylight from one side. No people, no screens, no logos." />
+    <div class="sp pic" style="--a:1;--n:5">
       <Table view="core" draw label={`Six rows of six squares, one row for each client. ${CORE_EMPTY} of the ${CORE_SQUARES} squares are outlined on yellow. Tag 1 marks the first row and tag 2 marks a row whose solid squares stand taller.`} />
     </div>
-    <div class="sp count" style="--a:8;--n:6">
+    <div class="sp count" style="--a:7;--n:7">
       <p class="d fig">{CORE_EMPTY} of {CORE_SQUARES}</p>
       <p class="note">squares are empty at this made-up firm with six clients.</p>
       <div class="txt body">
-        <p>Draw the same table for your firm and count the yellow. Few owners have drawn theirs, because a new sale is more exciting than growing a client they already have.</p>
+        <p>{competitors}</p>
         <p><a class="tag" href={`#${leverId(1)}`}><b>{deepen[0].n}</b> {deepen[0].name}</a> is the empty squares in a row you already have. <a class="tag" href={`#${leverId(2)}`}><b>{deepen[1].n}</b> {deepen[1].name}</a> is the same square, worth more.</p>
       </div>
+    </div>
+  </div>
+
+  <div class="wrap yours" id="your-table">
+    <div class="g">
+      <h3 class="h sub sp" style="--a:1;--n:6">Draw the same table for your firm and count the yellow.</h3>
+      <div class="sp txt body lead" style="--a:8;--n:6">
+        <p>Few owners have drawn theirs, because a new sale is more exciting than growing a client they already have.</p>
+        <p class="js-only">List your top clients. For each one, type what they spent with you last year and your rough share of everything they spend on work like yours. You’ll see how much goes to your competitors.</p>
+        <p class="quiet js-only">Your figures stay in your browser. I never see them.</p>
+      </div>
+    </div>
+    <div class="kit calc" data-tool="money-on-the-table">
+      <MoneyTable shareUrl="https://muscatazzopardi.com/growth-levers" />
+    </div>
+    <noscript>
+      <div class="txt body nojs"><MoneySum /></div>
+    </noscript>
+
+    <div class="g ask">
+      <div class="sp" style="--a:1;--n:6">
+        <div class="txt body">
+          <p>You guessed the shares, so the figure is as good as your guesses. From these numbers I can’t tell which of that work a client would give you if you asked, what they’d buy that you’ve never offered them, or who in your firm would do the asking.</p>
+          <p>In a Growth Levers Audit I go through your quotes and your billing with your finance lead, client by client, and we count it.</p>
+        </div>
+        <p class="act"><Button href="/contact" data-cta-location="growth-levers-table">Write to me about the audit</Button></p>
+      </div>
+      <Shot class="sp rec" style="--a:8;--n:6" name="2-records" ratio="16 / 9" pos="50% 42%" ideal="A shelf or drawer of job files, or a hand-written order book open on a desk. The point is paper nobody has added up. Close crop, no legible names." />
     </div>
   </div>
 </section>
 
 <style>
-  .money { padding-block: var(--s-14) var(--s-15); }
-  .head { font-size: clamp(44px, 6.4vw, 92px); max-width: 12em; }
-  .row { margin-top: var(--s-12); }
-  .say { margin-top: var(--s-9); font-size: clamp(30px, 4vw, 56px); }
-  .mid { margin-top: var(--s-12); align-items: start; }
+  .money { padding-block: var(--s-12) var(--s-13); }
+  .head { font-size: clamp(44px, 6vw, 86px); max-width: 12em; }
+  .all { align-items: center; row-gap: var(--s-10); }
+  .all :global(.tbl) { align-self: end; }
   .body { font-size: 22px; line-height: 1.5; }
   .body p + p { margin-top: var(--s-4); }
-  .all { margin-top: var(--s-15); align-items: center; }
-  .fig { font-size: 136px; line-height: 0.84; white-space: nowrap; }
-  .note { font-family: var(--font-label); font-weight: 600; font-size: 22px; line-height: 1.3; margin-top: var(--s-4); max-width: 18em; }
+  /* the page's one loud number */
+  .fig { font-size: clamp(136px, 15vw, 216px); line-height: 0.8; white-space: nowrap; }
+  .note { font-family: var(--font-label); font-weight: 600; font-size: 24px; line-height: 1.3; margin-top: var(--s-5); max-width: 18em; }
   .count .body { margin-top: var(--s-7); }
   .tag { font-family: var(--font-label); font-weight: 500; font-size: 0.9em; }
   .tag b { font-weight: 700; }
+
+  .yours { margin-top: var(--s-14); scroll-margin-top: var(--s-6); }
+  .sub { font-size: clamp(34px, 4.6vw, 64px); }
+  .lead { font-size: 20px; }
+  .quiet { font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.4; }
+  .calc { margin-top: var(--s-10); }
+  .calc :global(.total) { margin-top: var(--s-10); }
+  /* on a wide screen the figure stands beside the rows it comes from, so it moves while the reader types */
+  @media (min-width: 1200px) {
+    .calc :global(.mt) { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); column-gap: var(--s-12); align-items: start; }
+    .calc :global(.rows), .calc :global(.add), .calc :global(.key) { grid-column: 1; }
+    .calc :global(.total) { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+    .calc :global(.send) { grid-column: 2; grid-row: 3; margin-top: 0; }
+    .calc :global(.key) { grid-row: 3; margin-top: var(--s-5); align-self: center; }
+    .calc :global(.row > .in) { grid-column: 1 / span 6; }
+    .calc :global(.row > .out) { grid-column: 7 / span 7; --cols: 12; }
+    .calc :global(.fig) { font-stretch: var(--stretch-head); letter-spacing: -0.005em; line-height: 0.9; font-size: clamp(56px, calc(470px / (var(--n, 4) * 0.5)), 104px); }
+    .calc :global(.say) { font-size: 28px; }
+  }
+  :global(html:not(.js)) .calc, :global(html:not(.js)) .js-only { display: none; }
+  .nojs { margin-top: var(--s-7); }
+  .nojs :global(.sum) { font-family: var(--font-label); font-weight: 600; font-size: 20px; line-height: 1.4; }
+  .ask { margin-top: var(--s-12); align-items: center; }
+  .act { margin-top: var(--s-7); }
 
   @media (max-width: 1199px) {
     /* the 62% figure no longer fits its columns: 74% at a size under 110 */
     .fig { font-stretch: var(--stretch-head); font-size: clamp(72px, 8.6vw, 104px); line-height: 0.9; letter-spacing: -0.005em; }
   }
   @media (max-width: 899px) {
-    .mid > :global(.sp), .all > .sp { grid-column: 1 / -1; }
-    .mid :global(.ph) { margin-top: var(--s-9); }
-    .count { margin-top: var(--s-9); }
+    .all > .sp, .yours .g > :global(.sp) { grid-column: 1 / -1; }
+    .lead { margin-top: var(--s-5); }
+    .all { row-gap: var(--s-9); }
     .pic { max-width: 520px; }
+    .all :global(.tbl) { display: none; }
+    .ask :global(.rec) { margin-top: var(--s-9); }
   }
   @media (max-width: 759px) {
-    .money { padding-block: var(--s-11) var(--s-13); }
-    .row { margin-top: var(--s-8); margin-inline: calc(-1 * var(--s-1)); }
-    .say { margin-top: var(--s-6); }
-    .mid { margin-top: var(--s-9); }
-    .all { margin-top: var(--s-12); }
+    .money { padding-block: var(--s-11) var(--s-12); }
+    .all { row-gap: var(--s-8); }
     .body { font-size: 20px; }
     .fig { font-size: clamp(64px, 20vw, 96px); }
     .note { font-size: 20px; }
+    .yours { margin-top: var(--s-12); }
+    .calc { margin-top: var(--s-8); }
+    .ask { margin-top: var(--s-11); }
   }
 </style>

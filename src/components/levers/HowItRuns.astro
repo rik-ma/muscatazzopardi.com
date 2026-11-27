@@ -1,49 +1,48 @@
 ---
-// Growth Levers, section 7: how the work runs. Copy master: content/pages/growth-levers.md.
-// One loop in the tally's hand: choose, read, pull one lever, measure, read again. Then the three steps an owner
-// can take on their own: the four choices (src/data/levers.ts), the bridge, and one lever.
+// Growth Levers, section 8: how the work runs. Copy master: content/pages/growth-levers.md.
+// One loop in the tally's hand: choose, read, pull one lever, measure, read again. Beside it and under it, the three
+// steps an owner can take on their own: the four choices (src/data/levers.ts), the bridge, and one lever.
 // The page says that a round names one lever. It never says how one lever is chosen over another: that stays in the audit.
-import TextLink from '../TextLink.astro';
 import { line, stroke } from './draw';
 import { choices, crossCutters } from '../../data/levers';
 import { leverList, choiceWorked, bridge, slug, BRACKWELL_CYCLE, BRACKWELL_LABEL } from '../../data/lever-details';
 
 const steps = ['Choose', 'Read', 'Pull one lever', 'Measure', 'Read again'];
-// the loop: out along the top, back along the bottom. Across (wide) in a 1000 x 100 box, down (phone) in a 100 x 1000 box.
-// Five equal parts, a tick at the middle of each. The line runs from Choose to Read again, then back round to Read.
+// the loop, upright in a 90 x 1000 box: five equal parts, a tick at the middle of each. The line runs down from Choose
+// to Read again, then back round to Read.
 const at = [100, 300, 500, 700, 900];
-const across = [line(100, 16, 900, 15, 801, 6, 1.6), ...at.map((x, i) => stroke(x, 3, x + 1, 29, 820 + i, 0.6)), `${line(900, 15, 968, 16, 802, 1, 1)} ${line(968, 16, 970, 76, 803, 1, 1)} ${line(970, 76, 300, 78, 804, 5, 1.6)} ${line(300, 78, 300, 29, 805, 1, 0.6)}`];
 const down = [line(64, 100, 63, 900, 811, 6, 1.6), ...at.map((y, i) => stroke(51, y, 77, y + 1, 830 + i, 0.6)), `${line(63, 900, 64, 968, 812, 1, 1)} ${line(64, 968, 14, 970, 813, 1, 1)} ${line(14, 970, 12, 300, 814, 5, 1.6)} ${line(12, 300, 51, 300, 815, 1, 0.6)}`];
 const lever = (n: number) => leverList.find((l) => l.n === n)!;
 ---
 
 <section class="runs" aria-labelledby="runs-h">
   <div class="wrap">
-    <h2 id="runs-h" class="h head">How the work runs</h2>
-
-    <div class="loop" data-draw role="img" aria-label={`One closed loop with five steps on it: ${steps.join(', ')}.`}>
-      <ol aria-hidden="true">{steps.map((s) => <li class="h">{s}</li>)}</ol>
-      <svg class="across" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true">{across.map((d) => <path d={d} />)}</svg>
-      <svg class="down" viewBox="0 0 90 1000" preserveAspectRatio="none" aria-hidden="true">{down.map((d) => <path d={d} />)}</svg>
-    </div>
-    <p class="txt lead">You measure the lever against a result you wrote down first. Every round names one of the ten, and repairs run beside it.</p>
-
-    <div class="part">
-      <h3 class="h sub">First, choose what the growth is for</h3>
-      <p class="txt note">One choice for the next twelve to eighteen months.</p>
-      <ul class="ch">
-        {choices.map((c, i) => (
-          <li>
-            <h4 class="h nm">{c.name}.</h4>
-            <p class="txt ln">{c.line}</p>
-            <p class="txt wk"><b>It worked when.</b> {choiceWorked[i]}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-
-    <div class="part g">
+    <div class="g first">
       <div class="sp" style="--a:1;--n:5">
+        <h2 id="runs-h" class="h head">How the work runs</h2>
+        <div class="loop" data-draw role="img" aria-label={`One closed loop with five steps on it: ${steps.join(', ')}.`}>
+          <ol aria-hidden="true">{steps.map((s) => <li class="h">{s}</li>)}</ol>
+          <svg viewBox="0 0 90 1000" preserveAspectRatio="none" aria-hidden="true">{down.map((d) => <path d={d} />)}</svg>
+        </div>
+        <p class="txt lead">You measure the lever against a result you wrote down first. Every round names one of the ten, and repairs run beside it.</p>
+      </div>
+      <div class="sp" style="--a:7;--n:7">
+        <h3 class="h sub">First, choose what the growth is for</h3>
+        <p class="txt note">One choice for the next twelve to eighteen months.</p>
+        <ul class="ch">
+          {choices.map((c, i) => (
+            <li>
+              <h4 class="h nm">{c.name}.</h4>
+              <p class="txt ln">{c.line}</p>
+              <p class="txt wk"><b>It worked when.</b> {choiceWorked[i]}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="g two">
+      <div class="sp read" style="--a:1;--n:5">
         <h3 class="h sub">Then read your own numbers</h3>
         <p class="txt note">Take last year’s revenue and this year’s, and tag each client once. You can do this with your own invoices. You’ll see where the revenue came from, though not what caused it.</p>
       </div>
@@ -64,80 +63,70 @@ const lever = (n: number) => leverList.find((l) => l.n === n)!;
         </ul>
         <p class="h end">This year’s revenue</p>
       </div>
-    </div>
-
-    <div class="part g">
-      <h3 class="h sub sp" style="--a:1;--n:5">Then pull one lever</h3>
-      <div class="sp txt pull" style="--a:7;--n:7">
-        <p>{BRACKWELL_CYCLE}</p>
-        <p class="fic">{BRACKWELL_LABEL}</p>
-        <p class="more"><TextLink href="/work-with-me">See how the audit works</TextLink></p>
+      <div class="sp one" style="--a:1;--n:5">
+        <h3 class="h sub">Then pull one lever</h3>
+        <div class="txt pull">
+          <p>{BRACKWELL_CYCLE}</p>
+          <p class="fic">{BRACKWELL_LABEL}</p>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <style>
-  .runs { padding-block: var(--s-14) var(--s-15); }
-  .head { font-size: clamp(44px, 6.4vw, 92px); }
+  .runs { padding-block: var(--s-12) var(--s-13); }
+  .first { align-items: start; }
+  .head { font-size: clamp(36px, 4.4vw, 64px); }
 
-  .loop { position: relative; margin-top: var(--s-11); }
-  .loop svg { display: block; width: 100%; height: 90px; margin-top: var(--s-5); overflow: visible; fill: none; stroke: var(--ink); stroke-width: 5px; stroke-linecap: square; }
+  .loop { position: relative; margin-top: var(--s-8); max-width: 440px; padding-left: 88px; }
+  .loop svg { display: block; position: absolute; left: 0; top: 0; width: 72px; height: 100%; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 5px; stroke-linecap: square; }
   .loop path { vector-effect: non-scaling-stroke; }
-  .loop .down { display: none; }
-  .loop ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; }
-  .loop li { font-size: clamp(30px, 3.3vw, 48px); text-align: center; }
-  .lead { margin-top: var(--s-9); font-size: 24px; line-height: 1.45; }
+  .loop ol { display: grid; grid-template-columns: 1fr; grid-auto-rows: 68px; align-items: center; }
+  .loop li { font-size: 36px; }
+  .lead { margin-top: var(--s-6); font-size: 21px; line-height: 1.45; }
   @media (prefers-reduced-motion: no-preference) {
     .loop:global(.in) svg { transition: clip-path 560ms steps(12, end); clip-path: inset(-20px -20px -20px -20px); }
-    .loop:global(.pre) svg { clip-path: inset(-20px 100% -20px -20px); }
-  }
-
-  .part { margin-top: var(--s-15); }
-  .sub { font-size: clamp(36px, 4.6vw, 64px); max-width: 12em; }
-  .note { margin-top: var(--s-5); font-size: 22px; line-height: 1.5; }
-  .ch { margin-top: var(--s-10); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gut); row-gap: var(--s-9); }
-  .nm { margin: 0; font-size: 34px; line-height: 1; min-height: 2em; }
-  .ln { margin-top: var(--s-3); font-size: 20px; line-height: 1.45; }
-  .wk { margin-top: var(--s-3); font-size: 18px; line-height: 1.45; }
-  .wk b, .br b { font-family: var(--font-label); font-weight: 600; font-size: 0.92em; }
-
-  .br .end { font-size: 34px; }
-  .br ul { margin-block: var(--s-5); }
-  .br li { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--s-2); align-items: baseline; padding-block: var(--s-2); }
-  .sg { font-family: var(--font-label); font-weight: 700; font-size: 22px; line-height: 1; }
-  .bt { font-family: var(--font-text); font-size: 21px; line-height: 1.35; }
-  .to { grid-column: 2; display: flex; flex-wrap: wrap; column-gap: var(--s-5); font-family: var(--font-label); font-weight: 500; font-size: 16px; line-height: 1.3; color: var(--soft); }
-  .to a { display: inline-flex; align-items: center; min-height: 44px; }
-  .to b { font-weight: 700; margin-right: 0.35em; }
-  .pull { font-size: 22px; line-height: 1.5; }
-  .fic { margin-top: var(--s-3); font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.4; }
-  .more { margin-top: var(--s-6); }
-
-  @media (max-width: 1059px) {
-    .ch { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); }
-    .part.g > .sp { grid-column: 1 / -1; }
-    .br, .pull { margin-top: var(--s-8); }
-    /* the loop stands upright */
-    .loop { max-width: 440px; padding-left: 88px; }
-    .loop .across { display: none; }
-    .loop .down { display: block; position: absolute; left: 0; top: 0; width: 72px; height: 100%; margin: 0; }
-    .loop ol { grid-template-columns: 1fr; grid-auto-rows: 80px; align-items: center; }
-    .loop li { font-size: 36px; text-align: left; }
-  }
-  @media (max-width: 1059px) and (prefers-reduced-motion: no-preference) {
     .loop:global(.pre) svg { clip-path: inset(-20px -20px 100% -20px); }
   }
+
+  .sub { font-size: clamp(30px, 3.4vw, 44px); max-width: 12em; }
+  .first .sub { margin-top: var(--s-3); }
+  .note { margin-top: var(--s-4); font-size: 21px; line-height: 1.5; }
+  .ch { margin-top: var(--s-8); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-9); row-gap: var(--s-8); }
+  .nm { margin: 0; font-size: 30px; line-height: 1; }
+  .ln { margin-top: var(--s-2); font-size: 20px; line-height: 1.45; }
+  .wk { margin-top: var(--s-2); font-size: 18px; line-height: 1.45; }
+  .wk b, .br b { font-family: var(--font-label); font-weight: 600; font-size: 0.92em; }
+
+  /* the bridge stands beside the two steps it serves */
+  .two { margin-top: var(--s-12); grid-template-rows: auto 1fr; row-gap: var(--s-10); align-items: start; }
+  .two .br { grid-row: 1 / span 2; }
+  .br .end { font-size: 30px; }
+  .br ul { margin-block: var(--s-4); }
+  .br li { display: grid; grid-template-columns: 28px minmax(15em, 1fr) minmax(0, auto); column-gap: var(--s-2); align-items: baseline; }
+  .sg { font-family: var(--font-label); font-weight: 700; font-size: 22px; line-height: 1; }
+  .bt { font-family: var(--font-text); font-size: 21px; line-height: 1.35; }
+  .to { display: flex; justify-content: flex-end; flex-wrap: wrap; column-gap: var(--s-5); font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.3; color: var(--soft); }
+  .to a { display: inline-flex; align-items: center; min-height: 44px; }
+  .to b { font-weight: 700; margin-right: 0.35em; }
+  .pull { margin-top: var(--s-4); font-size: 20px; line-height: 1.5; }
+  .fic { margin-top: var(--s-3); font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.4; }
+
+  @media (max-width: 1059px) {
+    .first > .sp, .two > .sp { grid-column: 1 / -1; }
+    .first > .sp + .sp { margin-top: var(--s-11); }
+    .two { row-gap: var(--s-9); }
+    .two .br { grid-row: auto; }
+  }
   @media (max-width: 759px) {
-    .runs { padding-block: var(--s-11) var(--s-13); }
-    .loop { margin-top: var(--s-8); }
-    .lead { margin-top: var(--s-7); font-size: 21px; }
-    .part { margin-top: var(--s-13); }
+    .runs { padding-block: var(--s-11) var(--s-12); }
+    .lead { font-size: 20px; }
+    .two { margin-top: var(--s-11); }
     .note { font-size: 20px; }
-    .ch { grid-template-columns: 1fr; margin-top: var(--s-8); row-gap: var(--s-7); }
-    .nm { font-size: 30px; min-height: 0; }
-    .br .end { font-size: 30px; }
+    .ch { grid-template-columns: 1fr; margin-top: var(--s-7); row-gap: var(--s-6); }
+    .br li { grid-template-columns: 28px minmax(0, 1fr); padding-block: var(--s-2); }
+    .to { grid-column: 2; justify-content: flex-start; }
     .bt { font-size: 20px; }
-    .pull { font-size: 20px; }
   }
 </style>

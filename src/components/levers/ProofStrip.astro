@@ -1,0 +1,53 @@
+---
+// Growth Levers, section 3: the proof, early and short. The three stories from src/data/stories.ts, on ink: the one
+// approved number of each, set as type, with its note and the one-sentence version. No names, no quotes, nothing
+// that is not in stories.ts. The full stories are on /work-with-me. Then the page asks a second time, in the words
+// of the Work with me close.
+import TextLink from '../TextLink.astro';
+import { stories } from '../../data/stories';
+---
+
+<section class="proof on-ink" aria-labelledby="proof-h">
+  <div class="wrap">
+    <h2 id="proof-h" class="h head">What changed in three firms.</h2>
+    <ul class="list">
+      {stories.map((s) => (
+        <li>
+          <p class="h fig">{s.figure}</p>
+          <p class="note">{s.figureNote}</p>
+          <p class="txt copy">{s.short}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="ask">
+      <p class="txt say">If you own or run an established B2B firm and this sounds like yours, write to me with a few lines about it and the growth you’re after.</p>
+      <p class="links"><TextLink href="/contact" data-cta-location="growth-levers-proof">Write to me</TextLink><TextLink href="/work-with-me">Read the three stories in full</TextLink></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .proof { padding-block: var(--s-13); }
+  .head { font-size: clamp(36px, 4.4vw, 64px); }
+  .list { margin-top: var(--s-10); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-10); row-gap: var(--s-11); }
+  .fig { font-size: clamp(72px, 6.6vw, 96px); line-height: 0.86; white-space: nowrap; }
+  .note { margin-top: var(--s-4); font-family: var(--font-label); font-weight: 600; font-size: 18px; line-height: 1.35; }
+  .copy { margin-top: var(--s-4); font-size: 20px; line-height: 1.5; }
+  .ask { margin-top: var(--s-10); display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); column-gap: var(--s-10); align-items: end; }
+  .ask .txt { font-size: 24px; line-height: 1.45; }
+  .links { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--s-8); }
+  .links :global(.txtlink:first-child) { font-weight: 700; font-size: 20px; }
+  @media (max-width: 1059px) {
+    .list { grid-template-columns: 1fr; }
+    .copy { max-width: 62ch; }
+    .ask { display: block; }
+    .links { margin-top: var(--s-4); justify-content: flex-start; }
+  }
+  @media (max-width: 759px) {
+    .proof { padding-block: var(--s-12); }
+    .list { margin-top: var(--s-9); row-gap: var(--s-10); }
+    .fig { font-size: clamp(64px, 20vw, 88px); }
+    .ask { margin-top: var(--s-10); }
+    .ask .txt { font-size: 21px; }
+  }
+</style>

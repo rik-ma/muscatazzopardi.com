@@ -585,6 +585,43 @@ def check_tools(b, base):
     record("tools", "llms.txt lists /tools and the three tools", all(f"https://muscatazzopardi.com/tools/{s}" in live for s in ("", "money-on-the-table/", "price-rise-and-discount/", "owner-dependence/")))
 
 
+def check_levers_page(b, base):
+    """/growth-levers, second pass: the embedded calculator, the ten levers as details with their addresses, the asks, and the page without JavaScript."""
+    pg = b.new_page(viewport={"width": 1440, "height": 900})
+    pg.goto(base + "/growth-levers"); pg.wait_for_timeout(300)
+    h = pg.evaluate("document.documentElement.scrollHeight")
+    record("levers-page", "the page is under half the first pass's 26,122px at 1440", h < 13061, str(h))
+    st = pg.evaluate("""() => { const d = [...document.querySelectorAll('main details[data-lever-section]')];
+        return { n: d.length, ids: d.map(x => x.id).slice(0, 2), open: d.filter(x => x.open).map(x => x.id), imgs: document.querySelectorAll('main .shot img').length,
+          asks: [...document.querySelectorAll('main [data-cta-location]')].map(a => a.dataset.ctaLocation), stories: document.querySelectorAll('main .proof li').length,
+          proofBeforeLevers: !!(document.querySelector('main .proof').compareDocumentPosition(document.querySelector('main .ten')) & 4) }; }""")
+    record("levers-page", "ten levers, each a details with its own address, Account growth open", st["n"] == 10 and st["ids"] == ["account-growth", "pricing-and-packaging"] and st["open"] == ["account-growth"], str(st))
+    record("levers-page", "three proof stories come before the ten levers", st["stories"] == 3 and st["proofBeforeLevers"], str(st))
+    record("levers-page", "an ask at the top, after the calculator, after the proof and at the close", st["asks"] == ["growth-levers-top", "growth-levers-table", "growth-levers-proof", "growth-levers"], str(st["asks"]))
+    record("levers-page", "at most two photographs besides the portrait", st["imgs"] <= 2, str(st["imgs"]))
+    pg.click('main .br a[href="#reactivation"]'); pg.wait_for_timeout(150)
+    record("levers-page", "a link to a lever opens it", pg.evaluate("document.querySelector('#reactivation').open") is True)
+    pg.fill("#spend-0", "250000"); pg.fill("#share-0", "40"); pg.wait_for_timeout(100)
+    calc = pg.evaluate("""[document.querySelector('[data-fig]').textContent, document.querySelector('[data-send]').hidden, document.querySelector('[data-send-btn]').getBoundingClientRect().height >= 44, document.querySelector('main').querySelectorAll('form, input[type=email]').length]""")
+    record("levers-page", "the embedded calculator reads 375,000 for 250k at a 40% share, offers to send the figure, and asks for no email", calc == ["375,000", False, True, 0], str(calc))
+    pg.evaluate("""() => { window.__copied = null; Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t) => { window.__copied = t; return Promise.resolve(); } }, configurable: true }); }""")
+    pg.click("[data-send-btn]"); pg.wait_for_timeout(100)
+    copied = pg.evaluate("window.__copied") or ""
+    record("levers-page", "without a share sheet the sentence and the page's address are copied", "375,000" in copied and copied.endswith("https://muscatazzopardi.com/growth-levers") and "Copied" in pg.evaluate("document.querySelector('[data-send-done]').textContent"), copied[:120])
+    pg.close()
+    pg = b.new_page(viewport={"width": 390, "height": 844})
+    pg.goto(base + "/growth-levers"); pg.wait_for_timeout(300)
+    record("levers-page", "on a phone the list starts closed", pg.evaluate("document.querySelectorAll('main details[data-lever-section][open]').length") == 0)
+    pg.goto(base + "/growth-levers#account-growth"); pg.wait_for_timeout(300)
+    record("levers-page", "an address with #account-growth opens that lever on a phone", pg.evaluate("document.querySelector('#account-growth').open") is True)
+    pg.close()
+    ctx = b.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844})
+    pg = ctx.new_page(); pg.goto(base + "/growth-levers")
+    st = pg.evaluate("""[getComputedStyle(document.querySelector('.calc')).display, document.querySelector('main').innerText.includes('\u00f7'), document.querySelector('#account-growth').open, getComputedStyle(document.querySelector('.weak')).display]""")
+    record("levers-page", "with JavaScript off the calculator gives way to the paper sum, Account growth is open and the toggles are hidden", st == ["none", True, True, "none"], str(st))
+    ctx.close()
+
+
 def check_og():
     """Every built page carries absolute, versioned og:image and twitter:image tags that point at a card in dist/."""
     bad = []
@@ -709,7 +746,7 @@ def main():
                         check_leverbar_short_phone(b, base)
                     except Exception as e:
                         record("leverbar", "the 375x667 lever bar checks run to the end", False, repr(e)[:200])
-                    for fn in (check_copy, check_forms, check_schema, check_consent, check_tracking, check_banner_phone, check_tools):
+                    for fn in (check_copy, check_forms, check_schema, check_consent, check_tracking, check_banner_phone, check_tools, check_levers_page):
                         try:
                             fn(b, base)
                         except Exception as e:

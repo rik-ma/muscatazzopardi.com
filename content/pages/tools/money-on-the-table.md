@@ -42,6 +42,11 @@ Key 1: Comes to you
 Key 2: Goes to your competitors
 Key 3: One square is about {amount}
 
+Link under the result, once there is a figure: Send this figure to someone at your firm
+What it sends (through the phone's share sheet, or copied): By my count, {5} of our clients spend about {amount} a year with our competitors, on work like ours. I counted it here: {this page's address}
+With one client: By my count, one of our clients spends about {amount} a year with our competitors, on work like ours. I counted it here: {this page's address}
+After a copy: Copied. Paste it into an email or a message.
+
 ## Without JavaScript
 
 You need JavaScript switched on to use this calculator. You can do the same sum on paper.

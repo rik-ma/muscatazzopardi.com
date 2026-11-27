@@ -115,7 +115,6 @@ export const details: Record<number, LeverDetail> = {
     startWith: 'Last year’s events, their full cost including senior days, and what anyone can trace to each.',
     wrongWhen: 'Your buyers never gather, or nobody will be free to follow up.',
     brackwell: 'Brackwell takes a booth at one show a year. Last year nobody booked a meeting before it, and the team followed up five weeks later.',
-    more: ['At one event I set up a short session for a client with 12 buyers from their market. Six of the twelve booked meetings afterward.'],
   },
   8: {
     parts: [

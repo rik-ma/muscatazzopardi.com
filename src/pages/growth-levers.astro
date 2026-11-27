@@ -2,14 +2,16 @@
 // Growth Levers. Copy master: content/pages/growth-levers.md (the words on this page are its words).
 // Names, lines, groups, cross-cutters, choices and the foundation come from src/data/levers.ts, never from this file;
 // what the page adds about each lever is in src/data/lever-details.ts.
-// Two drawings in one hand run through the page: the Table (components/levers/Table.astro), which is the money, and
-// Reach (Reach.astro), which is the distance and the page's mark.
+// Second pass (27 Nov 2026): the argument, the reader's own figure, the proof and the ask come first; the ten levers
+// follow as one list a reader can compare and open. The Table (components/levers/Table.astro) is the money, and the
+// same squares run through the calculator (components/tools/MoneyTable.astro), the plants and the three numbers.
+// One color meaning everywhere: ink is yours, yellow is money that isn't yours yet, grey is the owner's hand or a client who went quiet.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import TextLink from '../components/TextLink.astro';
-import ProofMarks from '../components/home/ProofMarks.astro';
-import Reach from '../components/levers/Reach.astro';
+import Table from '../components/levers/Table.astro';
 import MoneyOnTable from '../components/levers/MoneyOnTable.astro';
+import ProofStrip from '../components/levers/ProofStrip.astro';
 import Distance from '../components/levers/Distance.astro';
 import TenLevers from '../components/levers/TenLevers.astro';
 import CrossCutters from '../components/levers/CrossCutters.astro';
@@ -34,24 +36,32 @@ const send = `mailto:?subject=${encodeURIComponent('Ten ways a B2B firm grows')}
   <main id="main">
     <header class="top">
       <div class="wrap g">
-        <h1 class="h sp" style="--a:1;--n:9">Ten ways a B2B firm grows. Most owners use one or two.</h1>
-        <div class="sp emblem" style="--a:11;--n:3"><Reach layout="mark" /></div>
-        <div class="txt intro sp" style="--a:1;--n:8">
-          <p>You’ve done well without touching most of what’s on this page, and you’ll have heard of every item. Most owners work the levers they enjoy. The money is usually in the others.</p>
-          <p>Marketing is one of the ten, and rarely the quickest or the cheapest.</p>
-          <p class="more"><TextLink href="/work-with-me">See how the audit works</TextLink></p>
+        <h1 class="h sp" style="--a:1;--n:13">Ten ways a B2B firm grows. Most owners use one or two.</h1>
+        <div class="sp intro" style="--a:1;--n:6">
+          <div class="txt">
+            <p>You’ve done well without touching most of what’s on this page, and you’ll have heard of every item. Most owners work the levers they enjoy. The money is usually in the others.</p>
+            <p>Marketing is one of the ten, and rarely the quickest or the cheapest.</p>
+            <p>In a Growth Levers Audit I go through all ten with you, and you finish with a building plan. In the plan we name the first lever to pull and the result we expect, an owner and a date for every action, and the figures we’ll watch.</p>
+          </div>
+        </div>
+        <div class="sp one" style="--a:8;--n:6">
+          <Table view="row" draw label="One row of six squares. Two are solid: work this client buys from you. Four are outlined on yellow: work they buy from someone else." />
+          <p class="h six">One client. Six things you sell. They buy two.</p>
+          <p class="txt key">A solid square is work this client buys from you. They buy the four on yellow from someone else.</p>
+          <p class="by"><b>Richard Muscat Azzopardi</b><br />Fractional Chief Growth Officer</p>
+          <p class="act"><Button href="/work-with-me" data-cta-location="growth-levers-top">See how the audit works</Button></p>
         </div>
       </div>
     </header>
 
     <MoneyOnTable />
+    <ProofStrip />
     <Distance />
     <TenLevers />
     <CrossCutters />
     <Foundation />
     <HowItRuns />
     <Numbers />
-    <ProofMarks />
 
     <section class="kind" aria-labelledby="kind-h">
       <div class="wrap">
@@ -68,7 +78,7 @@ const send = `mailto:?subject=${encodeURIComponent('Ten ways a B2B firm grows')}
             {depths.map((d) => <li><span class="h dn">{d.name}.</span> <span class="dt">{d.time}.</span></li>)}
           </ul>
           <p class="act"><Button href="/work-with-me" data-cta-location="growth-levers">See how the audit works</Button></p>
-          <p class="send"><TextLink href={send}>Send this page to another owner</TextLink></p>
+          <p class="links"><TextLink href="/contact">Write to me</TextLink><TextLink href={send}>Send this page to another owner</TextLink></p>
         </div>
         <div class="sp me" style="--a:9;--n:5">
           <picture>
@@ -87,28 +97,31 @@ const send = `mailto:?subject=${encodeURIComponent('Ten ways a B2B firm grows')}
 </script>
 
 <style>
-  .top { padding-block: var(--s-12) var(--s-10); }
+  .top { padding-block: var(--s-10) var(--s-12); }
   .top .g { align-items: start; row-gap: var(--s-9); }
   h1 { font-size: clamp(44px, 7.2vw, 104px); line-height: 0.96; }
-  .emblem { align-self: end; --mark-stroke: 7px; }
-  .intro { font-size: 24px; line-height: 1.5; }
-  .intro p + p { margin-top: var(--s-4); }
-  .intro .more { margin-top: var(--s-5); }
+  .intro .txt { font-size: 22px; line-height: 1.5; }
+  .intro .txt p + p { margin-top: var(--s-4); }
+  .by { margin-top: var(--s-6); font-family: var(--font-label); font-weight: 500; font-size: 18px; line-height: 1.35; }
+  .by b { font-weight: 700; }
+  .act { margin-top: var(--s-5); }
+  .one .six { margin-top: var(--s-6); font-size: clamp(30px, 3.4vw, 48px); }
+  .one .key { margin-top: var(--s-4); font-size: 20px; line-height: 1.5; }
 
-  .kind { padding-block: var(--s-16); }
+  .kind { padding-block: var(--s-12) var(--s-13); }
   .kind h2 { font-size: 136px; max-width: 8.4em; }
-  .kind p { margin-top: var(--s-10); font-size: 24px; line-height: 1.5; }
+  .kind p { margin-top: var(--s-8); font-size: 24px; line-height: 1.5; }
 
-  .close { padding-top: var(--s-14); overflow: hidden; }
+  .close { padding-top: var(--s-13); overflow: hidden; }
   .close .g { align-items: end; }
-  .say { padding-bottom: var(--s-14); }
+  .say { padding-bottom: var(--s-13); }
   .close h2 { font-size: clamp(40px, 5.4vw, 76px); max-width: 12em; }
   .depths { margin-top: var(--s-9); }
   .depths li + li { margin-top: var(--s-3); }
   .dn { font-size: 30px; }
   .dt { font-family: var(--font-label); font-weight: 500; font-size: 18px; white-space: nowrap; }
-  .act { margin-top: var(--s-9); }
-  .send { margin-top: var(--s-3); }
+  .close .act { margin-top: var(--s-9); }
+  .links { margin-top: var(--s-3); display: flex; flex-wrap: wrap; column-gap: var(--s-8); }
   .me picture { display: block; }
   .me img { width: 100%; height: auto; }
 
@@ -117,17 +130,20 @@ const send = `mailto:?subject=${encodeURIComponent('Ten ways a B2B firm grows')}
     .kind h2 { font-stretch: var(--stretch-head); font-size: clamp(52px, 9vw, 104px); line-height: 0.96; letter-spacing: -0.005em; }
   }
   @media (max-width: 899px) {
-    .close .g > .sp { grid-column: 1 / -1; }
+    .top .g > .sp, .close .g > .sp { grid-column: 1 / -1; }
+    .top .g { row-gap: var(--s-9); }
+    .one { max-width: 560px; }
     .say { padding-bottom: var(--s-9); }
     .me { width: min(78%, 440px); justify-self: end; margin-right: calc(-1 * var(--s-3)); }
   }
   @media (max-width: 759px) {
-    .top { padding-block: var(--s-8) var(--s-9); }
-    .top .g { row-gap: var(--s-6); }
-    .top .g > .sp { grid-column: 1 / -1; }
-    .emblem { grid-row: 1; width: 132px; --mark-stroke: 4px; }
-    .intro { font-size: 20px; }
-    .kind { padding-block: var(--s-14); }
+    .top { padding-block: var(--s-8) var(--s-11); }
+    .top .g { row-gap: var(--s-7); }
+    /* on a phone the squares come before the reading: the drawing is the argument */
+    .one { grid-row: 2; }
+    .intro .txt { font-size: 20px; }
+    .one .key { font-size: 19px; }
+    .kind { padding-block: var(--s-13); }
     .kind p { margin-top: var(--s-7); font-size: 20px; }
     .close { padding-top: var(--s-11); }
     .dn { font-size: 28px; }

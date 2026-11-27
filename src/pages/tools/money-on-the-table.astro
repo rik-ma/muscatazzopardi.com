@@ -1,13 +1,11 @@
 ---
 // Tool: money on the table, a share-of-wallet sum. Copy master: content/pages/tools/money-on-the-table.md.
-// The table is the tool: a row for each client, two inputs, and that client's spend on work like the owner's drawn in
+// The table is the tool (components/tools/MoneyTable.astro, which /growth-levers shows too): a row for each client, two inputs, and that client's spend on work like the owner's drawn in
 // squares. Ink squares come to the owner, yellow ones go to competitors. One square is the same amount in every row.
 // Figures carry no currency sign (an owner in the US and one in the UK read the same page), and nothing leaves the browser.
 import ToolPage from '../../components/tools/ToolPage.astro';
-import { square } from '../../scripts/tools/marks';
-
-const ROWS = 10;  // rows in the page; the first SHOWN are open, "Add another client" opens the rest one at a time
-const SHOWN = 3;
+import MoneyTable from '../../components/tools/MoneyTable.astro';
+import MoneySum from '../../components/tools/MoneySum.astro';
 ---
 
 <ToolPage
@@ -22,49 +20,9 @@ const SHOWN = 3;
     <p class="quiet">Your figures stay in your browser. I never see them.</p>
   </Fragment>
 
-  <ol class="rows">
-    {Array.from({ length: ROWS }, (_, i) => (
-      <li class="row g" data-row hidden={i >= SHOWN}>
-        <div class="sp in" style="--a:1;--n:4">
-          <p class="who">Client {i + 1}</p>
-          <div class="pair">
-            <div class="field">
-              <label for={`spend-${i}`}>Spent with you last year</label>
-              <input id={`spend-${i}`} type="text" inputmode="decimal" autocomplete="off" placeholder={i === 0 ? '250,000' : undefined} data-spend aria-describedby={`err-${i}`} />
-            </div>
-            <div class="field share">
-              <label for={`share-${i}`}>Your share</label>
-              <span class="withunit"><input id={`share-${i}`} type="number" inputmode="numeric" min="1" max="100" step="1" placeholder={i === 0 ? '40' : undefined} data-share aria-describedby={`err-${i}`} /><span class="unit">%</span></span>
-            </div>
-          </div>
-          <p class="err" id={`err-${i}`} data-err hidden></p>
-        </div>
-        <div class="sp out" style="--a:6;--n:8">
-          <div class="marks" data-marks role="img" aria-label={`Client ${i + 1}: no figures yet.`}></div>
-          <p class="away" data-away></p>
-        </div>
-      </li>
-    ))}
-  </ol>
-  <p class="add"><button type="button" class="more" data-add>Add another client</button></p>
+  <MoneyTable shareUrl="https://muscatazzopardi.com/tools/money-on-the-table/" />
 
-  <div class="total" aria-live="polite">
-    <p class="fig" data-fig hidden></p>
-    <p class="say" data-say>Fill in one client and you’ll see the figure.</p>
-    <p class="rest txt" data-rest hidden></p>
-  </div>
-  <ul class="key">
-    <li><Fragment set:html={square('ink', 3)} />Comes to you</li>
-    <li><Fragment set:html={square('gap', 5)} />Goes to your competitors</li>
-    <li data-unit hidden></li>
-  </ul>
-
-  <Fragment slot="nojs">
-    <p>You need JavaScript switched on to use this calculator. You can do the same sum on paper.</p>
-    <p>For each client, divide what they spent with you last year by your share of their spend on work like yours. Take away what they spent with you. Add up the answers for all your clients.</p>
-    <p class="sum">Spend with you ÷ your share − spend with you = what goes to your competitors</p>
-    <p>A client who spent 250,000 with you, where you have 40% of their spend, spends 375,000 with your competitors.</p>
-  </Fragment>
+  <Fragment slot="nojs"><MoneySum /></Fragment>
 
   <Fragment slot="cant">
     <p>You guessed the shares, so the figure is as good as your guesses. From these numbers I can’t tell which of that work a client would give you if you asked, what they’d buy that you’ve never offered them, or who in your firm would do the asking.</p>
@@ -74,157 +32,4 @@ const SHOWN = 3;
 
 <style>
   .quiet { font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.4; }
-  .row { align-items: end; }
-  .row + .row { margin-top: var(--s-9); }
-  .who { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 32px; line-height: 1; letter-spacing: -0.005em; word-spacing: 0.06em; }
-  .pair { margin-top: var(--s-3); display: grid; grid-template-columns: minmax(0, 1fr) 108px; column-gap: var(--s-6); align-items: end; }
-  .out { --cols: 24; padding-bottom: 2px; }
-  .away { margin-top: var(--s-2); min-height: 1.3em; font-family: var(--font-label); font-weight: 600; font-size: 17px; line-height: 1.3; font-variant-numeric: tabular-nums lining-nums; }
-  .add { margin-top: var(--s-8); }
-  .more { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.2; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
-  .more:hover { text-decoration-thickness: 4px; }
-
-  .total { margin-top: var(--s-13); }
-  .say { font-family: var(--font-text); font-size: 34px; line-height: 1.25; letter-spacing: -0.005em; max-width: 24em; text-wrap: pretty; }
-  .fig + .say { margin-top: var(--s-6); }
-  .rest { margin-top: var(--s-5); font-size: 21px; line-height: 1.5; }
-  .key { margin-top: var(--s-9); }
-
-  @media (max-width: 1059px) {
-    .row > .in, .row > .out { grid-column: 1 / -1; }
-    .out { margin-top: var(--s-5); }
-    .say { font-size: 28px; }
-  }
-  @media (max-width: 759px) {
-    .row + .row { margin-top: var(--s-8); }
-    .who { font-size: 28px; }
-    .pair { grid-template-columns: minmax(0, 1fr) 92px; column-gap: var(--s-5); }
-    .out { --cols: 12; margin-top: var(--s-4); }
-    .total { margin-top: var(--s-11); }
-    .say { font-size: 24px; line-height: 1.3; }
-    .rest { font-size: 19px; }
-  }
 </style>
-
-<script>
-  import { squares, num, money, niceCeil, toolUse } from '../../scripts/tools/marks';
-
-  const TOOL = 'money-on-the-table';
-  const MAX_UNITS = 24; // the longest row runs to about this many squares
-  const app = document.querySelector<HTMLElement>(`[data-tool="${TOOL}"]`);
-
-  if (app) {
-    const rows = [...app.querySelectorAll<HTMLElement>('[data-row]')];
-    const add = app.querySelector<HTMLButtonElement>('[data-add]')!;
-    const fig = app.querySelector<HTMLElement>('[data-fig]')!;
-    const say = app.querySelector<HTMLElement>('[data-say]')!;
-    const rest = app.querySelector<HTMLElement>('[data-rest]')!;
-    const unitKey = app.querySelector<HTMLElement>('[data-unit]')!;
-    const EMPTY_SAY = say.textContent ?? '';
-    const drawn = new Map<HTMLElement, string>();
-
-    /** 250000, 250,000, 250k and 1.2m all read as money. null is an empty field; NaN is something else. */
-    const parseMoney = (raw: string): number | null => {
-      const s = raw.trim().toLowerCase().replace(/[\s,'_]|[^\d.a-z]/g, '');
-      if (!s) return raw.trim() ? NaN : null;
-      const m = s.match(/^(\d+(?:\.\d+)?)(k|m)?$/);
-      if (!m) return NaN;
-      const v = parseFloat(m[1]) * (m[2] === 'k' ? 1e3 : m[2] === 'm' ? 1e6 : 1);
-      return v > 0 && v <= 1e9 ? v : NaN;
-    };
-
-    const read = (row: HTMLElement) => {
-      const spendEl = row.querySelector<HTMLInputElement>('[data-spend]')!;
-      const shareEl = row.querySelector<HTMLInputElement>('[data-share]')!;
-      const err = row.querySelector<HTMLElement>('[data-err]')!;
-      const spend = parseMoney(spendEl.value);
-      const shareRaw = shareEl.value.trim();
-      const share = shareRaw === '' ? (shareEl.validity.badInput ? NaN : null) : Number(shareRaw);
-      const badSpend = spend !== null && Number.isNaN(spend);
-      const badShare = share !== null && !(share >= 1 && share <= 100);
-      spendEl.setAttribute('aria-invalid', String(badSpend));
-      shareEl.setAttribute('aria-invalid', String(badShare));
-      const msg = badSpend ? 'Type the amount in digits, like 250000 or 250k.' : badShare ? 'Type your share as a number from 1 to 100.' : '';
-      err.textContent = msg;
-      err.hidden = !msg;
-      if (row.hidden || spend === null || share === null || badSpend || badShare) return null;
-      return { row, spend, total: spend / (share / 100), gap: spend / (share / 100) - spend };
-    };
-
-    const update = () => {
-      const got = rows.map(read);
-      const live = got.filter((g): g is NonNullable<typeof g> => g !== null);
-      const unit = niceCeil(Math.max(0, ...live.map((g) => g.total)) / MAX_UNITS);
-
-      rows.forEach((row, i) => {
-        const g = got[i];
-        const marks = row.querySelector<HTMLElement>('[data-marks]')!;
-        const away = row.querySelector<HTMLElement>('[data-away]')!;
-        const name = row.querySelector('.who')!.textContent;
-        let key: string, html: string, label: string;
-        if (!g) {
-          key = 'empty';
-          html = squares([['empty', 12]], i + 1);
-          label = `${name}: no figures yet.`;
-          away.textContent = '';
-        } else {
-          const ink = Math.max(1, Math.round(g.spend / unit));
-          const gap = g.gap > 0 ? Math.max(1, Math.round(g.gap / unit)) : 0;
-          key = `${ink}:${gap}`;
-          html = squares([['ink', ink], ['gap', gap]], i + 1);
-          label = `${name}: ${money(g.spend)} comes to you and about ${money(g.gap)} goes to your competitors.`;
-          away.textContent = g.gap > 0 ? `About ${money(g.gap)} goes to your competitors` : 'All of it comes to you';
-        }
-        if (drawn.get(row) !== key) {
-          marks.classList.toggle('step', drawn.get(row) === 'empty' && key !== 'empty');
-          marks.innerHTML = html;
-          drawn.set(row, key);
-        }
-        marks.setAttribute('aria-label', label);
-      });
-
-      if (!live.length) {
-        fig.hidden = true; rest.hidden = true; unitKey.hidden = true;
-        say.textContent = EMPTY_SAY;
-        return;
-      }
-      const gap = live.reduce((s, g) => s + g.gap, 0);
-      const total = live.reduce((s, g) => s + g.total, 0);
-      const mine = live.reduce((s, g) => s + g.spend, 0);
-      const text = money(gap);
-      fig.textContent = text;
-      fig.style.setProperty('--n', String(text.length));
-      fig.hidden = false;
-      const who = live.length === 1 ? 'This client spends' : `These ${live.length} clients spend`;
-      say.textContent = gap > 0
-        ? `${who} about ${text} a year with your competitors, on work like yours.`
-        : `${who} nothing with your competitors, by your count.`;
-      const top = [...live].sort((a, b) => b.gap - a.gap)[0];
-      const topName = top.row.querySelector('.who')!.textContent;
-      rest.textContent = `They spend about ${money(total)} a year on work like yours, and ${money(mine)} of it comes to you.`
-        + (live.length > 1 && top.gap > 0 ? ` ${topName} spends the most with your competitors.` : '');
-      rest.hidden = false;
-      unitKey.textContent = `One square is about ${num(unit)}`;
-      unitKey.hidden = false;
-      toolUse(TOOL, 'complete');
-    };
-
-    app.addEventListener('input', () => { toolUse(TOOL, 'start'); update(); });
-    // on leaving a money field, set it with commas
-    app.addEventListener('focusout', (ev) => {
-      const el = ev.target as HTMLInputElement;
-      if (!el.matches?.('[data-spend]')) return;
-      const v = parseMoney(el.value);
-      if (v !== null && !Number.isNaN(v)) el.value = num(v);
-    });
-    add.addEventListener('click', () => {
-      const next = rows.find((r) => r.hidden);
-      if (!next) return;
-      next.hidden = false;
-      next.querySelector<HTMLInputElement>('[data-spend]')!.focus();
-      if (!rows.some((r) => r.hidden)) add.hidden = true;
-      update();
-    });
-    update();
-  }
-</script>
