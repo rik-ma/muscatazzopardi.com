@@ -3,10 +3,22 @@
 // Not in the nav, the sitemap or llms.txt; noindex here and an X-Robots-Tag in public/_headers. Bare layout.
 // Copy master: content/pages/cannabis.md (edit then sync). Evidence: C:\Claude\RMA\ai-search\landing\ (category_counts.json).
 // One ask only: a 30-minute conversation. The levers render from src/data/levers.ts.
+// The page runs in bands: the offer on yellow with Rik; the ten levers as the Reach drawing with pricing on yellow
+// (the lever the copy says he looks hardest at); the Gemini refusal on ink, counted in unit squares; what a buyer reads
+// and who gets named, on paper; the audit beside its drawing (the inside and the market, offer/Nest); the three stories
+// counted out on ink (home/ProofMarks); who he is, beside the stage photo; the questions on yellow; the form.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Proof from '../components/home/Proof.astro';
+import ProofMarks from '../components/home/ProofMarks.astro';
 import Button from '../components/Button.astro';
+import Tally from '../components/Tally.astro';
+import Reach from '../components/levers/Reach.astro';
+import Nest from '../components/offer/Nest.astro';
+import Portrait from '../components/Portrait.astro';
 import { leverGroups } from '../data/levers';
+import { line } from '../components/levers/draw';
+
+const PRICING = leverGroups.flatMap((g) => g.levers).find((l) => l.name.startsWith('Pricing'))?.n ?? 0;
+const rule = (seed: number) => line(0, 6, 1000, 5, seed, 6, 1.6);
 
 // How often each firm was named, per category, in the US probe (21–22 Nov 2026).
 // Firms are anonymized on purpose; each count is "answers that named the firm".
@@ -67,48 +79,61 @@ const squares = (filled: number) => Array.from({ length: 20 }, (_, i) => i < fil
 >
   <header class="hero on-yellow" aria-labelledby="lp-title">
     <div class="wrap">
-      <p class="lab above">For suppliers to the cannabis industry, after MJBizCon.</p>
+      <div class="copy">
+      <p class="txt above">For suppliers to the cannabis industry, after MJBizCon.</p>
       <h1 id="lp-title">Most suppliers to the cannabis industry grow on one or two levers. There are ten.</h1>
+      <Tally size="head" class="ten" />
       <p class="txt lede">Most ad platforms restrict you, and your customers squeeze every quote while they pay 280E. I find the money you’re leaving on the table in the levers you haven’t worked, and I give you a plan for building that growth. I can stay on to deliver it with your team.</p>
       <div class="who-id"><span class="name">Richard Muscat Azzopardi</span><span class="lab">Fractional Chief Growth Officer</span></div>
       <div class="act"><Button href="#talk" id="heroCta" data-cta-location="cannabis-hero">Ask for a 30-minute call</Button></div>
+      </div>
+      <div class="me fig" aria-hidden="true"><picture>
+        <source type="image/webp" srcset="/images/portrait-cutout-480.webp 480w, /images/portrait-cutout-800.webp 800w, /images/portrait-cutout-1260.webp 1260w" sizes="(max-width: 759px) 64vw, 46vw" />
+        <img src="/images/portrait-cutout.png" width="1261" height="1004" alt="" fetchpriority="high" decoding="async" />
+      </picture></div>
     </div>
   </header>
 
-  <main id="main" class="wrap lp">
+  <main id="main" class="lp">
     <!-- The ten levers -->
-    <section class="sec g" aria-labelledby="ways-title">
-      <h2 id="ways-title" class="sp h2" style="--a:1;--n:5">Ten ways a supplier grows</h2>
-      <div class="sp body" style="--a:6;--n:8">
-        <p class="txt">When an owner tells me they need to grow, the next sentence is usually about marketing. In this industry the ad platforms and the banks restrict marketing more than anything else you could work on, and it’s only one of ten.</p>
+    <section class="ways" aria-labelledby="ways-title">
+      <div class="wrap g">
+        <h2 id="ways-title" class="sp h2 big" style="--a:1;--n:7">Ten ways a supplier grows</h2>
+        <p class="sp txt lead" style="--a:8;--n:6">When an owner tells me they need to grow, the next sentence is usually about marketing. In this industry the ad platforms and the banks restrict marketing more than anything else you could work on, and it’s only one of ten.</p>
+      </div>
+      <div class="wrap">
+        <div class="fan"><Reach layout="wide" arcs={false} on={PRICING} label={`Ten strokes fanned from one point, one for each lever, in three groups: ${leverGroups.map((g) => `${g.name}, ${g.levers.map((l) => l.name).join(', ')}`).join('; ')}. Pricing and packaging is marked.`} /></div>
         <div class="levers">
           {leverGroups.map((g) => (
             <div class="lv-group">
-              <p class="lab lv-name">{g.name}</p>
+              <p class="h lv-name">{g.name}</p>
               <ul class="lv-list">
-                {g.levers.map((l) => <li>{l.name}</li>)}
+                {g.levers.map((l) => <li class:list={{ on: l.n === PRICING }}><b>{l.n}</b> <span>{l.name}</span></li>)}
               </ul>
             </div>
           ))}
         </div>
-        <p class="txt">With suppliers I look hardest at pricing, because every discount you give a customer under margin pressure is hard to take back. I also look at what you do after a show like MJBizCon, where your buyers were all in one hall and most companies are slow to follow up.</p>
+      </div>
+      <div class="wrap g">
+        <p class="sp txt after" style="--a:8;--n:6">With suppliers I look hardest at pricing, because every discount you give a customer under margin pressure is hard to take back. I also look at what you do after a show like MJBizCon, where your buyers were all in one hall and most companies are slow to follow up.</p>
       </div>
     </section>
 
     <!-- One lever, tested -->
-    <section class="sec" aria-labelledby="lever-title">
+    <section class="asked on-ink" aria-labelledby="lever-title">
+      <div class="wrap">
       <div class="g">
-        <h2 id="lever-title" class="sp h2" style="--a:1;--n:9">I asked four AI tools about suppliers like you.</h2>
+        <h2 id="lever-title" class="sp h2 big" style="--a:1;--n:11">I asked four AI tools about suppliers like you.</h2>
       </div>
 
       <figure class="transcript" aria-label="What Gemini said">
-        <p class="lab soft t-q">Canix vs Distru for a licensed cannabis cultivator: which is better, and what are the hidden costs?</p>
+        <p class="lab t-q">Canix vs Distru for a licensed cannabis cultivator: which is better, and what are the hidden costs?</p>
         <blockquote class="t-a">“I cannot provide recommendations, analysis, or advice regarding software and business operations for regulated cannabis cultivation.”</blockquote>
-        <figcaption class="lab soft">Gemini, 22 November 2026</figcaption>
+        <figcaption class="lab">Gemini, 22 November 2026</figcaption>
       </figure>
 
       <div class="g">
-        <div class="sp refusals" style="--a:1;--n:9" role="group" aria-label="How often Gemini refused">
+        <div class="sp refusals" style="--a:1;--n:11" role="group" aria-label="How often Gemini refused">
           <div class="ref-row">
             <p class="ref-num">15 <span>of 20</span></p>
             <div class="units" aria-hidden="true">
@@ -123,10 +148,14 @@ const squares = (filled: number) => Array.from({ length: 20 }, (_, i) => i < fil
             </div>
             <p class="lab ref-label">when I reworded the same questions without it</p>
           </div>
-          <p class="lab soft">Asked to compare two named suppliers, Gemini refused 6 times in 12.</p>
+          <p class="lab six">Asked to compare two named suppliers, Gemini refused 6 times in 12.</p>
         </div>
       </div>
+      </div>
+    </section>
 
+    <section class="found" aria-label="What the test found">
+      <div class="wrap">
       <div class="reads">
         <div class="g"><h3 class="sp h3" style="--a:1;--n:9">What the person checking your quote reads</h3></div>
         <div class="finds">
@@ -192,56 +221,69 @@ const squares = (filled: number) => Array.from({ length: 20 }, (_, i) => i < fil
       <div class="g">
         <p class="sp lab soft source" style="--a:1;--n:8">Ten supplier questions and six head-to-head comparisons, put to four AI tools twice each from the US on 21 and 22 November 2026, plus the ten supplier questions reworded without “cannabis” for Gemini. A small test of the market.</p>
       </div>
-    </section>
-
-    <!-- The audit -->
-    <section class="sec g" aria-labelledby="audit-title">
-      <h2 id="audit-title" class="sp h2" style="--a:1;--n:5">Start with a Growth Levers Audit and a building plan.</h2>
-      <div class="sp body" style="--a:6;--n:8">
-        <p class="txt">I go through your quotes and your billing, and I look at your company the way a buyer does, next to your competitors. Within six weeks you have my findings and a building plan, with the first lever to pull, an owner for every action and the figures we’ll watch. Your team can run the plan without me, or I can stay on as your fractional chief growth officer and deliver it with them. You can read <a href="/work-with-me">how the audit works</a>.</p>
       </div>
     </section>
 
-    <div class="lp-proof"><Proof /></div>
+    <!-- The audit -->
+    <section class="audit" aria-labelledby="audit-title">
+      <div class="wrap g">
+        <div class="sp" style="--a:1;--n:8">
+          <h2 id="audit-title" class="h2 big">Start with a Growth Levers Audit and a building plan.</h2>
+          <p class="txt lead">I go through your quotes and your billing, and I look at your company the way a buyer does, next to your competitors. Within six weeks you have my findings and a building plan, with the first lever to pull, an owner for every action and the figures we’ll watch. Your team can run the plan without me, or I can stay on as your fractional chief growth officer and deliver it with them. You can read <a href="/work-with-me">how the audit works</a>.</p>
+        </div>
+        <div class="sp nest" style="--a:10;--n:4"><Nest depth={2} label="Three squares, one inside the other. The smallest, your company, is solid, and the one round it, the market, is filled in." /></div>
+      </div>
+    </section>
+
+    <ProofMarks />
 
     <!-- Who I am -->
-    <section class="sec g" aria-label="Who I am">
-      <p class="sp txt who-text" style="--a:1;--n:9">I’ve built and advised B2B firms for twenty years. Through Dope CFO I coach CFOs across the US who serve cannabis operators, so 280E and banking come up in my week as often as marketing does. I’m also a Vistage Chair, and I spend part of every month with CEOs while they choose their suppliers.</p>
+    <section class="who wrap g" aria-label="Who I am">
+      <div class="sp shot" style="--a:1;--n:4"><Portrait variant="stage" alt="Richard Muscat Azzopardi speaking on stage" /></div>
+      <p class="sp who-text" style="--a:6;--n:8">I’ve built and advised B2B firms for twenty years. Through Dope CFO I coach CFOs across the US who serve cannabis operators, so 280E and banking come up in my week as often as marketing does. I’m also a Vistage Chair, and I spend part of every month with CEOs while they choose their suppliers.</p>
     </section>
 
     <!-- Questions owners ask -->
-    <section class="sec g" aria-labelledby="faq-title">
-      <h2 id="faq-title" class="sp h2" style="--a:1;--n:5">Questions owners ask</h2>
-      <div class="sp body" style="--a:6;--n:8">
-        <h3 class="q">We already have a marketing agency.</h3>
-        <p class="txt">Keep them. Marketing is one lever of ten, and they can run it. They need a plan from you that says which levers you’re pulling this year and why, and I write that plan with you.</p>
-        <h3 class="q">My buyers don’t pick suppliers from ChatGPT.</h3>
-        <p class="txt">Maybe not. The person who signs off the purchase often wasn’t at your booth, though, and a lot of people now start checking a supplier with one question to an AI tool.</p>
+    <section class="qs on-yellow" aria-labelledby="faq-title">
+      <div class="wrap">
+        <h2 id="faq-title" class="h2 big">Questions owners ask</h2>
+        <div class="g row">
+          <h3 class="sp q" style="--a:1;--n:5">We already have a marketing agency.</h3>
+          <p class="sp txt ans" style="--a:7;--n:6">Keep them. Marketing is one lever of ten, and they can run it. They need a plan from you that says which levers you’re pulling this year and why, and I write that plan with you.</p>
+        </div>
+        <div class="g row">
+          <h3 class="sp q" style="--a:1;--n:5">My buyers don’t pick suppliers from ChatGPT.</h3>
+          <p class="sp txt ans" style="--a:7;--n:6">Maybe not. The person who signs off the purchase often wasn’t at your booth, though, and a lot of people now start checking a supplier with one question to an AI tool.</p>
+        </div>
       </div>
     </section>
 
     <!-- Ask for a 30-minute call -->
-    <section class="sec g" id="talk" aria-labelledby="talk-title">
-      <div class="sp" style="--a:1;--n:5">
-        <h2 id="talk-title" class="h2">Ask for a 30-minute call</h2>
+    <section class="talk wrap g" id="talk" aria-labelledby="talk-title">
+      <div class="sp" style="--a:1;--n:6">
+        <h2 id="talk-title" class="h2 big">Ask for a 30-minute call</h2>
         <p class="txt ask">Tell me a little about your company and the growth you’re after.</p>
       </div>
-      <form class="sp note-form" style="--a:6;--n:7" id="noteForm" method="post" action="/api/contact" novalidate>
+      <form class="sp note-form" style="--a:8;--n:6" id="noteForm" method="post" action="/api/contact" novalidate>
         <div class="field">
           <label class="lab" for="nf-name">Your name</label>
           <input id="nf-name" name="name" type="text" autocomplete="name" required />
+          <svg class="ul" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true"><path d={rule(2501)} /></svg>
         </div>
         <div class="field">
           <label class="lab" for="nf-email">Work email</label>
           <input id="nf-email" name="email" type="email" autocomplete="email" inputmode="email" required />
+          <svg class="ul" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true"><path d={rule(2511)} /></svg>
         </div>
         <div class="field">
           <label class="lab" for="nf-firm">Your company</label>
           <input id="nf-firm" name="firm" type="text" autocomplete="organization" required />
+          <svg class="ul" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true"><path d={rule(2521)} /></svg>
         </div>
         <div class="field">
           <label class="lab" for="nf-goal">What growth are you after? (optional)</label>
           <textarea id="nf-goal" name="message" rows="3"></textarea>
+          <svg class="ul" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true"><path d={rule(2531)} /></svg>
         </div>
         <div class="hp-field" aria-hidden="true">
           <label for="nf-hp" tabindex="-1">Leave this field empty</label>
@@ -255,104 +297,177 @@ const squares = (filled: number) => Array.from({ length: 20 }, (_, i) => i < fil
     </section>
   </main>
 
+  <script>
+    import '../scripts/draw';
+  </script>
+
   <Fragment set:html={`<style>${pickerCss}</style>`} />
 </BaseLayout>
 
 <style>
-  /* ---------- Hero: yellow, the page's one heavy rule at its base ---------- */
-  .hero { position: relative; padding-top: var(--s-10); padding-bottom: var(--s-10); }
-  .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--rule-heavy); background: var(--ink); }
-  .above { max-width: 62ch; }
-  .hero h1 { margin-top: var(--s-4); max-width: 24ch; font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(48px, 6vw, 72px); line-height: 0.96; letter-spacing: -0.005em; word-spacing: 0.06em; text-wrap: balance; }
-  .lede { margin-top: var(--s-6); font-size: 21px; line-height: 1.5; max-width: 52ch; }
+  /* ---------- Hero: yellow, Rik bottom right, the page's one heavy rule at its base ---------- */
+  .hero { position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--rule-heavy); background: var(--ink); z-index: 3; }
+  .hero > .wrap { position: relative; padding-top: var(--s-7); padding-bottom: var(--s-11); }
+  .copy { position: relative; z-index: 2; width: calc(8 / 13 * 100%); }
+  .above { font-size: 22px; line-height: 1.35; }
+  .hero h1 { margin-top: var(--s-5); font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(48px, 5.4vw, 84px); line-height: 0.94; letter-spacing: -0.005em; word-spacing: 0.06em; text-wrap: balance; }
+  .copy :global(.ten) { width: 150px; margin-top: var(--s-6); }
+  .lede { margin-top: var(--s-6); font-size: 21px; line-height: 1.45; max-width: 30em; }
   .who-id { margin-top: var(--s-6); display: flex; flex-direction: column; gap: var(--s-1); }
   .name { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 30px; line-height: 1; word-spacing: 0.06em; }
   .act { margin-top: var(--s-7); display: flex; }
   .hero .act { margin-top: var(--s-6); }
+  .me { position: absolute; z-index: 1; right: calc(-1 * var(--s-12)); bottom: 0; width: min(52%, 700px); pointer-events: none; }
+  .me img { width: 100%; height: auto; }
 
-  /* ---------- Page rhythm and type ---------- */
-  .lp { padding-bottom: var(--s-14); }
-  .sec { margin-top: var(--s-15); }
+  /* ---------- Shared type ---------- */
+  .lp a { text-decoration-thickness: 2px; }
   .h2 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(36px, 4.4vw, 56px); line-height: 1; letter-spacing: -0.005em; word-spacing: 0.06em; text-wrap: balance; }
-  .h3 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(30px, 3vw, 36px); line-height: 1; word-spacing: 0.06em; text-wrap: balance; margin-top: var(--s-12); }
-  .body > .txt, .close .txt, .who-text, .ask { font-size: 21px; line-height: 1.6; }
-  .body > .txt + *, .body > * + .txt { margin-top: var(--s-6); }
-  .ask { margin-top: var(--s-5); }
-  .body a { text-decoration-thickness: 2px; }
-  .who-text { font-size: 24px; line-height: 1.45; }
-  .q { font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 22px; line-height: 1.25; margin-top: var(--s-8); margin-bottom: var(--s-2); }
-  .q:first-child { margin-top: 0; }
+  .h2.big { font-size: clamp(42px, 6vw, 88px); line-height: 0.96; }
+  .h3 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(34px, 4vw, 56px); line-height: 1; word-spacing: 0.06em; text-wrap: balance; }
+  .lead { font-size: 22px; line-height: 1.5; }
 
-  /* ---------- The ten levers: three groups of names ---------- */
-  .levers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-7); margin-top: var(--s-7); margin-bottom: var(--s-7); }
-  .lv-name { font-weight: 600; margin-bottom: var(--s-2); }
-  .lp-proof { margin-top: var(--s-6); }
-  .lv-list li { font-family: var(--font-label); font-weight: 500; font-size: 19px; line-height: 1.25; padding-block: var(--s-1); }
+  /* ---------- The ten levers: the Reach drawing, pricing on yellow ---------- */
+  .ways { padding-block: var(--s-15) var(--s-14); }
+  .ways .g { align-items: end; }
+  .fan { margin-top: var(--s-10); }
+  .levers { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-7); margin-top: var(--s-10); }
+  .lv-name { font-size: 34px; margin-bottom: var(--s-3); }
+  .lv-list li { font-family: var(--font-label); font-weight: 500; font-size: 20px; line-height: 1.25; padding-block: var(--s-1); display: flex; gap: var(--s-3); }
+  .lv-list b { font-weight: 700; min-width: 1.3em; font-variant-numeric: tabular-nums; }
+  .lv-list .on span { background: var(--accent); box-shadow: 0 0 0 4px var(--accent); }
+  .after { margin-top: var(--s-10); font-size: 22px; line-height: 1.5; }
 
-  /* ---------- Exhibit 1: the refusal ---------- */
-  .transcript { margin-top: var(--s-9); }
-  .t-a { margin: var(--s-5) 0 var(--s-4); font-style: italic; font-size: 40px; line-height: 1.14; max-width: 22em; text-wrap: pretty; }
-  .refusals { margin-top: var(--s-10); display: flex; flex-direction: column; gap: var(--s-7); }
-  .ref-row { display: grid; grid-template-columns: 10rem minmax(0, 1fr); column-gap: var(--s-7); row-gap: var(--s-2); align-items: baseline; }
-  .ref-num { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 64px; line-height: 0.9; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
-  .ref-num span { font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 19px; }
-  .units { display: grid; grid-template-columns: repeat(20, 1fr); gap: 4px; max-width: 30rem; align-self: center; }
-  .u { aspect-ratio: 1; border: 1px solid var(--ink); }
-  .u.on { background: var(--ink); }
-  .ref-label { grid-column: 2; max-width: 52ch; }
+  /* ---------- Exhibit 1, on ink: the refusal ---------- */
+  .asked { padding-block: var(--s-15); }
+  .transcript { margin-top: var(--s-13); }
+  .t-q { font-size: 18px; max-width: 46em; }
+  .t-a { margin: var(--s-6) 0 var(--s-5); font-style: italic; font-size: clamp(34px, 4.8vw, 68px); line-height: 1.08; letter-spacing: -0.01em; max-width: 19em; text-wrap: balance; }
+  .refusals { margin-top: var(--s-14); display: flex; flex-direction: column; gap: var(--s-10); }
+  .ref-row { display: grid; grid-template-columns: 5fr 6fr; column-gap: var(--gut); row-gap: var(--s-3); align-items: center; }
+  .ref-num { font-family: var(--font-display); font-stretch: var(--stretch-display); font-weight: 800; font-size: 136px; line-height: 0.84; letter-spacing: -0.01em; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+  .ref-num span { font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 22px; letter-spacing: 0; }
+  .units { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; }
+  .u { aspect-ratio: 1; border: 1px solid var(--accent-2); }
+  .u.on { background: var(--paper); border-color: var(--paper); }
+  .ref-label { grid-column: 1; font-size: 19px; max-width: 26em; align-self: start; }
+  .ref-row .units { grid-row: 1 / span 2; grid-column: 2; }
+  .six { font-size: 19px; }
 
-  /* ---------- Exhibit 2: what the buyer reads ---------- */
-  .finds { margin-top: var(--s-7); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-9); row-gap: var(--s-8); }
-  .find-lead { font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 22px; line-height: 1.25; margin-bottom: var(--s-2); }
-  .find .txt { font-size: 19px; line-height: 1.5; }
+  /* ---------- Exhibits 2 and 3, on paper ---------- */
+  .found { padding-block: var(--s-15) var(--s-14); }
+  .finds { margin-top: var(--s-11); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-13); row-gap: var(--s-12); }
+  .find-lead { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 34px; line-height: 1.02; word-spacing: 0.06em; margin-bottom: var(--s-4); max-width: 15em; text-wrap: balance; }
+  .find .txt { font-size: 20px; line-height: 1.5; }
 
-  /* ---------- Exhibit 3: who gets named ---------- */
-  .cat-intro { margin-top: var(--s-5); font-size: 21px; line-height: 1.6; }
-  .cat-ui { margin-top: var(--s-7); margin-bottom: var(--s-7); }
+  .cat { margin-top: var(--s-15); }
+  .cat-intro { margin-top: var(--s-6); font-size: 22px; line-height: 1.5; }
+  .cat-ui { margin-top: var(--s-9); margin-bottom: var(--s-8); }
   .cat-picker { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0 var(--s-6); }
-  .cat-picker label { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
-  .cat-chart { display: none; margin-top: var(--s-6); }
-  .cat-chart figcaption { font-size: 19px; line-height: 1.5; max-width: 62ch; }
+  .cat-picker label { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 18px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+  .cat-chart { display: none; margin-top: var(--s-7); }
+  .cat-chart figcaption { font-size: 20px; line-height: 1.5; max-width: 62ch; }
   .cat-chart figcaption strong { font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 0.95em; }
-  .bars { margin-top: var(--s-5); max-width: 40rem; }
-  .bars li { display: grid; grid-template-columns: minmax(0, 1fr) 5.5ch; column-gap: var(--s-4); align-items: center; min-height: 24px; }
-  .bars .bar { display: block; height: 14px; width: calc(var(--v) * 100%); min-width: 4px; background: var(--ink); }
-  .bar-val { text-align: right; font-size: 15px; white-space: nowrap; }
+  .bars { margin-top: var(--s-6); max-width: 860px; }
+  .bars li { display: grid; grid-template-columns: minmax(0, 1fr) 5.5ch; column-gap: var(--s-4); align-items: center; min-height: 30px; }
+  .bars .bar { display: block; height: 20px; width: calc(var(--v) * 100%); min-width: 4px; background: var(--ink); }
+  .bar-val { text-align: right; font-size: 16px; white-space: nowrap; }
+  .close { margin-top: var(--s-12); }
+  .close .txt { font-family: var(--font-text); font-size: clamp(24px, 2.5vw, 34px); line-height: 1.3; letter-spacing: -0.004em; max-width: none; }
+  .source { margin-top: var(--s-7); }
 
-  .close { margin-top: var(--s-9); }
-  .source { margin-top: var(--s-6); }
+  /* ---------- The audit, beside its drawing ---------- */
+  .audit { padding-block: var(--s-12) var(--s-15); }
+  .audit .g { align-items: end; }
+  .audit .lead { margin-top: var(--s-9); max-width: 32em; }
+  .nest { padding-bottom: var(--s-2); }
 
-  /* ---------- The call form ---------- */
+  /* ---------- Who I am ---------- */
+  .who { padding-block: var(--s-15); align-items: center; }
+  .who-text { font-family: var(--font-text); font-size: clamp(26px, 2.7vw, 38px); line-height: 1.26; letter-spacing: -0.005em; text-wrap: pretty; }
+  .shot :global(img) { filter: grayscale(1); }
+
+  /* ---------- Questions, on yellow ---------- */
+  .qs { padding-block: var(--s-14) var(--s-15); }
+  .row { margin-top: var(--s-12); align-items: start; }
+  .q { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(32px, 3.6vw, 52px); line-height: 1; word-spacing: 0.06em; text-wrap: balance; }
+  .ans { font-size: 22px; line-height: 1.5; }
+
+  /* ---------- The call form, each field on a drawn line ---------- */
+  .talk { padding-block: var(--s-15); align-items: start; }
+  .ask { margin-top: var(--s-7); font-size: 24px; line-height: 1.45; max-width: 20em; }
   .note-form { display: flex; flex-direction: column; gap: var(--s-7); }
-  .field { display: flex; flex-direction: column; gap: var(--s-1); }
-  .field label { font-weight: 600; }
-  .field input, .field textarea { font-family: var(--font-text); font-size: 21px; line-height: 1.4; color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: var(--s-2) 0; min-height: 48px; resize: vertical; }
-  .field textarea { min-height: 5.5em; }
+  .field { display: flex; flex-direction: column; }
+  .field label { font-weight: 600; font-size: 18px; }
+  .field input, .field textarea {
+    font-family: var(--font-text); font-size: 23px; line-height: 1.4; color: var(--ink); background: transparent;
+    border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: var(--s-2) 0 var(--s-1); min-height: 50px; resize: vertical;
+    /* the field's straight edge is cut away: the line a reader sees is the hand-drawn one under it, which thickens on focus */
+    clip-path: inset(0 0 3px 0);
+  }
+  .field textarea { min-height: 5em; }
+  .ul { display: block; width: 100%; height: 12px; margin-top: -4px; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 3px; stroke-linecap: round; }
+  .ul path { vector-effect: non-scaling-stroke; }
+  .field:focus-within .ul { stroke-width: 7px; }
+  .field input:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; padding-inline: var(--s-3); }
   .hp-field { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .note-form .act { margin-top: 0; }
   .form-status { min-height: 1.4em; margin-top: calc(-1 * var(--s-3)); }
-  .alt-path a { text-decoration-thickness: 2px; }
   /* The Turnstile slot takes no room until Cloudflare needs the visitor and sets data-visible. */
   .cf-check:not([data-visible]) { position: absolute; width: 1px; height: 1px; overflow: hidden; }
 
+  /* short laptops keep the button above the fold */
+  @media (min-width: 760px) and (max-height: 820px) {
+    .copy :global(.ten) { display: none; }
+    .hero h1 { font-size: clamp(48px, 5vw, 72px); }
+  }
+  @media (max-width: 1199px) {
+    /* the fan's names get too small: the ten are a list in three groups */
+    .fan { display: none; }
+    .levers { display: grid; }
+    .ref-num { font-stretch: var(--stretch-head); font-size: clamp(72px, 9vw, 104px); line-height: 0.9; }
+  }
   @media (max-width: 1059px) {
+    .copy { width: 72%; }
+    .me { width: 50%; right: calc(-1 * var(--s-9)); }
+    .ways .g > .sp, .audit .g > .sp, .talk > .sp, .who > .sp { grid-column: 1 / -1; }
+    .ways .lead { margin-top: var(--s-7); }
     .finds { grid-template-columns: 1fr; }
     .ref-row { grid-template-columns: 1fr; }
-    .ref-label { grid-column: 1; }
+    .ref-row .units { grid-row: auto; grid-column: 1; max-width: 520px; margin-top: var(--s-4); }
+    .nest { width: 240px; margin-top: var(--s-10); }
+    .shot { width: 300px; margin-bottom: var(--s-9); }
+    .row > .sp { grid-column: 1 / -1; }
+    .ans { margin-top: var(--s-4); }
+    .note-form { margin-top: var(--s-10); }
   }
   @media (max-width: 759px) {
-    .hero { padding-top: var(--s-9); padding-bottom: var(--s-10); }
-    .lede, .body > .txt, .close .txt, .ask, .cat-intro { font-size: 19px; }
-    .who-text { font-size: 21px; }
+    .hero > .wrap { padding-top: var(--s-7); padding-bottom: 0; }
+    .copy { width: auto; }
+    .above { font-size: 19px; }
+    .hero h1 { font-size: clamp(42px, 12vw, 52px); margin-top: var(--s-4); }
+    .copy :global(.ten) { width: 132px; margin-top: var(--s-5); }
+    .lede { margin-top: var(--s-5); font-size: 19px; }
     .name { font-size: 28px; }
-    .sec { margin-top: var(--s-12); }
-    .sec > .h2, .sec > .sp > .h2 { margin-bottom: var(--s-5); }
-    .h3 { margin-top: var(--s-10); }
-    .levers { grid-template-columns: 1fr; row-gap: var(--s-5); }
-    .t-a { font-size: 28px; }
-    .ref-num { font-size: 56px; }
-    .field input, .field textarea { font-size: 19px; }
-    .note-form { margin-top: var(--s-7); }
+    .me { position: relative; right: auto; width: 64vw; margin-left: auto; margin-right: -10vw; margin-top: calc(-1 * var(--s-9)); }
+    .lead, .after, .ans, .cat-intro { font-size: 20px; }
+    .ways, .asked, .found, .who, .talk { padding-block: var(--s-13); }
+    .audit { padding-block: var(--s-8) var(--s-13); }
+    .qs { padding-block: var(--s-12) var(--s-13); }
+    .levers { grid-template-columns: 1fr; row-gap: var(--s-7); margin-top: var(--s-9); }
+    .after { margin-top: var(--s-9); }
+    .transcript { margin-top: var(--s-10); }
+    .refusals { margin-top: var(--s-11); gap: var(--s-9); }
+    .units { gap: 5px; }
+    .finds { margin-top: var(--s-9); row-gap: var(--s-10); }
+    .find-lead { font-size: 30px; }
+    .cat { margin-top: var(--s-13); }
+    .bars li { min-height: 24px; }
+    .bars .bar { height: 14px; }
+    .row { margin-top: var(--s-10); }
+    .ask { font-size: 21px; margin-top: var(--s-5); }
+    .field input, .field textarea { font-size: 21px; }
   }
 </style>
 

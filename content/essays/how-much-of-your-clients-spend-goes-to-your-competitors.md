@@ -3,6 +3,7 @@ title: "How much of your clients’ spend goes to your competitors?"
 description: "Most owner-led firms sell a client two of the six things they offer and never count the other four. Here’s how to count them in an afternoon, and why that money is funding your competition."
 date: 2026-09-16
 draft: false
+lever: 1
 ---
 
 In most owner-led firms I work with, a good part of it, because clients buy only some of what the firm offers and nobody has counted the rest. You can find out in an afternoon. List your largest clients and what each bought from you last year, then write down the services you offer that they buy from someone else. That second list is your answer.

@@ -1,0 +1,108 @@
+---
+// Work with me: what an owner finishes with, drawn as the two documents. The yellow sheet is the findings; the paper sheet
+// is the building plan, and its four headings are the four things the master's paragraph says the plan names
+// (content/pages/work-with-me.md): the first lever to pull, the result we expect, an owner and a date for every action,
+// the figures we'll watch. The sheets follow the system's A4 pages (system/a4): running tally, title, 1px rules.
+// Nothing on either sheet is a finding: the lines are strokes, and the chart has its first bar only, because the
+// figures are watched from the day the plan starts.
+import tally from '../../data/tally.json';
+import { line, stroke, block, box } from '../levers/draw';
+
+let sd = 1200;
+const nx = () => (sd += 7);
+const txt = (x: number, y: number, w: number) => line(x, y, x + w, y + 0.5, nx(), Math.max(2, Math.round(w / 70)), 1.1);
+
+// the plan sheet, 400 x 566
+const X = 34, W = 332;
+const lever = { block: block(X, X + 150, 150, 182, nx(), 1.2), lines: [txt(X + 164, 160, 150), txt(X + 164, 174, 96)] };
+const result = [txt(X, 246, W), txt(X, 262, 210)];
+const rows = [0, 1, 2, 3].map((i) => {
+  const y = 330 + i * 30;
+  return { act: txt(X, y, [176, 150, 188, 132][i]), who: box(X + 214, y - 8, 14, nx(), 1, 0.6), whoLine: txt(X + 236, y, 34), date: txt(X + 290, y, 42) };
+});
+const base = 520;
+const chart = {
+  axis: line(X, base, X + W, base - 0.5, nx(), 5, 0.8),
+  first: block(X + 8, X + 44, base - 46, base, nx(), 1.2),
+  rest: [1, 2, 3, 4, 5].map((i) => box(X + 8 + i * 54, base - 46, 36, nx(), 1.5, 0.8)),
+};
+const alt = 'Two documents, drawn. The first, on yellow, is titled Findings. The second, on paper, is titled Building plan, and it has four parts: the first lever to pull, the result we expect, an owner and a date for every action, and the figures we’ll watch.';
+---
+
+<section class="plan on-ink" aria-label="What you finish with">
+  <div class="wrap g">
+    <p class="sp say" style="--a:1;--n:5">Whichever you choose, you finish with my findings and a building plan for your firm’s growth. In the plan we name the first lever to pull and the result we expect, an owner and a date for every action, and the figures we’ll watch. The plan is yours, and your team can run it without me.</p>
+
+    <div class="sp docs" style="--a:7;--n:7" data-draw>
+      <svg viewBox="0 0 640 640" preserveAspectRatio="xMaxYMid slice" role="img" aria-label={alt}>
+        <g class="sheet cover" transform="translate(6 96) rotate(-5)">
+          <rect class="yl" width="340" height="481" />
+          <g class="tl" transform="translate(30 150) scale(0.5)">{tally.paths.map((d) => <path d={d} />)}</g>
+          <text class="t-title" x="30" y="322">Findings</text>
+          <path class="ln" d={txt(30, 428, 150)} />
+          <path class="ln" d={txt(30, 442, 104)} />
+        </g>
+        <g class="sheet page" transform="translate(228 12) rotate(2.5)">
+          <rect class="pp" width="400" height="566" />
+          <g class="tl sm" transform="translate(318 26) scale(0.14)">{tally.paths.map((d) => <path d={d} />)}</g>
+          <text class="t-title" x={X} y="92">Building plan</text>
+          <path class="rule" d={`M${X} 112 H${X + W}`} />
+
+          <text class="t-h" x={X} y="140">The first lever to pull</text>
+          <path class="yl" d={lever.block} />
+          {lever.lines.map((d) => <path class="ln" d={d} />)}
+
+          <text class="t-h" x={X} y="226">The result we expect</text>
+          {result.map((d) => <path class="ln" d={d} />)}
+
+          <text class="t-h" x={X} y="304">An owner and a date for every action</text>
+          {rows.map((r) => <><path class="ln" d={r.act} /><path class="bx" d={r.who} /><path class="ln" d={r.whoLine} /><path class="ln" d={r.date} /></>)}
+
+          <text class="t-h" x={X} y="456">The figures we’ll watch</text>
+          <path class="bx" d={chart.axis} />
+          <path class="k" d={chart.first} />
+          {chart.rest.map((d) => <path class="bx gy" d={d} />)}
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<style>
+  .plan { padding-block: var(--s-14); overflow: hidden; }
+  .plan .g { align-items: center; }
+  .say { font-family: var(--font-text); font-size: clamp(24px, 2.3vw, 32px); line-height: 1.34; letter-spacing: -0.003em; text-wrap: pretty; }
+  .docs svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .yl { fill: var(--accent); }
+  .pp { fill: var(--paper); }
+  .k { fill: var(--ink); }
+  .tl path { fill: none; stroke: var(--ink); stroke-width: 9px; stroke-linecap: round; }
+  .tl.sm path { stroke-width: 18px; }
+  .ln { fill: none; stroke: var(--ink); stroke-width: 3.2px; stroke-linecap: round; opacity: 0.82; }
+  .bx { fill: none; stroke: var(--ink); stroke-width: 1.6px; stroke-linecap: square; }
+  .gy { stroke: var(--accent-2); }
+  .rule { stroke: var(--ink); stroke-width: 1px; }
+  text { fill: var(--ink); font-family: var(--font-label); font-variant-numeric: lining-nums; }
+  .t-title { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 44px; letter-spacing: -0.005em; word-spacing: 0.06em; }
+  .t-h { font-stretch: 100%; font-weight: 600; font-size: 15px; }
+
+  /* the two sheets are put down once, the findings first; src/scripts/draw.ts marks the block .pre, then swaps that for .in */
+  @media (prefers-reduced-motion: no-preference) {
+    .docs:global(.pre) .sheet { opacity: 0; }
+    .docs:global(.in) .sheet { animation: put 1ms steps(1, end) backwards; animation-delay: 120ms; }
+    .docs:global(.in) .page { animation-delay: 420ms; }
+  }
+  @keyframes put { from { opacity: 0; } }
+
+  @media (max-width: 1059px) {
+    .plan .g > .say, .plan .g > .docs { grid-column: 1 / -1; }
+    .docs { margin-top: var(--s-11); max-width: 620px; }
+  }
+  @media (max-width: 759px) {
+    .plan { padding-block: var(--s-13); }
+    .say { font-size: 23px; }
+    /* on a phone the plan fills the width, and the findings run off the left edge */
+    .docs { margin-top: var(--s-9); }
+    .docs svg { width: calc(100% + var(--m)); margin-left: calc(-1 * var(--m)); aspect-ratio: 440 / 640; overflow: hidden; }
+  }
+</style>

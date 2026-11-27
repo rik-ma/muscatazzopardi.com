@@ -1,0 +1,30 @@
+---
+// The audit's three depths as nested squares, in the Table's hand. The ink square is the firm (the inside), the square
+// round it is the market, and the outer square is the clients. Whatever a depth looks at is on yellow; what it leaves
+// out stays a grey outline, so the three drawings are the same size and read as one that grows.
+// Names and order: content/pages/work-with-me.md. Decorative unless `label` is given.
+import { block, box } from '../levers/draw';
+
+interface Props { depth: 1 | 2 | 3; label?: string; class?: string }
+const { depth, label, class: cls } = Astro.props;
+const sd = 40 + depth * 30;
+const outer = { x: 0, s: 300 }, mid = { x: 58, s: 184 }, core = { x: 112, s: 76 };
+const fill = (r: { x: number; s: number }, seed: number) => block(r.x + 2, r.x + r.s - 2, r.x + 2, r.x + r.s - 2, seed, 1.6);
+---
+
+<svg class:list={['nest', cls]} viewBox="-8 -8 316 316" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  {depth >= 3 && <path class="y" d={fill(outer, sd)} />}
+  <path class:list={['s', { g: depth < 3 }]} d={box(outer.x, outer.x, outer.s, sd + 1, 5, 2.4)} />
+  {depth >= 2 && <path class="y" d={fill(mid, sd + 7)} />}
+  <path class:list={['s', { g: depth < 2 }]} d={box(mid.x, mid.x, mid.s, sd + 8, 4, 2)} />
+  <path class="k" d={block(core.x, core.x + core.s, core.x, core.x + core.s, sd + 15, 2)} />
+</svg>
+
+<style>
+  .nest { display: block; width: 100%; height: auto; overflow: visible; }
+  .s { fill: none; stroke: var(--ink); stroke-width: 3px; stroke-linecap: square; vector-effect: non-scaling-stroke; }
+  .s.g { stroke: var(--accent-2); stroke-width: 2px; }
+  .k { fill: var(--ink); }
+  .y { fill: var(--accent); }
+  :global(.on-yellow) .y { fill: var(--paper); }
+</style>

@@ -1,0 +1,27 @@
+---
+// About: Switch's four-day week as a drawn fact, in the Table's squares. Five days, four worked in ink, Friday left open.
+// (Friday is the day off: content/essays/kindness.md.) Decorative: the paragraph beside it says "on a four-day week".
+import { block, box } from '../levers/draw';
+
+const S = 64, P = 84;
+const days = ['M', 'T', 'W', 'T', 'F'].map((d, i) => {
+  const x = i * P + 6, sd = 1700 + i * 11;
+  return { d, x: x + S / 2, on: i < 4, k: block(x - 1, x + S + 1, 5, 6 + S + 1, sd, 2), s: box(x, 6, S, sd + 3, 3, 1.6) };
+});
+---
+
+<svg class="week" viewBox={`0 0 ${5 * P - 8} 112`} role="img" aria-label="Five squares for the days of the week. Monday to Thursday are solid. Friday is an empty outline.">
+  {days.map((d) => (
+    <>
+      <path class={d.on ? 'k' : 's'} d={d.on ? d.k : d.s} />
+      <text x={d.x} y="104" text-anchor="middle" aria-hidden="true">{d.d}</text>
+    </>
+  ))}
+</svg>
+
+<style>
+  .week { display: block; width: 100%; height: auto; overflow: visible; }
+  .k { fill: var(--ink); }
+  .s { fill: none; stroke: var(--ink); stroke-width: 3px; stroke-linecap: square; vector-effect: non-scaling-stroke; }
+  text { font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 18px; fill: var(--ink); }
+</style>

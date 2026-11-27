@@ -10,30 +10,38 @@ const qa = [
     a: 'I can’t guarantee results. I never tie clients down to long-term commitments, though, so I have to prove my worth every single month. We write down the result we expect from each lever before we start, and every month you’ll know what’s done and what’s late.',
   },
 ];
+// FAQPage: the same two questions and answers, word for word.
+const faq = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: qa.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })),
+};
 ---
 
-<section class="qs" aria-labelledby="qs-h">
+<section class="qs on-yellow" aria-labelledby="qs-h">
   <div class="wrap">
     <h2 id="qs-h" class="h head">Questions owners ask</h2>
     <dl class="list">
       {qa.map((x) => (
         <div class="g row">
-          <dt class="h q sp" style="--a:1;--n:6">{x.q}</dt>
+          <dt class="h q sp" style="--a:1;--n:5">{x.q}</dt>
           <dd class="txt a sp" style="--a:7;--n:6">{x.a}</dd>
         </div>
       ))}
     </dl>
   </div>
+  <script type="application/ld+json" set:html={JSON.stringify(faq)} />
 </section>
 
 <style>
   .qs { padding-block: var(--s-14); }
-  .head { font-size: clamp(36px, 4.6vw, 64px); }
-  .list { margin-top: var(--s-10); }
+  .head { font-size: clamp(44px, 6.4vw, 92px); }
+  .list { margin-top: var(--s-12); }
   .row { align-items: start; }
   .row + .row { margin-top: var(--s-10); }
-  .q { font-size: clamp(28px, 2.8vw, 38px); line-height: 1.02; }
-  .a { font-size: 20px; line-height: 1.5; }
+  .q { font-size: clamp(32px, 3.6vw, 52px); line-height: 1; }
+  .a { font-size: 22px; line-height: 1.5; }
+  .row + .row { margin-top: var(--s-12); }
   @media (max-width: 1059px) { .a { margin-top: var(--s-4); } }
-  @media (max-width: 759px) { .qs { padding-block: var(--s-11); } .row + .row { margin-top: var(--s-9); } }
+  @media (max-width: 759px) { .qs { padding-block: var(--s-12); } .list { margin-top: var(--s-9); } .row + .row { margin-top: var(--s-10); } .a { font-size: 20px; } }
 </style>

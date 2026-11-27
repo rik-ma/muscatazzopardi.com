@@ -2,18 +2,22 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleLayout from '../../components/ArticleLayout.astro';
-import TextLink from '../../components/TextLink.astro';
+import ArticleClose from '../../components/ArticleClose.astro';
+import { related } from '../../data/related';
 import { PERSON_ID } from '../../data/person';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('playbooks', ({ data }) => !data.draft);
-  return entries.map((entry) => ({
+  // newest first, as on the index; "next" is the next one down the list, and the last one hands back to the first
+  const entries = (await getCollection('playbooks', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id),
+  );
+  return entries.map((entry, i) => ({
     params: { slug: entry.id },
-    props: { entry },
+    props: { entry, next: entries.length > 1 ? entries[(i + 1) % entries.length] : null },
   }));
 }
 
-const { entry } = Astro.props;
+const { entry, next } = Astro.props;
 const { Content } = await render(entry);
 
 const fullTitle = `${entry.data.title} | Richard Muscat Azzopardi`;
@@ -35,13 +39,14 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
   contained={false}
 >
   <main id="main">
-    <ArticleLayout title={entry.data.title} author="Richard Muscat Azzopardi" date={isoDate} dateText={dateText} meta={`${minutes} min read`}>
+    <ArticleLayout title={entry.data.title} author="Richard Muscat Azzopardi" date={isoDate} dateText={dateText} meta={`${minutes} min read`} rel={related(entry.data)}>
       <Content />
     </ArticleLayout>
 
-    <div class="wrap back">
-      <TextLink href="/playbooks">Playbooks</TextLink>
-    </div>
+    <ArticleClose
+      index={{ href: '/playbooks', label: 'More playbooks' }}
+      next={next && { href: `/playbooks/${next.id}`, title: next.data.title, description: next.data.description, rel: related(next.data) }}
+    />
   </main>
 
   <script type="application/ld+json" set:html={JSON.stringify({
@@ -56,7 +61,3 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
     author: { '@id': PERSON_ID },
   })} />
 </BaseLayout>
-
-<style>
-  .back { padding-bottom: var(--s-12); }
-</style>

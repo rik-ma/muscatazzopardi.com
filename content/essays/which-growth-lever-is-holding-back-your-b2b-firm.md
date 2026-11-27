@@ -3,6 +3,7 @@ title: "Which growth lever is holding back your B2B firm? Marketing is one of te
 description: "There are ten ways an owner-led firm grows. Most owners work one or two, usually the ones they enjoy. Here are all ten, and how to tell which one your firm has left alone."
 date: 2026-10-14
 draft: false
+related: all
 ---
 
 Usually one you haven't looked at, and in my experience it's rarely marketing. An owner-led firm can grow in ten ways. Most owners work one or two of them, usually the ones they enjoy, and leave the others alone. The lever holding a firm back is most often one of the three closest to home: what existing clients buy, what the firm charges, and the clients and quotes that went quiet.

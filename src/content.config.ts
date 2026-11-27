@@ -9,6 +9,10 @@ const entrySchema = z.object({
   /** Optional last-changed date: dateModified in the JSON-LD. Falls back to date. */
   updated: z.coerce.date().optional(),
   draft: z.boolean().default(false),
+  /** The growth lever this piece is about (1 to 10, as numbered in src/data/levers.ts). Shown as its mark, linked to /growth-levers. */
+  lever: z.number().int().min(1).max(10).optional(),
+  /** For a piece that is not about one lever: all ten, the foundation, one of the four cross-cutters, or Switch's four-day week. See src/data/related.ts. */
+  related: z.enum(['all', 'foundation', 'position-and-reputation', 'selling', 'delivery-capacity', 'retention', 'four-day-week']).optional(),
 });
 
 // Content lives in the top-level ./content folder so it's easy to edit

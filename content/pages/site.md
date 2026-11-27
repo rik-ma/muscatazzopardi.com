@@ -72,8 +72,16 @@ Writing index title: Writing | Richard Muscat Azzopardi
 Writing index description: Essays by Richard Muscat Azzopardi on growth, commoditization and running a business with kindness.
 Playbooks index title: Playbooks | Richard Muscat Azzopardi
 Playbooks index description: Free, practical guides you can run on your own business.
+Playbooks index line under the title: the same sentence as its description.
 
 ## Notes
 
 - Ask Claude before you rename a nav word. Each one is also the name of a route.
 - Each page's browser title and search description are at the top of that page's own file in this folder.
+
+## End of an essay or playbook (on yellow, after the text)
+
+Invitation (the closing sentence of About, reused): If any of that sounds like the start of a conversation, [I'd like to hear from you](/contact).
+Line above the next piece: Read this one next.
+Link under an essay: More essays
+Link under a playbook: More playbooks

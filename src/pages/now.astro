@@ -1,7 +1,16 @@
 ---
-// Copy master: content/pages/now.md. Update the month in the line under the title when the page changes.
+// Copy master: content/pages/now.md. Update the month in the dated line when the page changes.
+// A page from a yellow pad: the date at the top, a hand-drawn margin line down the sheet, each entry's lead-in
+// (Work. / Thinking about. / Life.) hanging in the margin and its note to the right of the line.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHead from '../components/PageHead.astro';
+import { line } from '../components/levers/draw';
+
+const margin = [line(4, 0, 5, 1000, 2401, 14, 1.4), line(13, 0, 12, 1000, 2402, 14, 1.4)];
+const notes = [
+  { lead: 'Work.', text: 'Working on Switch with Ed, and helping other clients grow their firms. I’m also finding time to help my wife Sarah grow her business, and to mentor.' },
+  { lead: 'Thinking about.', text: 'AI. How AI can speed up the menial work we do on a daily basis to free us up to do far more thinking. And about how AI changes what buyers see before they ever speak to a company, and what that does to trust.' },
+  { lead: 'Life.', text: 'Renovating a 400-year-old farmhouse in Gozo, slowly. Running and hiking (or heading to the beach in summer) whenever I can, which in Gozo is most of the time. Both the farmhouse and the running are teaching me the same lesson about patience, which I resent.' },
+];
 ---
 
 <BaseLayout
@@ -9,24 +18,49 @@ import PageHead from '../components/PageHead.astro';
   description="What Richard Muscat Azzopardi is working on and thinking about at the moment."
   contained={false}
 >
-  <main id="main" class="wrap">
-    <PageHead title="Now">
-      <p class="lab soft">Updated November 2026</p>
-    </PageHead>
-    <section class="g">
-      <div class="sp body" style="--a:1;--n:8">
-        <p><strong>Work.</strong> Working on Switch with Ed, and helping other clients grow their firms. I’m also finding time to help my wife Sarah grow her business, and to mentor.</p>
-        <p><strong>Thinking about.</strong> AI. How AI can speed up the menial work we do on a daily basis to free us up to do far more thinking. And about how AI changes what buyers see before they ever speak to a company, and what that does to trust.</p>
-        <p><strong>Life.</strong> Renovating a 400-year-old farmhouse in Gozo, slowly. Running and hiking (or heading to the beach in summer) whenever I can, which in Gozo is most of the time. Both the farmhouse and the running are teaching me the same lesson about patience, which I resent.</p>
-      </div>
-    </section>
+  <main id="main" class="pad on-yellow">
+      <header class="top wrap">
+        <h1>Now</h1>
+        <p class="h dated">Updated November 2026</p>
+      </header>
+      <section class="wrap" aria-label="Notes"><div class="sheet">
+        <svg class="rule" viewBox="0 0 18 1000" preserveAspectRatio="none" aria-hidden="true">{margin.map((d) => <path d={d} />)}</svg>
+        {notes.map((n) => (
+          <p class="note"><strong class="h lead">{n.lead}</strong> <span class="txt">{n.text}</span></p>
+        ))}
+      </div></section>
   </main>
 </BaseLayout>
 
 <style>
-  main { padding-bottom: var(--s-14); }
-  .body p { font-size: 21px; line-height: 1.6; max-width: 62ch; }
-  .body p + p { margin-top: var(--s-6); }
-  .body strong { font-family: var(--font-label); font-weight: 600; font-size: 0.9em; }
-  @media (max-width: 759px) { .body p { font-size: 19px; } }
+  .pad { padding-block: var(--s-12) var(--s-15); }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-7); }
+  h1 { font-family: var(--font-display); font-stretch: var(--stretch-display); font-weight: 800; font-size: clamp(128px, 17vw, 240px); line-height: 0.8; letter-spacing: -0.012em; margin-left: -0.04em; }
+  .dated { font-size: clamp(28px, 2.6vw, 36px); line-height: 1; text-align: right; padding-bottom: var(--s-2); }
+
+  /* the sheet: a margin of three columns, the drawn line, then the notes */
+  .sheet { position: relative; margin-top: var(--s-13); --gutter: calc(3 / 13 * 100% + var(--s-5)); padding-block: var(--s-8) var(--s-9); }
+  .rule { position: absolute; top: 0; bottom: 0; left: calc(var(--gutter) - var(--s-8)); width: 18px; height: 100%; display: block; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2.6px; stroke-linecap: round; }
+  .rule path { vector-effect: non-scaling-stroke; }
+  .note { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); align-items: baseline; }
+  .note + .note { margin-top: var(--s-12); }
+  .lead { font-size: 40px; line-height: 1; padding-right: var(--s-11); }
+  .note .txt { font-size: 26px; line-height: 1.45; letter-spacing: -0.003em; max-width: 27em; }
+
+  @media (max-width: 1059px) {
+    .sheet { --gutter: var(--s-9); }
+    .rule { left: 0; }
+    .note { display: block; padding-left: var(--gutter); }
+    .lead { display: block; padding-right: 0; margin-bottom: var(--s-3); }
+  }
+  @media (max-width: 759px) {
+    .pad { padding-block: var(--s-9) var(--s-13); }
+    .top { flex-direction: column; align-items: flex-start; gap: var(--s-5); }
+    h1 { font-size: 128px; }
+    .dated { font-size: 28px; text-align: left; padding-bottom: 0; }
+    .sheet { margin-top: var(--s-10); --gutter: var(--s-8); padding-block: var(--s-5) var(--s-6); }
+    .note + .note { margin-top: var(--s-10); }
+    .lead { font-size: 32px; }
+    .note .txt { font-size: 21px; }
+  }
 </style>

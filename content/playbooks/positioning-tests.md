@@ -3,6 +3,7 @@ title: "Four tests for a positioning claim"
 description: "Four quick tests for whether a positioning claim says anything at all: the opposite test, the stopwatch test, Lafley and Martin’s reverse question, and the sameness scan. Free to steal, sources credited."
 date: 2026-07-05
 draft: false
+related: position-and-reputation
 ---
 
 Most positioning claims are compliments a firm pays itself. "Trusted advisor." "Quality without compromise." "Results-driven." Table stakes, wearing a suit. Below are the four tests I run on any positioning claim before I let it near a homepage or a proposal. I use them at Switch, I use them with the CEOs in my Vistage group, and I run them on my own copy, where they hurt most. Two are borrowed and credited, two I've assembled from years of workshops. All four are free to steal.

@@ -1,42 +1,78 @@
 ---
 // The three audit depths: names and timings, no prices. Copy master: content/pages/work-with-me.md, "The Growth Levers Audit".
+// Each depth has the same drawing with one more square looked at (Nest.astro), and its weeks counted in unit squares on a row
+// of six: a solid square is a week, an outlined one is the week it may run into ("four to five"), a grey one is a week it doesn't need.
+import Nest from './Nest.astro';
+import { block, box } from '../levers/draw';
+
 const depths = [
   {
     name: 'From the inside.',
     time: 'About three weeks.',
+    weeks: [3, 3],
     text: 'With your finance lead I go through every quote and everything you billed: who you quoted, what you won, and what your largest clients buy from someone else. Your leaders work through the questions on each lever, and I interview you and up to three of them.',
+    alt: 'Three squares, one inside the other. The smallest, your firm, is solid. The two round it are left as outlines.',
   },
   {
     name: 'From the inside and the market.',
     time: 'Four to five weeks.',
+    weeks: [4, 5],
     text: 'I do all of that, then I put your firm next to its main competitors the way a buyer would, and I go through your last twenty deals, the ones you won and the ones you lost. Most owners choose this one.',
+    alt: 'The same three squares. The one round your firm, the market, is now filled in.',
   },
   {
     name: 'From the inside, the market and the clients.',
     time: 'Five to six weeks.',
+    weeks: [5, 6],
     text: 'I also talk to eight to twelve of your clients, former clients and buyers who chose someone else, and I spend a day or two with your team in person.',
+    alt: 'The same three squares, all filled in: your firm, the market and the clients.',
   },
 ];
+const S = 32, P = 44, MAX = 6;
+const weeks = (lo: number, hi: number, seed: number) => Array.from({ length: MAX }, (_, i) => {
+  const x = i * P + 4, sd = 700 + seed * 60 + i * 7;
+  return i < lo ? { c: 'k', d: block(x - 1, x + S + 1, 3, 4 + S + 1, sd, 1.4) } : { c: i < hi ? 's' : 's g', d: box(x, 4, S, sd) };
+});
 ---
 
 <ol class="depths">
-  {depths.map((d) => (
-    <li class="g dp">
-      <h3 class="h nm sp" style="--a:1;--n:6">{d.name}</h3>
-      <div class="sp txt tx" style="--a:7;--n:6">
+  {depths.map((d, i) => (
+    <li class="dp">
+      <h3 class="h nm">{d.name}</h3>
+      <Nest depth={(i + 1) as 1 | 2 | 3} label={d.alt} class="pic" />
+      <div class="say">
+        <svg class="wk" viewBox={`0 0 ${MAX * P - 4} 40`} aria-hidden="true">{weeks(d.weeks[0], d.weeks[1], i).map((w) => <path class={w.c} d={w.d} />)}</svg>
         <p class="time">{d.time}</p>
-        <p>{d.text}</p>
+        <p class="txt tx">{d.text}</p>
       </div>
     </li>
   ))}
 </ol>
 
 <style>
-  .dp { align-items: start; }
-  .dp + .dp { margin-top: var(--s-10); }
-  .nm { font-size: clamp(32px, 3.4vw, 46px); line-height: 1; }
-  .tx { font-size: 20px; line-height: 1.5; }
-  .time { font-family: var(--font-label); font-weight: 600; font-size: 20px; line-height: 1.3; margin-bottom: var(--s-2); }
-  @media (max-width: 1059px) { .tx { margin-top: var(--s-4); } }
-  @media (max-width: 759px) { .dp + .dp { margin-top: var(--s-9); } }
+  /* three columns on one set of rows, so the names end on one line and the drawings start on one line */
+  .depths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto auto; column-gap: var(--s-11); }
+  .dp { min-width: 0; display: grid; grid-template-rows: subgrid; grid-row: span 3; }
+  .nm { font-size: clamp(30px, 2.9vw, 42px); line-height: 1; align-self: end; max-width: 9em; }
+  .dp :global(.pic) { width: min(100%, 300px); margin-top: var(--s-6); }
+  .say { margin-top: var(--s-8); }
+  .wk { display: block; width: 216px; max-width: 100%; height: auto; overflow: visible; }
+  .wk .s { fill: none; stroke: var(--ink); stroke-width: 2.6px; stroke-linecap: square; vector-effect: non-scaling-stroke; }
+  .wk .g { stroke: var(--accent-2); stroke-width: 1.8px; }
+  .wk .k { fill: var(--ink); }
+  .time { margin-top: var(--s-3); font-family: var(--font-label); font-weight: 600; font-size: 20px; line-height: 1.3; }
+  .tx { margin-top: var(--s-4); font-size: 19px; line-height: 1.5; }
+  @media (max-width: 1059px) {
+    .depths { grid-template-columns: 1fr; grid-template-rows: none; row-gap: var(--s-13); }
+    .dp { grid-template-rows: none; grid-row: auto; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--s-8); align-items: start; }
+    .nm { grid-column: 1 / -1; align-self: start; max-width: none; }
+    .dp :global(.pic) { margin-top: var(--s-6); }
+    .say { margin-top: var(--s-6); }
+  }
+  @media (max-width: 759px) {
+    .depths { row-gap: var(--s-12); }
+    .dp { display: block; }
+    .dp :global(.pic) { width: 168px; margin-top: var(--s-5); }
+    .nm { font-size: 32px; }
+  }
 </style>
