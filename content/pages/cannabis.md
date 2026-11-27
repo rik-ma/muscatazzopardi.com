@@ -27,9 +27,9 @@ Most ad platforms restrict you, and your customers squeeze every quote while the
 Richard Muscat Azzopardi
 Fractional Chief Growth Officer
 
-## Primary button
+## Primary button (links to #talk)
 
-Ask for a 30-minute call → #talk
+Ask for a 30-minute call
 
 ## Section: Ten ways a supplier grows
 
@@ -47,11 +47,11 @@ Heading: I asked four AI tools about suppliers like you.
 
 [Exhibit 3, keep: "Who gets named in your category", the category picker and charts, companies unnamed, with this line: "I've left the companies unnamed here. Ask me when we talk and I'll tell you whether yours came up, and which companies the tools named instead."]
 
-Method line (keep, small): Ten supplier questions and six head-to-head comparisons, put to four AI tools twice each from the US on 21 and 22 November 2026, plus the ten supplier questions reworded without "cannabis" for Gemini. A small test of the market.
-
 Closing paragraph for the exhibit:
 
 Banks and ad platforms flag "cannabis", your buyers search with it, and Gemini refuses most questions that contain it. What you call yourself and which category you claim are decisions about your growth, and I make them with the owners in the audit.
+
+Method line (keep, small): Ten supplier questions and six head-to-head comparisons, put to four AI tools twice each from the US on 21 and 22 November 2026, plus the ten supplier questions reworded without "cannabis" for Gemini. A small test of the market.
 
 ## Section: The Growth Levers Audit
 

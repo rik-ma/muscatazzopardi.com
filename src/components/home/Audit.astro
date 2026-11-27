@@ -1,16 +1,16 @@
 ---
 // Home: the offer. Copy master: content/pages/home.md, "Section: the audit".
-// The drawing is the audit as one line, in the tally's hand: the three places I look, the weeks each takes (names and
-// weeks from content/pages/work-with-me.md), the building plan on yellow, then a dotted line for staying on.
+// The drawing is the audit as one line, in the tally's hand: the three places I look, and the week by which each is done (names and
+// weeks from content/pages/work-with-me.md; they are points on one line, not three phases that add up), the building plan on yellow, then a dotted line for staying on.
 // The line runs left to right on wide screens and top to bottom on a phone.
 import Button from '../Button.astro';
 import { line, stroke } from './hand';
 
 // weeks from the Work with me master: about three; four to five; five to six. Each part ends at the middle of its range.
 const parts = [
-  { name: 'The inside', weeks: 'About three weeks', end: 3 },
-  { name: 'The market', weeks: 'Four to five weeks', end: 4.5 },
-  { name: 'The clients', weeks: 'Five to six weeks', end: 5.5 },
+  { name: 'The inside', weeks: 'By week 3', end: 3 },
+  { name: 'The market', weeks: 'By week 4 or 5', end: 4.5 },
+  { name: 'The clients', weeks: 'By week 5 or 6', end: 5.5 },
 ];
 const TOTAL = parts[parts.length - 1].end;
 const cols = parts.map((p, i) => `${p.end - (i ? parts[i - 1].end : 0)}fr`).join(' ');
@@ -26,7 +26,9 @@ const dotsDown = line(30, 0, 29, 1000, 76, 3, 2);
   <div class="wrap">
     <h2 id="audit-h" class="h head">Start with a Growth Levers Audit and a building plan.</h2>
 
-    <div class="tl" data-draw role="img" aria-label="The audit drawn as one line: the inside, about three weeks; the market, four to five weeks; the clients, five to six weeks; then the building plan, and a dotted line marked I can stay on.">
+    <p class="pick txt">You choose how far I look.</p>
+
+    <div class="tl" data-draw role="img" aria-label="One line for the audit. I finish the inside by week 3, the market by week 4 or 5 and the clients by week 5 or 6. You then have the building plan, and a dotted line shows that I can stay on.">
       <div class="track" style={`--cols:${cols}`} aria-hidden="true">
         <svg class="ln across" viewBox="0 0 1000 60" preserveAspectRatio="none">{across.map((d) => <path d={d} />)}</svg>
         <svg class="ln down" viewBox="0 0 60 1000" preserveAspectRatio="none">{down.map((d) => <path d={d} />)}</svg>
@@ -61,7 +63,8 @@ const dotsDown = line(30, 0, 29, 1000, 76, 3, 2);
   .body { font-size: 22px; line-height: 1.5; }
   .act { justify-self: end; }
 
-  .tl { margin-top: var(--s-14); display: flex; align-items: stretch; }
+  .pick { margin-top: var(--s-8); font-size: 24px; line-height: 1.4; }
+  .tl { margin-top: var(--s-9); display: flex; align-items: stretch; }
   .ln { position: absolute; display: block; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
   .ln path { vector-effect: non-scaling-stroke; }
   .ln.down { display: none; }
@@ -89,7 +92,7 @@ const dotsDown = line(30, 0, 29, 1000, 76, 3, 2);
   }
 
   @media (max-width: 1199px) {
-    .tl { flex-direction: column; margin-top: var(--s-11); }
+    .tl { flex-direction: column; margin-top: var(--s-8); }
     .ln.across { display: none; }
     .ln.down { display: block; left: 0; top: 0; width: 60px; height: 100%; }
     .track { flex: none; height: 380px; grid-template-columns: none; grid-template-rows: var(--cols); }
@@ -106,7 +109,7 @@ const dotsDown = line(30, 0, 29, 1000, 76, 3, 2);
   /* between the phone and the wide screen the line stands beside the paragraph */
   @media (min-width: 760px) and (max-width: 1199px) {
     .audit > .wrap { display: grid; grid-template-columns: 5fr 7fr; column-gap: var(--s-9); align-items: end; }
-    .head { grid-column: 1 / -1; }
+    .head, .pick { grid-column: 1 / -1; }
     .foot { display: block; }
   }
   @media (max-width: 1199px) and (prefers-reduced-motion: no-preference) {

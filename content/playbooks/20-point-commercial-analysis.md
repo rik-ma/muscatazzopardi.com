@@ -5,7 +5,7 @@ date: 2026-07-05
 draft: true  # pulled from public site July 2026 — Switch IP, not a Rik giveaway (Richard's call)
 ---
 
-This is the diagnostic I run at the start of almost every commercial strategy engagement, published here in full. Twenty statements across four dimensions, each scored 1 to 5 by your leadership team, producing a mark out of 100 and, more usefully, a map of where your growth is stuck. I've spent about ten years refining it and I still open paid engagements with it, which makes giving it away look like a strange decision. It isn't. The questions were never the valuable part of the exercise. What matters is the honesty of the answers and what you do about them afterwards, and both of those are yours to supply whether I'm in the room or not.
+This is the diagnostic I run at the start of almost every commercial strategy engagement, published here in full. Twenty statements across four dimensions, each scored 1 to 5 by your leadership team, producing a mark out of 100 and, more usefully, a map of where your growth is stuck. I've spent about ten years refining it and I still open paid engagements with it, which makes giving it away look like a strange decision. It isn't. The questions were never the valuable part of the exercise. What matters is the honesty of the answers and what you do about them afterward, and both of those are yours to supply whether I'm in the room or not.
 
 So: no email wall, no cut-down version with the good bits held back. This is the whole instrument, and a leadership team can run it in an afternoon.
 

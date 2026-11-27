@@ -60,6 +60,8 @@ Heading: What changed in three firms.
 
 Heading: Start with a Growth Levers Audit and a building plan.
 
+Line above the graphic: You choose how far I look.
+
 I go through your quotes and your billing, and I look at your firm the way a buyer does, next to your competitors. Within six weeks you have my findings and a building plan, with the first lever to pull, an owner for every action and the figures we'll watch. Your team can run the plan without me, or I can stay on as your fractional chief growth officer and deliver it with them.
 
 Button: See how the audit works → /work-with-me

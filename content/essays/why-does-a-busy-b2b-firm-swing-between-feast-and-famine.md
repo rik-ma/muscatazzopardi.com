@@ -21,7 +21,7 @@ The firm is busy for a period, and busy feels like success. Then, months later, 
 
 If your buyers decide in a few weeks, a pause in growth work shows up quickly and you notice. Most of the firms I work with sell large pieces of work over long cycles, where the conversation that becomes a contract in September often started the previous winter.
 
-Do that arithmetic on your own firm. If your typical deal takes six to nine months from first conversation to signature, the growth work you stopped when the big project arrived in March is the pipeline you're missing in the autumn. By the time the famine is visible, the cause is half a year old and nobody connects the two. Owners blame the market, the season, or the economy, and some years they're right. Often, though, the gap in the pipeline matches the last busy spell.
+Do that arithmetic on your own firm. If your typical deal takes six to nine months from first conversation to signature, the growth work you stopped when the big project arrived in March is the pipeline you're missing in the fall. By the time the famine is visible, the cause is half a year old and nobody connects the two. Owners blame the market, the season, or the economy, and some years they're right. Often, though, the gap in the pipeline matches the last busy spell.
 
 ## Why the owner and the existing leaders can't do it
 

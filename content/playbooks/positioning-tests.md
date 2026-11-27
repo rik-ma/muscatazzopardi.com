@@ -17,7 +17,7 @@ The idea builds on David C. Baker, who describes a waterfall of differentiation 
 
 Running it takes twenty minutes. List every claim from your homepage and your last three proposals. Write the exact opposite next to each one. Then ask, for each pair, whether a sane competitor would say the opposite out loud. If the answer is no, cross it off.
 
-Worked example, invented from scratch: a bookkeeping practice whose site says it is "accurate, responsive, and personal." All three opposites are absurd, so all three claims get crossed off. The rewrite: "We work on subscription only, call it €2,000 a month, no hourly billing, and we cap the client list at forty so we can answer every query within one business day." Now check the reverse: "we bill by the hour and take every client we can get." Plenty of good firms run exactly that model, and proudly. Both sides are defensible, which means the subscription firm has finally said something.
+Worked example, invented from scratch: a bookkeeping practice whose site says it is "accurate, responsive, and personal." All three opposites are absurd, so all three claims get crossed off. The rewrite: "We work on subscription only, call it $2,000 a month, no hourly billing, and we cap the client list at forty so we can answer every query within one business day." Now check the reverse: "we bill by the hour and take every client we can get." Plenty of good firms run exactly that model, and proudly. Both sides are defensible, which means the subscription firm has finally said something.
 
 A fail looks like a page of crossed-out lines with nothing left standing. That result means the strategy itself is missing, and sharper adjectives won't manufacture one.
 

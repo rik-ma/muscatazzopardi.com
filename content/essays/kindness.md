@@ -19,7 +19,7 @@ The unglamorous part: it took us the better part of eighteen months to get the o
 
 > The best businesses I've worked with grow because of how they treat people, not in spite of it.
 
-That line shows up on my homepage because it's the closest thing I have to a thesis, and Switch is the only evidence I've got that isn't hypothetical. We went from a 360° agency doing whatever paid the bills in Malta to a mostly-B2B consultancy working with manufacturing and technology brands across the UK and the US. Nobody planned that migration on a whiteboard. The way we worked started attracting a different kind of client, one who wanted a partner more than a vendor, and over four years the client list quietly rearranged itself around that.
+That line is the closest thing I have to a thesis, and Switch is the only evidence I've got that isn't hypothetical. We went from a 360° agency doing whatever paid the bills in Malta to a mostly-B2B consultancy working with manufacturing and technology brands across the UK and the US. Nobody planned that migration on a whiteboard. The way we worked started attracting a different kind of client, one who wanted a partner more than a vendor, and over four years the client list quietly rearranged itself around that.
 
 None of this makes us a charity. We fire clients who are cruel to our team, and we've walked away from six-figure retainers over it, twice. Both times it felt like a loss for about a month and then didn't. Kindness as an operating principle costs real money in the short run. So far the bet has paid for itself several times over, mostly in the people who stayed and the clients they attracted.
 
