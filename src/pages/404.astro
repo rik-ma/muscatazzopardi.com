@@ -1,20 +1,31 @@
 ---
 // Copy master: content/pages/site.md, "404 page".
+// The drawing is the tally with one stroke missing: nine in ink, and dots where the eighth should be.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHead from '../components/PageHead.astro';
+import tally from '../data/tally.json';
+const MISSING = 8;
 ---
 
 <BaseLayout contained={false}>
-  <main id="main" class="wrap">
-    <PageHead title="Nothing here." compact>
-      <p class="txt body">The page you were after has moved, or never existed. Start again from <a href="/">the home page</a>.</p>
-    </PageHead>
-  </main>
+  <main id="main" class="wrap"><header class="lost">
+    <svg class="nine" viewBox={tally.big.viewBox} role="img" aria-label="A tally of ten with one stroke missing.">
+      {tally.paths.map((d, i) => <path class:list={{ gone: i + 1 === MISSING }} d={d} />)}
+    </svg>
+    <h1>Nothing here.</h1>
+    <p class="txt body">The page you were after has moved, or never existed. Start again from <a href="/">the home page</a>.</p>
+  </header></main>
 </BaseLayout>
 
 <style>
-  main { padding-bottom: 0; }
-  .body { font-size: 21px; line-height: 1.6; }
+  .lost { padding-block: var(--s-12) var(--s-15); }
+  .nine { display: block; width: min(100%, 760px); height: auto; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 9px; stroke-linecap: round; }
+  .gone { stroke-width: 5px; stroke-dasharray: 0.1 13; }
+  h1 { margin-top: var(--s-12); font-family: var(--font-display); font-stretch: var(--stretch-display); font-weight: 800; font-size: clamp(110px, 12vw, 168px); line-height: 0.86; letter-spacing: -0.012em; word-spacing: 0.06em; margin-left: -0.03em; }
+  .body { margin-top: var(--s-7); font-size: 24px; line-height: 1.5; }
   .body a { text-decoration-thickness: 2px; }
-  @media (max-width: 759px) { .body { font-size: 19px; } main { padding-bottom: 0; } }
+  @media (max-width: 759px) {
+    .lost { padding-block: var(--s-8) var(--s-13); }
+    h1 { margin-top: var(--s-10); font-stretch: var(--stretch-head); font-size: clamp(60px, 18vw, 84px); line-height: 0.92; letter-spacing: -0.005em; }
+    .body { font-size: 20px; }
+  }
 </style>
