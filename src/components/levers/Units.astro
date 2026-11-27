@@ -1,0 +1,59 @@
+---
+// A count in the Table's squares: `count` squares in rows of `cols`, the first `solid` of them in ink.
+//   rest="money"  the others are outlined on yellow: work a client buys from someone else
+//   rest="you"    the others are grey: the owner's share (the foundation's three numbers)
+// Every square carries both states, so a script can move the count by toggling .on on a square (data-u is its index).
+import { block, box } from './draw';
+
+interface Props {
+  count: number;
+  solid: number;
+  cols: number;
+  rest?: 'money' | 'you';
+  seed?: number;
+  draw?: boolean;
+  label: string;
+  class?: string;
+}
+const { count, solid, cols, rest = 'money', seed = 0, draw = false, label, class: cls } = Astro.props;
+const S = 32, P = 44;
+const rows = Math.ceil(count / cols);
+let sd = 900 + seed * 50;
+const nx = () => (sd += 7);
+const cells = Array.from({ length: count }, (_, i) => {
+  const x = (i % cols) * P + 4, y = Math.floor(i / cols) * P + 4;
+  return {
+    i,
+    on: i < solid,
+    ink: block(x - 1, x + S + 1, y - 1, y + S + 1, nx(), 1.4),
+    fill: rest === 'money' ? block(x + 1, x + S - 1, y + 1, y + S - 1, nx(), 0.8) : block(x + 4, x + S - 4, y + 4, y + S - 4, nx(), 0.8),
+    edge: box(x, y, S, nx()),
+  };
+});
+---
+
+<svg class:list={['un', `un--${rest}`, cls]} viewBox={`0 0 ${cols * P - 4} ${rows * P - 4}`} role="img" aria-label={label} data-draw={draw ? '' : undefined}>
+  {cells.map((c) => (
+    <g class:list={['u', { on: c.on }]} data-u={c.i} style={`--o:${c.i}`}>
+      <path class="f" d={c.fill} />
+      <path class="s" d={c.edge} />
+      <path class="k" d={c.ink} />
+    </g>
+  ))}
+</svg>
+
+<style>
+  .un { display: block; width: 100%; height: auto; overflow: visible; }
+  .s { fill: none; stroke: var(--ink); stroke-width: 2.6px; stroke-linecap: square; vector-effect: non-scaling-stroke; }
+  .k { fill: var(--ink); opacity: 0; }
+  .u.on .k { opacity: 1; }
+  .u.on .s, .u.on .f { opacity: 0; }
+  .un--money .f { fill: var(--accent); }
+  .un--you .f { fill: var(--accent-2); }
+  .un--you .s { stroke: var(--accent-2); }
+  @media (prefers-reduced-motion: no-preference) {
+    .un:global(.pre) .u { opacity: 0; }
+    .un:global(.in) .u { animation: un-in 1ms steps(1, end) backwards; animation-delay: calc(var(--o) * 24ms + 80ms); }
+  }
+  @keyframes un-in { from { opacity: 0; } }
+</style>

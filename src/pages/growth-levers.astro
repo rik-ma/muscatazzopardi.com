@@ -1,12 +1,29 @@
 ---
-// Growth Levers. Copy master: content/pages/growth-levers.md (the words below are its words).
-// Names, lines, groups, cross-cutters, choices and the foundation come from src/data/levers.ts, never from this file.
+// Growth Levers. Copy master: content/pages/growth-levers.md (the words on this page are its words).
+// Names, lines, groups, cross-cutters, choices and the foundation come from src/data/levers.ts, never from this file;
+// what the page adds about each lever is in src/data/lever-details.ts.
+// Two drawings in one hand run through the page: the Table (components/levers/Table.astro), which is the money, and
+// Reach (Reach.astro), which is the distance and the page's mark.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
-import Choices from '../components/levers/Choices.astro';
-import Ladder from '../components/levers/Ladder.astro';
+import TextLink from '../components/TextLink.astro';
+import ProofMarks from '../components/home/ProofMarks.astro';
+import Reach from '../components/levers/Reach.astro';
+import MoneyOnTable from '../components/levers/MoneyOnTable.astro';
+import Distance from '../components/levers/Distance.astro';
+import TenLevers from '../components/levers/TenLevers.astro';
 import CrossCutters from '../components/levers/CrossCutters.astro';
 import Foundation from '../components/levers/Foundation.astro';
+import HowItRuns from '../components/levers/HowItRuns.astro';
+import Numbers from '../components/levers/Numbers.astro';
+
+// the audit's three depths: names and lengths from content/pages/work-with-me.md, no prices
+const depths = [
+  { name: 'From the inside', time: 'About three weeks' },
+  { name: 'From the inside and the market', time: 'Four to five weeks' },
+  { name: 'From the inside, the market and the clients', time: 'Five to six weeks' },
+];
+const send = `mailto:?subject=${encodeURIComponent('Ten ways a B2B firm grows')}&body=${encodeURIComponent('https://muscatazzopardi.com/growth-levers')}`;
 ---
 
 <BaseLayout
@@ -16,40 +33,104 @@ import Foundation from '../components/levers/Foundation.astro';
 >
   <main id="main">
     <header class="top">
-      <div class="wrap">
-        <h1 class="h">Ten ways a B2B firm grows. Most owners use one or two.</h1>
-        <div class="txt intro">
+      <div class="wrap g">
+        <h1 class="h sp" style="--a:1;--n:9">Ten ways a B2B firm grows. Most owners use one or two.</h1>
+        <div class="sp emblem" style="--a:11;--n:3"><Reach layout="mark" /></div>
+        <div class="txt intro sp" style="--a:1;--n:8">
           <p>You’ve done well without touching most of what’s on this page, and you’ll have heard of every item. Most owners work the levers they enjoy. The money is usually in the others.</p>
           <p>Marketing is one of the ten, and rarely the quickest or the cheapest.</p>
+          <p class="more"><TextLink href="/work-with-me">See how the audit works</TextLink></p>
         </div>
       </div>
     </header>
 
-    <Choices />
-    <Ladder />
+    <MoneyOnTable />
+    <Distance />
+    <TenLevers />
     <CrossCutters />
     <Foundation />
+    <HowItRuns />
+    <Numbers />
+    <ProofMarks />
 
-    <section class="close on-ink" aria-labelledby="close-h">
+    <section class="kind" aria-labelledby="kind-h">
       <div class="wrap">
-        <h2 id="close-h" class="h">I go through all ten with you in a Growth Levers Audit.</h2>
-        <p class="act"><Button href="/work-with-me" data-cta-location="growth-levers">See how the audit works</Button></p>
+        <h2 id="kind-h" class="d">Growth and kindness are not a trade-off.</h2>
+        <p class="txt">Every lever needs someone to say yes, and the levers that keep working leave that person no worse off. A fair price rise, for one, comes with notice, a reason and a named person your client can call.</p>
+      </div>
+    </section>
+
+    <section class="close on-yellow" aria-labelledby="close-h">
+      <div class="wrap g">
+        <div class="sp say" style="--a:1;--n:8">
+          <h2 id="close-h" class="h">I go through all ten with you in a Growth Levers Audit.</h2>
+          <ul class="depths">
+            {depths.map((d) => <li><span class="h dn">{d.name}.</span> <span class="dt">{d.time}.</span></li>)}
+          </ul>
+          <p class="act"><Button href="/work-with-me" data-cta-location="growth-levers">See how the audit works</Button></p>
+          <p class="send"><TextLink href={send}>Send this page to another owner</TextLink></p>
+        </div>
+        <div class="sp me" style="--a:9;--n:5">
+          <picture>
+            <source type="image/webp" srcset="/images/portrait-cutout-480.webp 480w, /images/portrait-cutout-800.webp 800w, /images/portrait-cutout-1260.webp 1260w" sizes="(max-width: 759px) 80vw, 40vw" />
+            <img src="/images/portrait-cutout.png" width="1261" height="1004" alt="" data-alt="Richard at a desk with a notebook, or his hands on a printed table with a pencil. His own shoot." loading="lazy" decoding="async" />
+          </picture>
+        </div>
       </div>
     </section>
   </main>
 </BaseLayout>
 
+<script>
+  import '../scripts/draw';
+  import '../scripts/levers';
+</script>
+
 <style>
   .top { padding-block: var(--s-12) var(--s-10); }
-  h1 { font-size: clamp(44px, 7.2vw, 104px); line-height: 0.96; max-width: 13em; }
-  .intro { margin-top: var(--s-9); font-size: 24px; line-height: 1.5; }
+  .top .g { align-items: start; row-gap: var(--s-9); }
+  h1 { font-size: clamp(44px, 7.2vw, 104px); line-height: 0.96; }
+  .emblem { align-self: end; --mark-stroke: 7px; }
+  .intro { font-size: 24px; line-height: 1.5; }
   .intro p + p { margin-top: var(--s-4); }
-  .close { padding-block: var(--s-14); }
-  .close h2 { font-size: clamp(40px, 5.4vw, 76px); max-width: 15em; }
-  .act { margin-top: var(--s-8); }
+  .intro .more { margin-top: var(--s-5); }
+
+  .kind { padding-block: var(--s-16); }
+  .kind h2 { font-size: 136px; max-width: 8.4em; }
+  .kind p { margin-top: var(--s-10); font-size: 24px; line-height: 1.5; }
+
+  .close { padding-top: var(--s-14); overflow: hidden; }
+  .close .g { align-items: end; }
+  .say { padding-bottom: var(--s-14); }
+  .close h2 { font-size: clamp(40px, 5.4vw, 76px); max-width: 12em; }
+  .depths { margin-top: var(--s-9); }
+  .depths li + li { margin-top: var(--s-3); }
+  .dn { font-size: 30px; }
+  .dt { font-family: var(--font-label); font-weight: 500; font-size: 18px; white-space: nowrap; }
+  .act { margin-top: var(--s-9); }
+  .send { margin-top: var(--s-3); }
+  .me picture { display: block; }
+  .me img { width: 100%; height: auto; }
+
+  @media (max-width: 1199px) {
+    /* under 110px the line takes the 74% stretch */
+    .kind h2 { font-stretch: var(--stretch-head); font-size: clamp(52px, 9vw, 104px); line-height: 0.96; letter-spacing: -0.005em; }
+  }
+  @media (max-width: 899px) {
+    .close .g > .sp { grid-column: 1 / -1; }
+    .say { padding-bottom: var(--s-9); }
+    .me { width: min(78%, 440px); justify-self: end; margin-right: calc(-1 * var(--s-3)); }
+  }
   @media (max-width: 759px) {
-    .top { padding-block: var(--s-8) var(--s-7); }
-    .intro { margin-top: var(--s-6); font-size: 20px; }
-    .close { padding-block: var(--s-11); }
+    .top { padding-block: var(--s-8) var(--s-9); }
+    .top .g { row-gap: var(--s-6); }
+    .top .g > .sp { grid-column: 1 / -1; }
+    .emblem { grid-row: 1; width: 132px; --mark-stroke: 4px; }
+    .intro { font-size: 20px; }
+    .kind { padding-block: var(--s-14); }
+    .kind p { margin-top: var(--s-7); font-size: 20px; }
+    .close { padding-top: var(--s-11); }
+    .dn { font-size: 28px; }
+    .dt { white-space: normal; }
   }
 </style>

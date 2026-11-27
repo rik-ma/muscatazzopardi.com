@@ -1,34 +1,107 @@
 ---
-// "Four things cut across all ten." Names and lines from src/data/levers.ts.
-import { crossCutters } from '../../data/levers';
+// Growth Levers, section 5: four things cut across all ten. Names and lines from src/data/levers.ts; the four side
+// words (chosen, won, delivered, kept) are the framework's own. Copy master: content/pages/growth-levers.md.
+// Every square in the Table takes four strokes, one for each of the four. With script, a reader takes one away
+// (src/scripts/levers.ts sets data-weak on the section) and every square opens on that side.
+// The four are sides and the ten are places: nobody adds them together.
+import Table from './Table.astro';
+import { block, square } from './draw';
+import { cutterList, BRACKWELL_SELLING } from '../../data/lever-details';
+
+const X = 84, SZ = 172;
+const sq = square(X, X, SZ, 971, 9, 3);
+const fill = block(X + 14, X + SZ - 14, X + 14, X + SZ - 14, 970, 2.4);
+const words = [
+  { x: X + SZ / 2, y: X - 22, anchor: 'middle' },
+  { x: X + SZ + 22, y: X + SZ / 2 + 6, anchor: 'start' },
+  { x: X + SZ / 2, y: X + SZ + 36, anchor: 'middle' },
+  { x: X - 22, y: X + SZ / 2 + 6, anchor: 'end' },
+];
+const alt = `One large square drawn in four strokes. ${cutterList.map((c) => `${c.side}: ${c.line.toLowerCase().replace('.', '')}`).join('. ')}.`;
 ---
 
-<section class="cross" aria-labelledby="cross-h">
+<section class="cross" aria-labelledby="cross-h" data-weaken>
   <div class="wrap">
     <h2 id="cross-h" class="h head">Four things cut across all ten</h2>
     <p class="txt intro">When one of these is weak, you get less from every lever above.</p>
-    <ul class="list">
-      {crossCutters.map((c, i) => (
-        <li>
-          <h3 class="h nm">{c.name}</h3>
-          <p class="txt ln">{c.line}{i === 0 && <> If you keep losing work on price, read <a href="/writing/commodities">How good businesses become commodities</a>.</>}</p>
-        </li>
-      ))}
-    </ul>
+
+    <div class="g main">
+      <div class="sp pic" style="--a:1;--n:5">
+        <svg class="one" viewBox="0 20 340 316" role="img" aria-label={alt}>
+          <path class="k" d={fill} />
+          {cutterList.map((c) => <path class={`s sd-${c.edge}`} d={sq[c.edge]} />)}
+          {cutterList.map((c, i) => <text class={`w w-${c.edge}`} x={words[i].x} y={words[i].y} text-anchor={words[i].anchor}>{c.side}</text>)}
+        </svg>
+        <div class="every">
+          <Table view="core" tags={false} sides label="Six clients again. Every square, solid or empty, is drawn in the same four strokes." />
+        </div>
+      </div>
+      <div class="sp side" style="--a:7;--n:7">
+        <p class="txt lead">I draw every square on this page in four strokes. A buyer chooses you, you win the work, you deliver it, and you keep the client.</p>
+        <ul class="list">
+          {cutterList.map((c, i) => (
+            <li id={c.id}>
+              <h3 class="h nm">{c.name}</h3>
+              <p class="txt ln">{c.line}{i === 0 && <> If you keep losing work on price, read <a href="/writing/commodities">How good businesses become commodities</a>.</>}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="weak">
+          <p class="wl" id="weak-l">Take one away, and every square opens on the same side.</p>
+          <div class="wb" role="group" aria-labelledby="weak-l">
+            {cutterList.map((c) => <button type="button" class="wk" data-weak-side={c.edge} aria-pressed="false">{c.name}</button>)}
+          </div>
+        </div>
+        <p class="txt bw"><b>At Brackwell, a made-up firm.</b> {BRACKWELL_SELLING}</p>
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
-  .cross { padding-block: var(--s-14); }
-  .head { font-size: clamp(36px, 4.6vw, 64px); max-width: 16em; }
-  .intro { margin-top: var(--s-5); font-size: 22px; line-height: 1.5; }
-  .list { margin-top: var(--s-10); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gut); row-gap: var(--s-9); }
+  .cross { padding-block: var(--s-14) var(--s-15); }
+  .head { font-size: clamp(44px, 6.4vw, 92px); max-width: 10em; }
+  .intro { margin-top: var(--s-6); font-size: 24px; line-height: 1.45; }
+  .main { margin-top: var(--s-12); align-items: start; }
+  .one { display: block; width: 100%; max-width: 440px; height: auto; overflow: visible; }
+  .s { fill: none; stroke: var(--ink); stroke-width: 7px; stroke-linecap: square; vector-effect: non-scaling-stroke; }
+  .k { fill: var(--ink); }
+  .w { font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 17px; fill: var(--ink); }
+  .every { margin-top: var(--s-9); max-width: 300px; }
+  .lead { font-size: 22px; line-height: 1.5; }
+  .list { margin-top: var(--s-9); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-8); row-gap: var(--s-9); }
+  .list li { scroll-margin-top: var(--s-9); }
   .nm { font-size: 34px; line-height: 1; }
   .ln { margin-top: var(--s-3); font-size: 20px; line-height: 1.45; }
-  @media (max-width: 1059px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); } }
+  .weak { display: none; margin-top: var(--s-10); }
+  :global(.js) .weak { display: block; }
+  .wl { font-family: var(--font-label); font-weight: 600; font-size: 18px; line-height: 1.3; }
+  .wb { margin-top: var(--s-3); display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
+  .wk { appearance: none; border: 2px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); min-height: 44px; padding: 0 var(--s-4); font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 16px; line-height: 1.2; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .wk[aria-pressed="true"] { background: var(--accent); }
+  .bw { margin-top: var(--s-9); font-size: 20px; line-height: 1.5; font-style: italic; }
+  .bw b { font-family: var(--font-label); font-style: normal; font-weight: 600; font-size: 0.9em; }
+
+  /* the side that is taken away, on the large square and its word */
+  .cross[data-weak="t"] .one .sd-t, .cross[data-weak="r"] .one .sd-r, .cross[data-weak="b"] .one .sd-b, .cross[data-weak="l"] .one .sd-l { opacity: 0; }
+  .cross[data-weak="t"] .w-t, .cross[data-weak="r"] .w-r, .cross[data-weak="b"] .w-b, .cross[data-weak="l"] .w-l { fill: var(--soft); font-weight: 400; }
+
+  @media (max-width: 1059px) {
+    .main > .sp { grid-column: 1 / -1; }
+    .pic { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); column-gap: var(--s-7); align-items: center; max-width: 640px; }
+    .every { margin-top: 0; }
+    .side { margin-top: var(--s-10); }
+  }
   @media (max-width: 759px) {
-    .cross { padding-block: var(--s-11); }
-    .list { grid-template-columns: 1fr; margin-top: var(--s-8); row-gap: var(--s-7); }
+    .cross { padding-block: var(--s-11) var(--s-13); }
+    .intro { font-size: 21px; }
+    .main { margin-top: var(--s-9); }
+    .pic { display: block; }
+    .one { max-width: 320px; }
+    .every { margin-top: var(--s-7); max-width: 240px; }
+    .lead { font-size: 20px; }
+    .list { grid-template-columns: 1fr; row-gap: var(--s-7); margin-top: var(--s-8); }
     .nm { font-size: 30px; }
+    .wb { gap: var(--s-2); }
   }
 </style>

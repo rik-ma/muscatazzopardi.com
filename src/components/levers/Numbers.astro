@@ -1,0 +1,44 @@
+---
+// Growth Levers, section 8: what your numbers might mean. Three things owners say, each with the explanations that
+// compete for it (the framework's public wording, in src/data/lever-details.ts). Some explanations link to their
+// place higher up the page. Copy master: content/pages/growth-levers.md.
+import { symptoms } from '../../data/lever-details';
+---
+
+<section class="mean" aria-labelledby="mean-h">
+  <div class="wrap">
+    <h2 id="mean-h" class="h head">What your numbers might mean</h2>
+    <ul class="list">
+      {symptoms.map((s) => (
+        <li class="g it">
+          <h3 class="h say sp" style="--a:1;--n:6">{s.say}</h3>
+          <div class="sp txt might" style="--a:8;--n:6">
+            {s.might.map((m) => <p>{m.to ? <a href={`#${m.to}`}>{m.text}</a> : m.text}</p>)}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .mean { padding-block: var(--s-14) var(--s-15); }
+  .head { font-size: clamp(44px, 6.4vw, 92px); max-width: 10em; }
+  .list { margin-top: var(--s-13); }
+  .it { align-items: start; }
+  .it + .it { margin-top: var(--s-13); }
+  .say { font-size: clamp(34px, 3.8vw, 54px); line-height: 1; }
+  .might { font-size: 22px; line-height: 1.45; }
+  .might p + p { margin-top: var(--s-3); }
+  .might a { display: inline; }
+  @media (max-width: 899px) {
+    .it > .sp { grid-column: 1 / -1; }
+    .might { margin-top: var(--s-5); }
+  }
+  @media (max-width: 759px) {
+    .mean { padding-block: var(--s-11) var(--s-13); }
+    .list { margin-top: var(--s-10); }
+    .it + .it { margin-top: var(--s-11); }
+    .might { font-size: 20px; }
+  }
+</style>

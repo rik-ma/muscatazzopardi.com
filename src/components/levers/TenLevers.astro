@@ -1,0 +1,151 @@
+---
+// Growth Levers, section 4: the ten, one at a time. Copy master: content/pages/growth-levers.md.
+// Names, lines and groups: src/data/levers.ts. Parts, "Start with", "Wrong lever when" and the Brackwell lines:
+// src/data/lever-details.ts. Every lever has its own address (/growth-levers#account-growth).
+// The index along the top is the key to the Table's ten tags; src/scripts/levers.ts marks the lever on screen.
+import LeverMark from './LeverMark.astro';
+import Units from './Units.astro';
+import Shot from './Shot.astro';
+import { leverGroups, LEVER_COUNT } from '../../data/levers';
+import { leverList, BRACKWELL_LABEL, BRACKWELL_INTRO, BRACKWELL_PLANTS } from '../../data/lever-details';
+
+const P = BRACKWELL_PLANTS;
+const plants = `${P.all} squares, one for each plant. ${P.agreement} are solid: plants with the service agreement. ${P.all - P.agreement} are outlined on yellow.`;
+---
+
+<section class="ten" aria-labelledby="ten-h">
+  <div class="wrap g intro">
+    <div class="sp" style="--a:1;--n:7">
+      <h2 id="ten-h" class="h head">The ten levers</h2>
+      <div class="txt body">
+        <p>For each one: its parts, where to start, and when it’s the wrong lever.</p>
+        <p>One firm runs through all ten as the example. {BRACKWELL_LABEL} {BRACKWELL_INTRO}</p>
+      </div>
+    </div>
+    <Shot class="sp work" style="--a:10;--n:4" name="4-work" w={1600} h={2400} ratio="4 / 5" pos="50% 42%" sizes="(max-width: 759px) 70vw, 30vw" ideal="The inside of an industrial control cabinet, or a commissioning bench with cable and tools. It stands for Brackwell’s kind of work and must not show a brand plate." />
+  </div>
+
+  <nav class="ix" aria-label={`The ${LEVER_COUNT} levers`} data-lever-index>
+    <ol class="wrap">
+      {leverList.map((l) => (
+        <li class:list={{ gap: l.n !== 1 && leverGroups.some((g) => g.levers[0].n === l.n) }}>
+          <a href={`#${l.id}`} data-lever={l.n}><span class="n">{l.n}</span><span class="nm">{l.name}</span></a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  <div class="wrap">
+    {leverGroups.map((g) => (
+      <div class="grp">
+        <h3 class="gh"><span class="h">{g.name}</span> <span class="gs">{g.summary}</span></h3>
+        {leverList.filter((l) => l.group === g.name).map((l) => (
+          <article class:list={['lv', 'g', { hero: l.n === 1 }]} id={l.id} data-lever-section={l.n}>
+            <div class="sp id" style="--a:1;--n:5">
+              <p class="d num" aria-hidden="true">{l.n}</p>
+              <h4 class="h nm"><span class="vh">{l.n}. </span>{l.name}</h4>
+              <LeverMark n={l.n} class="mark" />
+            </div>
+            <div class="sp tx" style="--a:7;--n:7">
+              <p class="txt line">{l.line}</p>
+              {l.more?.map((p) => <p class="txt more">{p}</p>)}
+              <h5 class="k">Its parts</h5>
+              {l.partsNote && <p class="txt pn">{l.partsNote}</p>}
+              <ul class="txt parts">{l.parts.map((p) => <li>{p}</li>)}</ul>
+              <p class="txt q"><b>Start with.</b> {l.startWith}</p>
+              <p class="txt q"><b>Wrong lever when.</b> {l.wrongWhen}</p>
+              <p class="txt bw"><b>At Brackwell, a made-up firm.</b> {l.brackwell}</p>
+            </div>
+            {l.n === 1 && (
+              <div class="sp plants" style="--a:1;--n:13">
+                <Units class="pl-wide" count={P.all} solid={P.agreement} cols={14} draw label={plants} />
+                <Units class="pl-tall" count={P.all} solid={P.agreement} cols={7} seed={1} draw label={plants} />
+                <p class="pk">Brackwell’s {P.all} plants. The {P.agreement} in ink have its service agreement.</p>
+                <Shot class="rec" name="2-records" ratio="21 / 9" pos="50% 40%" sizes="(max-width: 759px) 100vw, 90vw" ideal="A shelf or drawer of job files, or a hand-written order book open on a desk. The point is paper nobody has added up. Close crop, no legible names." />
+              </div>
+            )}
+            {l.n === 7 && (
+              <Shot class="sp room" style="--a:1;--n:13" name="3-room" ratio="21 / 9" pos="50% 70%" sizes="(max-width: 759px) 100vw, 90vw" ideal="An empty hall or seminar room with chairs set out in rows, lights on, nobody in it." />
+            )}
+          </article>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .ten { padding-block: var(--s-14) var(--s-15); }
+  .intro { align-items: end; }
+  .head { font-size: clamp(52px, 7.4vw, 108px); }
+  .body { margin-top: var(--s-8); font-size: 22px; line-height: 1.5; }
+  .body p + p { margin-top: var(--s-4); }
+
+  /* the index: the key to the ten tags, and the way to any lever */
+  .ix { position: sticky; top: 0; z-index: 5; margin-top: var(--s-12); background: var(--paper); border-bottom: 1px solid var(--ink); }
+  .ix ol { display: flex; }
+  .ix li { flex: 1 1 0; min-width: 0; }
+  .ix li.gap { margin-left: var(--s-7); }
+  .ix a { display: flex; flex-direction: column; gap: var(--s-1); height: 100%; min-height: 44px; padding: var(--s-3) var(--s-2); text-decoration: none; }
+  .ix a[aria-current="true"] { background: var(--accent); }
+  .ix .n { font-family: var(--font-label); font-weight: 700; font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ix .nm { font-family: var(--font-label); font-weight: 500; font-size: 14px; line-height: 1.2; }
+  @media (hover: hover) { .ix a:hover .nm { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; } }
+
+  .grp { margin-top: var(--s-14); }
+  .gh .h { font-size: 40px; }
+  .gs { font-family: var(--font-label); font-weight: 500; font-size: 20px; line-height: 1.3; color: var(--soft); margin-left: var(--s-3); }
+  .lv { margin-top: var(--s-13); align-items: start; scroll-margin-top: 96px; row-gap: var(--s-10); }
+  .gh + .lv { margin-top: var(--s-10); }
+  .num { font-size: 136px; line-height: 0.8; }
+  .nm { margin: var(--s-4) 0 0; font-size: clamp(36px, 4vw, 56px); }
+  .id :global(.mark) { margin-top: var(--s-8); width: min(100%, 440px); }
+  .hero .num { font-size: 220px; }
+  .hero .nm { font-size: clamp(44px, 5.6vw, 80px); }
+  .line { font-size: 24px; line-height: 1.45; }
+  .more { margin-top: var(--s-4); font-size: 20px; line-height: 1.5; }
+  .k { margin: var(--s-7) 0 0; font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 18px; line-height: 1.3; }
+  .pn { margin-top: var(--s-1); font-size: 19px; }
+  .parts { margin-top: var(--s-2); font-size: 19px; line-height: 1.5; }
+  .parts li { position: relative; padding-left: 1.1em; }
+  .parts li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 5px; height: 5px; background: var(--ink); }
+  .q, .bw { margin-top: var(--s-5); font-size: 20px; line-height: 1.5; }
+  .q b, .bw b { font-family: var(--font-label); font-weight: 600; font-size: 0.9em; }
+  .bw { font-style: italic; }
+  .bw b { font-style: normal; }
+  .ten :global(.pl-tall) { display: none; }
+  .pk { margin-top: var(--s-4); font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.3; }
+  .ten :global(.rec) { margin-top: var(--s-12); }
+
+  @media (max-width: 1059px) {
+    .ix .nm { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .ix a { align-items: center; justify-content: center; min-height: 48px; padding: var(--s-2) 0; }
+    .ix li.gap { margin-left: var(--s-4); }
+    .lv > .id, .lv > .tx { grid-column: 1 / -1; }
+    .lv { row-gap: var(--s-7); scroll-margin-top: 72px; }
+    .id { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-5); align-items: end; }
+    .id :global(.mark) { grid-column: 1 / -1; }
+    .nm { margin-top: 0; align-self: end; padding-bottom: var(--s-1); }
+    .num { font-stretch: var(--stretch-head); font-size: 96px; line-height: 0.82; letter-spacing: -0.005em; }
+    .hero .num { font-stretch: var(--stretch-display); font-size: 150px; letter-spacing: -0.01em; }
+  }
+  @media (max-width: 759px) {
+    .ten { padding-block: var(--s-11) var(--s-13); }
+    .intro > :global(.sp) { grid-column: 1 / -1; }
+    .ten :global(.work) { margin-top: var(--s-8); width: 72%; }
+    .body { margin-top: var(--s-6); font-size: 20px; }
+    .ix { margin-top: var(--s-9); }
+    .ix ol { width: 100%; padding-inline: var(--s-2); }
+    .ix li.gap { margin-left: var(--s-3); }
+    .grp { margin-top: var(--s-12); }
+    .gh .h { font-size: 34px; }
+    .gs { display: block; margin: var(--s-2) 0 0; font-size: 18px; }
+    .lv { margin-top: var(--s-12); }
+    .line { font-size: 21px; }
+    .ten :global(.pl-wide) { display: none; }
+    .ten :global(.pl-tall) { display: block; }
+    .ten :global(.rec) { margin-top: var(--s-9); }
+    .ten :global(.rec) :global(img), .ten :global(.room) :global(img) { aspect-ratio: 3 / 2; }
+    .id :global(.mark) { width: min(100%, 300px); }
+  }
+</style>

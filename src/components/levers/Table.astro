@@ -1,0 +1,75 @@
+---
+// The Table, the page's master drawing (geometry and meaning: ./table.ts). Reusable: the book and the slides can
+// render any view of it.
+//   view    'row' one client · 'core' six clients · 'quiet' the rows that went quiet · 'new' the five new rows · 'full' everything
+//   layout  'wide' sets the new market and the bought firm beside the rows; 'tall' sets them underneath, for a phone
+//   tags    the ten numbered tags, each on the place its lever changes (numbers from src/data/levers.ts)
+//   staged  marks every stroke with the stage it arrives at, so a parent with data-stage="2" to "5" can reveal it
+//   sides   draws each square's four strokes apart, so a parent with data-weak="t|r|b|l" can leave one out
+//   draw    the squares step in once when the drawing scrolls into view (src/scripts/draw.ts)
+import { leverGroups } from '../../data/levers';
+import { buildTable, type View, type Layout } from './table';
+
+interface Props {
+  view?: View;
+  layout?: Layout;
+  tags?: boolean;
+  staged?: boolean;
+  sides?: boolean;
+  draw?: boolean;
+  label: string;
+  class?: string;
+}
+const { view = 'full', layout = 'wide', tags = view !== 'row', staged = false, sides = false, draw = false, label, class: cls } = Astro.props;
+const t = buildTable({ view, layout, tags, sides });
+const numbers = new Set(leverGroups.flatMap((g) => g.levers.map((l) => l.n)));
+const marks = t.marks.filter((m) => m.kind !== 'tag' || numbers.has(m.n!));
+// overall order, for the draw-in: stage by stage, square by square
+const keys = [...new Set(marks.map((m) => m.stage * 1000 + m.k))].sort((a, b) => a - b);
+const pos = new Map(keys.map((k, i) => [k, i]));
+---
+
+<svg class:list={['tbl', `tbl--${view}`, cls]} viewBox={t.viewBox} role="img" aria-label={label} data-draw={draw ? '' : undefined} style={`--w:${t.width};--h:${t.height}`}>
+  {marks.map((m) => {
+    const style = `--k:${m.k};--o:${pos.get(m.stage * 1000 + m.k)}`;
+    const s = staged ? m.stage : undefined;
+    return m.kind === 'tag'
+      ? <text class="tg" x={m.x} y={m.y} text-anchor="middle" data-s={s} style={style}>{m.n}</text>
+      : <path class={m.cls} d={m.d} data-s={s} style={style} />;
+  })}
+</svg>
+
+<style>
+  .tbl { display: block; width: 100%; height: auto; overflow: visible; --sw: 2.6px; }
+  .s { fill: none; stroke: var(--ink); stroke-width: var(--sw); stroke-linecap: square; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
+  .g { stroke: var(--accent-2); }
+  .hv { stroke-width: calc(var(--sw) * 2.4); }
+  .tk { stroke-width: calc(var(--sw) * 0.8); }
+  .k { fill: var(--ink); }
+  .y { fill: var(--accent); }
+  .gr { fill: var(--accent-2); }
+  .tg { font-family: var(--font-label); font-stretch: 100%; font-weight: 700; font-size: 15px; fill: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
+  .tbl--row { --sw: 5px; }
+  :global(.on-ink) .s:not(.g) { stroke: var(--paper); }
+  :global(.on-ink) .k { fill: var(--paper); }
+
+  /* one of the four goes missing: every square opens on that side */
+  :global([data-weak="t"]) .sd-t, :global([data-weak="r"]) .sd-r, :global([data-weak="b"]) .sd-b, :global([data-weak="l"]) .sd-l { opacity: 0; }
+
+  /* staged: a parent's data-stage decides how much of the table is there */
+  :global([data-stage="2"]) [data-s="3"], :global([data-stage="2"]) [data-s="4"], :global([data-stage="2"]) [data-s="5"],
+  :global([data-stage="3"]) [data-s="4"], :global([data-stage="3"]) [data-s="5"],
+  :global([data-stage="4"]) [data-s="5"] { opacity: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* a stage steps in square by square, 28ms apart, and leaves at once */
+    :global([data-stage]) [data-s] { transition: opacity 1ms steps(1, end) calc(var(--k) * 28ms); }
+    :global([data-stage="2"]) [data-s="3"], :global([data-stage="2"]) [data-s="4"], :global([data-stage="2"]) [data-s="5"],
+    :global([data-stage="3"]) [data-s="4"], :global([data-stage="3"]) [data-s="5"],
+    :global([data-stage="4"]) [data-s="5"] { transition-delay: 0ms; }
+    /* drawn once on first view: src/scripts/draw.ts marks it .pre, then swaps that for .in */
+    .tbl:global(.pre) > * { opacity: 0; }
+    .tbl:global(.in) > * { animation: tbl-in 1ms steps(1, end) backwards; animation-delay: calc(var(--o) * 24ms + 80ms); }
+  }
+  @keyframes tbl-in { from { opacity: 0; } }
+</style>

@@ -130,6 +130,16 @@ Richard may refresh the tool, so every page that mentions the levers or the
 count is listed in the register in `offer-decisions.md`: update it when you add one.
 Never publish the method (scoring, diagnosis, choosing).
 
+**The Growth Levers page and its drawings (27 Nov 2026).** `/growth-levers` runs on two drawings in one hand
+(`src/components/levers/`): `Table.astro` (the money: one row a client, one column a thing you sell, ten numbered
+tags on the places the levers change; geometry in `table.ts`) and `Reach.astro` (the distance drawing and the page's
+mark). `LeverMark.astro` has one small drawing for each lever and `Units.astro` counts in the table's squares; all are
+built to be reused in the book and on slides. What the page says about each lever beyond `levers.ts` is in
+`src/data/lever-details.ts`. Its public and private line is framework v2.2, section 11: parts, questions, the bridge
+and one worked example are public; how one lever is chosen over another, the weighting and the finance work are not.
+Brackwell Controls is a made-up firm and every line about it carries that label. The photos in
+`public/images/levers/` are stand-ins: each slot's `data-alt` describes the picture it is waiting for.
+
 **Nav:** Home, Work with me, Growth Levers, Writing, About, Contact. Now and
 Playbooks live in the footer.
 

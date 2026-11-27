@@ -1,0 +1,54 @@
+---
+// One small drawing for each lever, cut from the Table (./table.ts has the meaning of every square). Decorative:
+// the lever's own line says what the drawing shows. Reusable as the book's chapter marks.
+//   1 two bought, four not          2 the same square, drawn taller      3 a row that went quiet
+//   4 a client's square, a line, a new square                            5 another firm's square against yours
+//   6 many small squares who have not dealt with you, and one who has    7 a room of buyers
+//   8 one straight line to one square                                    9 a new column beside the row
+//   10 the same squares, set apart
+import { stroke, line, block, box } from './draw';
+
+interface Props { n: number; class?: string }
+const { n, class: cls } = Astro.props;
+
+const S = 32, P = 44, Y = 24;
+type M = { c: string; d: string };
+const m: M[] = [];
+let seed = 500 + n * 40;
+const nx = () => (seed += 7);
+const full = (x: number, y = Y, rise = 0) => m.push({ c: 'k', d: block(x - 1, x + S + 1, y - 1 - rise, y + S + 1, nx(), 1.4) });
+const money = (x: number, y = Y) => { m.push({ c: 'y', d: block(x + 1, x + S - 1, y + 1, y + S - 1, nx(), 0.8) }); m.push({ c: 's', d: box(x, y, S, nx()) }); };
+const open = (x: number, y = Y, cls = 's', s = S) => m.push({ c: cls, d: box(x, y, s, nx(), s < 20 ? 1 : 1.5, s < 20 ? 0.5 : 1) });
+const was = (x: number) => { open(x, Y, 's g'); m.push({ c: 's g', d: stroke(x - 3, Y + S + 3, x + S + 3, Y - 3, nx(), 1.2) }); };
+const theirs = (x: number) => m.push({ c: 'gr', d: block(x, x + S, Y, Y + S, nx(), 1.2) });
+const small = (x: number, y: number, solid = false) => (solid ? m.push({ c: 'k', d: block(x, x + 12, y, y + 12, nx(), 0.6) }) : open(x, y, 's g th', 12));
+const run = (x1: number, x2: number) => m.push({ c: 's', d: line(x1, Y + S / 2 + 1, x2, Y + S / 2, nx(), 2, 1.4) });
+
+if (n === 1) { full(0); full(P); for (let c = 2; c < 6; c++) money(c * P); }
+if (n === 2) { full(0); full(P, Y, 16); full(2 * P); }
+if (n === 3) { [0, 1, 3].forEach((c) => was(c * P)); [2, 4, 5].forEach((c) => open(c * P, Y, 's g')); }
+if (n === 4) { full(0); run(S + 8, 3 * P - 8); full(3 * P); }
+if (n === 5) { theirs(0); full(S + 5); }
+if (n === 6) { for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) small(c * 20, Y + 1 + r * 19); full(6 * 20 + 12); }
+if (n === 7) {
+  m.push({ c: 's', d: `${line(0, Y - 6, 150, Y - 7, nx(), 2, 1.2)} ${line(150, Y - 7, 151, Y + S + 6, nx(), 1, 1)} ${line(151, Y + S + 6, -1, Y + S + 7, nx(), 2, 1.2)} ${line(-1, Y + S + 7, 0, Y - 6, nx(), 1, 1)}` });
+  [[12, 2], [36, 16], [60, 0], [84, 18], [108, 4], [128, 20]].forEach(([x, y], i) => small(x, Y + y, i === 1 || i === 4));
+}
+if (n === 8) { run(0, 3 * P - 10); full(3 * P); }
+if (n === 9) { full(0); full(P); full(2 * P); open(3 * P + 14, Y - 22); full(3 * P + 14, Y + 22); }
+if (n === 10) { full(0); full(P); open(3 * P + 16); full(4 * P + 16); }
+---
+
+<svg class:list={['lm', cls]} viewBox="-4 0 264 82" aria-hidden="true">
+  {m.map((x) => <path class={x.c} d={x.d} />)}
+</svg>
+
+<style>
+  .lm { display: block; width: 264px; max-width: 100%; height: auto; overflow: visible; }
+  .s { fill: none; stroke: var(--ink); stroke-width: 2.6px; stroke-linecap: square; vector-effect: non-scaling-stroke; }
+  .g { stroke: var(--accent-2); }
+  .th { stroke-width: 1.8px; }
+  .k { fill: var(--ink); }
+  .y { fill: var(--accent); }
+  .gr { fill: var(--accent-2); }
+</style>

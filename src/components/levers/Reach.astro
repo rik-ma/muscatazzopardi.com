@@ -1,0 +1,93 @@
+---
+// Reach, the emblem and the distance drawing. The tally's ten strokes, fanned from one pivot: each stroke is as long
+// as the distance to the person who has to say yes (three short for Deepen, five longer for Widen, two that run most
+// of the page for Transform). Four arcs cross all ten: chosen, won, delivered, kept, with kept nearest the firm.
+// The pivot is the foundation question: does the yes go to the firm, or to its owner?
+// Names, numbers and groups come from src/data/levers.ts. Reusable in the book and on slides.
+//   layout  'wide' the full drawing with every name · 'tall' the same fan turned upright for a phone, numbers only · 'mark' the emblem
+//   arcs    the four arcs
+//   on      a lever number to set on yellow (0 for none)
+import { leverGroups } from '../../data/levers';
+import { stroke, line, block, arc } from './draw';
+
+interface Props {
+  layout?: 'wide' | 'tall' | 'mark';
+  arcs?: boolean;
+  on?: number;
+  label?: string;
+  class?: string;
+}
+const { layout = 'wide', arcs = true, on = 1, label, class: cls } = Astro.props;
+
+const levers = leverGroups.flatMap((g, gi) => g.levers.map((l) => ({ ...l, gi })));
+const FOUR = ['Chosen', 'Won', 'Delivered', 'Kept'];
+
+// one set of angles and lengths for each layout; a stroke's length belongs to its group
+const spec = {
+  wide: { px: 160, py: 700, ang: [78, 70, 62, 50, 43, 36, 29, 22, 11, 4], len: [430, 640, 900], rad: [360, 280, 200, 120], start: 52, pivot: 13, box: '0 40 1280 790', wob: 4, sweep: [-1, 88] },
+  tall: { px: 30, py: 356, ang: [88, 79, 70, 61, 55, 49, 43, 37, 27, 20], len: [190, 290, 360], rad: [160, 124, 88, 52], start: 40, pivot: 8, box: '0 40 404 340', wob: 2.4, sweep: [14, 90] },
+  mark: { px: 14, py: 150, ang: [80, 71, 62, 50, 43, 36, 29, 22, 11, 3], len: [86, 128, 176], rad: [], start: 24, pivot: 8, box: '0 0 200 164', wob: 1.6, sweep: [0, 90] },
+}[layout];
+const { px, py } = spec;
+const rad = (a: number) => (a * Math.PI) / 180;
+const pt = (r: number, a: number) => [px + r * Math.cos(rad(a)), py - r * Math.sin(rad(a))];
+
+const strokes = levers.map((l, i) => {
+  const a = spec.ang[i], L = spec.len[l.gi];
+  const [x1, y1] = pt(spec.start, a), [x2, y2] = pt(L, a);
+  const [tx, ty] = pt(L + (layout === 'wide' ? 16 : 17), a);
+  return { ...l, a, L, d: stroke(x1, y1, x2, y2, 300 + i * 3, spec.wob), tx, ty };
+});
+const lit = strokes.find((s) => s.n === on);
+const groups = leverGroups.map((g, gi) => ({ name: g.name, summary: g.summary, from: gi ? spec.len[gi - 1] : 0, to: spec.len[gi] }));
+const text = label ?? `Ten strokes fanned from one point, one for each lever. ${leverGroups.map((g) => `${g.levers.length} for ${g.name}`).join(', ')}. A stroke is longer the further away the person who has to say yes.${arcs && layout !== 'mark' ? ' Four arcs cross all ten strokes.' : ''}`;
+---
+
+<svg class:list={['reach', `reach--${layout}`, cls]} viewBox={spec.box} role={layout === 'mark' && !label ? undefined : 'img'} aria-label={layout === 'mark' && !label ? undefined : text} aria-hidden={layout === 'mark' && !label ? 'true' : undefined} data-draw={layout === 'mark' ? undefined : ''}>
+  {lit && layout !== 'mark' && <path class="y" style="--o:0" d={block(spec.start - 14, lit.L + (layout === 'wide' ? 12 : 5), layout === 'wide' ? -17 : -9, layout === 'wide' ? 17 : 9, 211, layout === 'wide' ? 2.4 : 1.4)} transform={`translate(${px} ${py}) rotate(${-lit.a})`} />}
+  {strokes.map((s, i) => <path class="s lv" style={`--o:${i}`} d={s.d} />)}
+  <path class="k" style="--o:0" d={block(px - spec.pivot, px + spec.pivot, py - spec.pivot, py + spec.pivot, 222, layout === 'wide' ? 1.5 : 1)} />
+  {arcs && spec.rad.map((r, k) => <path class="s ar" style={`--o:${11 + k * 2}`} d={arc(px, py, r, spec.sweep[0], spec.sweep[1], 400 + k, layout === 'wide' ? 2.2 : 1.4)} />)}
+
+  {layout === 'wide' && (
+    <Fragment>
+      <path class="s" style="--o:20" d={line(px, py + 34, px + 912, py + 33, 500, 6, 1.8)} />
+      {[0, ...spec.len].map((r, k) => <path class="s" style="--o:20" d={stroke(px + r, py + 24, px + r + 1, py + 46, 510 + k, 1)} />)}
+      {strokes.map((s) => (
+        <text class="t" style="--o:10" x={s.tx + 5 * Math.sin(rad(s.a))} y={s.ty + 5 * Math.cos(rad(s.a))} transform={`rotate(${-s.a} ${s.tx + 5 * Math.sin(rad(s.a))} ${s.ty + 5 * Math.cos(rad(s.a))})`}><tspan class="num">{s.n}</tspan>{' '}{s.name}</text>
+      ))}
+      {arcs && spec.rad.map((r, k) => <text class="t" style={`--o:${11 + k * 2}`} x={px - 24} y={py - r + 6} text-anchor="end">{FOUR[k]}</text>)}
+      {groups.map((g) => (
+        <Fragment>
+          <text class="th" style="--o:20" x={px + (g.from + g.to) / 2} y={py + 82} text-anchor="middle">{g.name}</text>
+          <text class="ts" style="--o:20" x={px + (g.from + g.to) / 2} y={py + 106} text-anchor="middle">{g.summary}</text>
+        </Fragment>
+      ))}
+    </Fragment>
+  )}
+  {layout === 'tall' && strokes.map((s) => <text class="t num" style="--o:10" x={s.tx} y={s.ty + 5} text-anchor="middle">{s.n}</text>)}
+</svg>
+
+<style>
+  .reach { display: block; width: 100%; height: auto; overflow: visible; }
+  .s { fill: none; stroke: var(--ink); stroke-width: 2.6px; stroke-linecap: square; vector-effect: non-scaling-stroke; }
+  .lv { stroke-width: 6px; }
+  .reach--tall .lv { stroke-width: 5px; }
+  .reach--mark .lv { stroke-width: var(--mark-stroke, 4px); }
+  .k { fill: var(--ink); }
+  .y { fill: var(--accent); }
+  text { font-family: var(--font-label); font-stretch: 100%; fill: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
+  .t { font-weight: 600; font-size: 16px; }
+  .num { font-weight: 700; }
+  .reach--tall .t { font-size: 14px; }
+  .ts { font-weight: 500; font-size: 15px; fill: var(--soft); }
+  .th { font-family: var(--font-display); font-weight: 800; font-stretch: var(--stretch-head); font-size: 30px; }
+  :global(.on-yellow) .y { fill: var(--paper); }
+
+  /* drawn once on first view, stroke by stroke as the tally draws: src/scripts/draw.ts marks it .pre, then swaps that for .in */
+  @media (prefers-reduced-motion: no-preference) {
+    .reach:global(.pre) > * { opacity: 0; }
+    .reach:global(.in) > * { animation: reach-in 1ms steps(1, end) backwards; animation-delay: calc(var(--o) * 70ms + 80ms); }
+  }
+  @keyframes reach-in { from { opacity: 0; } }
+</style>

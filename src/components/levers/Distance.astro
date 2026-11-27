@@ -1,0 +1,111 @@
+---
+// Growth Levers, section 3: who has to say yes. Copy master: content/pages/growth-levers.md.
+// Reach explains the order (distance to the person who says yes). Then the Table grows outward in the same order:
+// the clients you have, the people who went quiet, new buyers, something new, and the ground line under all of it.
+// Wide screens: the table stays beside the text and src/scripts/levers.ts reveals it stage by stage as each block
+// reaches the middle of the screen. Phones: every block has its own drawing, and the whole table closes the section.
+// Without script, or with reduced motion, the table is complete from the start.
+import Reach from './Reach.astro';
+import Table from './Table.astro';
+import { leverGroups, LEVER_COUNT_WORD } from '../../data/levers';
+import { leverId } from '../../data/lever-details';
+
+const [deepen, widen, transform] = leverGroups;
+const full = `The whole table. Six clients and the squares they buy. Under them two grey rows that went quiet, then five new rows with one square each. To the right a new column, and a patch of squares set apart. A grey table to one side is another firm. One heavy line runs under everything. Tags 1 to 10 mark the place each lever changes.`;
+---
+
+<section class="dist" aria-labelledby="dist-h">
+  <div class="wrap g">
+    <h2 id="dist-h" class="h head sp" style="--a:1;--n:13">Who has to say yes?</h2>
+    <div class="sp txt body" style="--a:1;--n:7">
+      <p>Revenue grows when a person agrees to something. So I ask two questions about every dollar you bill: who had to say yes, and did they say yes to your firm or to you?</p>
+      <p>The {LEVER_COUNT_WORD} levers run in order of distance to that person. The further away they stand, the more proof they need, so each step outward tends to cost more and take longer. That’s my experience, and no study of firms this size proves it.</p>
+    </div>
+  </div>
+
+  <div class="wrap fan">
+    <Reach layout="wide" class="fan-wide" />
+    <Reach layout="tall" class="fan-tall" />
+    <p class="txt fan-note">Four arcs cross every stroke: a buyer chooses you, you win the work, you deliver it, you keep the client. The square at the pivot is the second question.</p>
+  </div>
+
+  <div class="wrap rv" data-reveal>
+    <div class="blocks">
+      <div class="blk" data-stage-at="2">
+        <h3 class="h gname">{deepen.name}</h3>
+        <p class="gsum">{deepen.summary}</p>
+        <p class="txt bt">This is usually where the money is. Start with the clients you have.</p>
+        <ol class="names">{deepen.levers.slice(0, 2).map((l) => <li><a href={`#${leverId(l.n)}`}><b>{l.n}</b> {l.name}</a></li>)}</ol>
+      </div>
+      <div class="blk" data-stage-at="3">
+        <p class="txt bt">Under them, in grey, are the people who went quiet: past clients, people you quoted who never bought, buyers who moved company.</p>
+        <ol class="names">{deepen.levers.slice(2).map((l) => <li><a href={`#${leverId(l.n)}`}><b>{l.n}</b> {l.name}</a></li>)}</ol>
+        <Table class="own" view="quiet" draw label="Two rows of grey squares. A stroke crosses the ones these clients used to buy. Tag 3." />
+      </div>
+      <div class="blk" data-stage-at="4">
+        <h3 class="h gname">{widen.name}</h3>
+        <p class="gsum">{widen.summary}</p>
+        <p class="txt bt">Five new rows, one for each way a first conversation starts.</p>
+        <ol class="names">{widen.levers.map((l) => <li><a href={`#${leverId(l.n)}`}><b>{l.n}</b> {l.name}</a></li>)}</ol>
+        <Table class="own" view="new" draw label="Five new rows with one solid square each. Tags 4 to 8." />
+      </div>
+      <div class="blk" data-stage-at="5">
+        <h3 class="h gname">{transform.name}</h3>
+        <p class="gsum">{transform.summary}</p>
+        <p class="txt bt">A new column is something your clients could not buy from you before. The patch set apart is the same columns in a market where nobody knows you.</p>
+        <ol class="names">{transform.levers.map((l) => <li><a href={`#${leverId(l.n)}`}><b>{l.n}</b> {l.name}</a></li>)}</ol>
+        <p class="txt bt last">The grey table is someone else’s firm. Buying another firm is outside the ten. The line under everything is the foundation.</p>
+      </div>
+    </div>
+    <div class="master">
+      <Table class="m-wide" view="full" layout="wide" staged label={full} />
+      <Table class="m-tall" view="full" layout="tall" draw label={full} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .dist { padding-block: var(--s-14) var(--s-15); }
+  .head { font-size: clamp(44px, 6.4vw, 92px); }
+  .body { margin-top: var(--s-9); font-size: 22px; line-height: 1.5; }
+  .body p + p { margin-top: var(--s-4); }
+  .fan { margin-top: var(--s-11); }
+  .dist :global(.fan-tall) { display: none; }
+  .fan-note { margin-top: var(--s-9); font-size: 20px; line-height: 1.5; }
+
+  .rv { margin-top: var(--s-15); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--s-12); align-items: start; }
+  .master { position: sticky; top: var(--s-6); }
+  .dist :global(.m-wide) { max-height: calc(100vh - 2 * var(--s-6)); max-height: calc(100svh - 2 * var(--s-6)); }
+  .dist :global(.m-tall), .dist :global(.own) { display: none; }
+  .blk { padding-block: var(--s-9); }
+  .blk:first-child { padding-top: 0; }
+  /* with the reveal running, each block gets room so its stage has the screen to itself */
+  .rv:global(.live) .blk { min-height: 62vh; }
+  .gname { font-size: clamp(48px, 6vw, 88px); }
+  .gsum { font-family: var(--font-label); font-weight: 500; font-size: 20px; line-height: 1.3; color: var(--soft); margin-top: var(--s-3); }
+  .bt { margin-top: var(--s-5); font-size: 22px; line-height: 1.5; }
+  .gsum + .bt { margin-top: var(--s-6); }
+  .names { margin-top: var(--s-4); }
+  .names a { display: inline-flex; align-items: baseline; gap: var(--s-3); min-height: 44px; padding-block: var(--s-2); font-family: var(--font-label); font-weight: 600; font-size: 22px; line-height: 1.2; }
+  .names b { font-weight: 700; min-width: 1.3em; font-variant-numeric: tabular-nums; }
+  .last { margin-top: var(--s-6); }
+
+  @media (max-width: 1059px) {
+    .dist :global(.fan-wide) { display: none; }
+    .dist :global(.fan-tall) { display: block; max-width: 520px; }
+    .rv { display: block; margin-top: var(--s-12); }
+    .master { position: static; margin-top: var(--s-9); max-width: 440px; }
+    .dist :global(.m-wide) { display: none; }
+    .dist :global(.m-tall) { display: block; }
+    .dist :global(.own) { display: block; max-width: 440px; margin-top: var(--s-6); }
+    .blk { padding-block: var(--s-8); }
+  }
+  @media (max-width: 759px) {
+    .dist { padding-block: var(--s-11) var(--s-13); }
+    .body { margin-top: var(--s-6); font-size: 20px; }
+    .fan { margin-top: var(--s-8); }
+    .fan-note { margin-top: var(--s-6); font-size: 19px; }
+    .bt { font-size: 20px; }
+    .names a { font-size: 20px; }
+  }
+</style>
