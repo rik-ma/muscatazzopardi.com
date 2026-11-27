@@ -8,6 +8,9 @@ meta-description: For companies that sell to the cannabis industry. A Growth Lev
 # industry. The AI-search findings stay as one exhibit. The one ask is a
 # 30-minute conversation. No prices.
 # Keep the page unlisted: not in the nav, sitemap or llms.txt.
+# Drawings: the ten levers as the Reach fan with Pricing and packaging on yellow (a list on phones), the Gemini
+# refusal counted in unit squares on ink, the audit beside the nested squares (the inside and the market), the three
+# stories counted out on ink as on Home, the stage photo beside "who I am".
 ---
 
 ## Line above the headline (small)
