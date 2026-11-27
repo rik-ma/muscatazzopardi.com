@@ -1,0 +1,172 @@
+---
+// Tool: how much does the firm depend on you? Copy master: content/pages/tools/owner-dependence.md.
+// The foundation's three numbers (src/data/levers.ts, `foundation`) as three sliders in tenths. Each is drawn as the
+// tally's ten strokes (src/data/tally.json): an ink stroke for every tenth someone else in the firm does, a grey
+// stroke for every tenth the owner does. Until the owner touches a slider its strokes stay as faint as a hairline.
+// The page names which of the three leans on the owner most, by the owner's own count. It gives no score.
+import ToolPage from '../../components/tools/ToolPage.astro';
+import tally from '../../data/tally.json';
+
+const numbers = [
+  { id: 'start', q: 'Of the new revenue your firm won last year, how much began with a conversation someone other than you started?' },
+  { id: 'close', q: 'How much of that new revenue did someone other than you close?' },
+  { id: 'call', q: 'Take the revenue from your twenty largest clients. How much of it comes from clients whose first call goes to someone other than you?' },
+];
+const frame = tally.big;
+---
+
+<ToolPage
+  slug="owner-dependence"
+  name="How much does the firm depend on you?"
+  heading="How much does the firm depend on you?"
+  title="How much does your firm depend on you? Three numbers"
+  description="Three numbers for the owner of a B2B firm: the share of new revenue someone else started, the share someone else closed, and the share of your twenty largest clients whose first call goes to someone else."
+>
+  <Fragment slot="lead">
+    <p>I count three numbers with every owner. Set each one to your best guess and you’ll see it as ten tally strokes. The grey strokes are yours, and the ink strokes are someone else’s in your firm.</p>
+  </Fragment>
+
+  <ul class="key">
+    <li><svg class="k you" viewBox="0 0 20 40" aria-hidden="true"><path d="M11 4 Q8 20 10 36" /></svg>You</li>
+    <li><svg class="k" viewBox="0 0 20 40" aria-hidden="true"><path d="M11 4 Q8 20 10 36" /></svg>Someone else in your firm</li>
+  </ul>
+
+  <ol class="nums">
+    {numbers.map((x, i) => (
+      <li class="num g" data-num={x.id}>
+        <div class="sp ask" style="--a:1;--n:6">
+          <label class="q" for={`od-${x.id}`}>{x.q}</label>
+          <div class="sl">
+            <input id={`od-${x.id}`} type="range" min="0" max="100" step="10" value="0" aria-valuetext="0 percent" />
+            <output class="val" for={`od-${x.id}`}>0%</output>
+          </div>
+        </div>
+        <div class="sp pic" style="--a:8;--n:6">
+          <svg class="strokes" viewBox={frame.viewBox} role="img" aria-label="Ten tally strokes, not counted yet.">
+            {tally.paths.map((d) => <path d={d} />)}
+          </svg>
+          <p class="cap" data-cap></p>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <div class="verdict" aria-live="polite">
+    <p class="say" data-say>Move all three sliders to your best guess.</p>
+  </div>
+
+  <Fragment slot="nojs">
+    <p>You need JavaScript switched on to use the sliders. You can count the three numbers on paper, each as a share out of 100.</p>
+    <ol class="plain">
+      {numbers.map((x) => <li>{x.q}</li>)}
+    </ol>
+    <p class="sum">New revenue someone else started ÷ all new revenue = the first number</p>
+    <p>The closer a number is to 100, the less that part of your firm’s growth depends on you.</p>
+  </Fragment>
+
+  <Fragment slot="cant">
+    <p>These are your guesses, and three numbers can’t tell me which relationships only you can keep, or who in your firm could start and close a sale with some help. Nobody is asking you to stop selling.</p>
+    <p>In a Growth Levers Audit I count all three from your quotes and your billing, and I interview you and your leaders about what’s behind them.</p>
+  </Fragment>
+</ToolPage>
+
+<style>
+  .num { align-items: center; }
+  .num + .num { margin-top: var(--s-13); }
+  .q { display: block; font-family: var(--font-text); font-weight: 400; font-size: 26px; line-height: 1.4; letter-spacing: -0.005em; text-wrap: pretty; max-width: 24em; }
+  .sl { margin-top: var(--s-5); display: flex; align-items: center; gap: var(--s-6); }
+  .sl input { flex: 1; min-width: 0; }
+  .sl .val { flex: none; width: 2.6em; text-align: right; }
+  .strokes { display: block; width: 100%; max-width: 380px; height: auto; overflow: visible; fill: none; stroke: var(--line); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+  .num[data-set] .strokes { stroke: var(--accent-2); }
+  .strokes path.on { stroke: var(--ink); }
+  .cap { margin-top: var(--s-4); min-height: 1.3em; font-family: var(--font-label); font-weight: 600; font-size: 19px; line-height: 1.3; }
+  .verdict { margin-top: var(--s-14); }
+  .say { font-family: var(--font-text); font-size: 34px; line-height: 1.25; letter-spacing: -0.005em; max-width: 24em; text-wrap: pretty; }
+  ul.key { margin-bottom: var(--s-10); font-size: 19px; font-weight: 600; column-gap: var(--s-8); }
+  .key .k { width: 16px; height: 38px; flex: none; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+  .key .k.you { stroke: var(--accent-2); }
+  .plain { list-style: decimal; padding-left: 1.2em; margin-block: var(--s-5); }
+  .plain li + li { margin-top: var(--s-3); }
+
+  @media (max-width: 1059px) {
+    .num > .ask, .num > .pic { grid-column: 1 / -1; }
+    .pic { margin-top: var(--s-6); }
+    .strokes { max-width: 300px; }
+    .say { font-size: 28px; }
+  }
+  @media (max-width: 759px) {
+    .num + .num { margin-top: var(--s-11); }
+    .q { font-size: 21px; }
+    .sl { margin-top: var(--s-3); gap: var(--s-4); }
+    .pic { margin-top: var(--s-5); }
+    .strokes { max-width: 240px; stroke-width: 10; }
+    .cap { font-size: 17px; margin-top: var(--s-3); }
+    .verdict { margin-top: var(--s-11); }
+    ul.key { margin-bottom: var(--s-8); font-size: 17px; }
+    .say { font-size: 24px; line-height: 1.3; }
+  }
+</style>
+
+<script>
+  import { toolUse } from '../../scripts/tools/marks';
+
+  const TOOL = 'owner-dependence';
+  const app = document.querySelector<HTMLElement>(`[data-tool="${TOOL}"]`);
+
+  if (app) {
+    const say = app.querySelector<HTMLElement>('[data-say]')!;
+    const EMPTY_SAY = say.textContent ?? '';
+    // what each number reads as, for n tenths out of ten: [none, some, all]
+    const caps: Record<string, [string, (n: number) => string, string]> = {
+      start: ['You start every one.', (n) => `Someone else starts ${n} in 10.`, 'Someone else starts every one.'],
+      close: ['You close all of it.', (n) => `Someone else closes ${n} in 10.`, 'Someone else closes all of it.'],
+      call: ['They all call you first.', (n) => `${n} in 10 call someone else first.`, 'They all call someone else first.'],
+    };
+    const names: Record<string, string> = { start: 'starting the conversation', close: 'closing', call: 'your largest clients’ first call' };
+    const rows = [...app.querySelectorAll<HTMLElement>('[data-num]')].map((row) => ({
+      row,
+      id: row.dataset.num!,
+      input: row.querySelector<HTMLInputElement>('input')!,
+      out: row.querySelector<HTMLElement>('output')!,
+      svg: row.querySelector<SVGElement>('.strokes')!,
+      paths: [...row.querySelectorAll<SVGPathElement>('.strokes path')],
+      cap: row.querySelector<HTMLElement>('[data-cap]')!,
+      touched: false,
+    }));
+
+    const update = () => {
+      for (const r of rows) {
+        const v = +r.input.value, n = Math.round(v / 10);
+        r.out.textContent = `${v}%`;
+        r.input.setAttribute('aria-valuetext', `${v} percent`);
+        if (!r.touched) continue;
+        r.row.setAttribute('data-set', '');
+        r.paths.forEach((p, i) => p.classList.toggle('on', i < n));
+        const [none, some, all] = caps[r.id];
+        r.cap.textContent = n === 0 ? none : n === 10 ? all : some(n);
+        r.svg.setAttribute('aria-label', `Ten tally strokes: ${n} in ink for someone else in your firm, ${10 - n} in grey for you.`);
+      }
+      if (rows.some((r) => !r.touched)) { say.textContent = EMPTY_SAY; return; }
+      const vals = rows.map((r) => +r.input.value);
+      const low = Math.min(...vals);
+      const lowest = rows.filter((r) => +r.input.value === low).map((r) => names[r.id]);
+      say.textContent = low === 100 ? 'By your count, the firm grows without you. Check the three numbers with your finance lead before you believe them.'
+        : Math.max(...vals) === 0 ? 'By your count, every new sale and every large client goes through you.'
+        : lowest.length === 3 ? 'By your count, the firm depends on you about as much for all three.'
+        : `By your count, the firm depends on you most for ${lowest.join(' and ')}.`;
+      toolUse(TOOL, 'complete');
+    };
+
+    const touch = (ev: Event) => {
+      const r = rows.find((x) => x.input === ev.target);
+      if (!r) return;
+      if (ev.type === 'keydown' && !/^(Arrow|Home|End|Page)/.test((ev as KeyboardEvent).key)) return;
+      toolUse(TOOL, 'start');
+      r.touched = true;
+      update();
+    };
+    for (const type of ['input', 'change', 'pointerdown', 'keydown']) app.addEventListener(type, touch);
+    update();
+  }
+</script>

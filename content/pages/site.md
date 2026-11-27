@@ -28,7 +28,8 @@ Link 1 label: Work with me
 Link 2 label: Contact
 Link 3 label: Now
 Link 4 label: Playbooks
-Link 5 label: LinkedIn
+Link 5 label: Tools
+Link 6 label: LinkedIn
 
 ## Newsletter (in the footer of every page)
 

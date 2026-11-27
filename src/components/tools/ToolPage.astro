@@ -1,0 +1,139 @@
+---
+// One owner tool: the title and lead, the tool itself (default slot), the same sum for a visitor without JavaScript
+// (slot "nojs"), and the close: what the numbers can't see (slot "cant") and a plain link to Work with me.
+// Copy masters: content/pages/tools/<slug>.md. The tools show their whole result at once, ask for no email and send
+// nothing anywhere: every figure stays in the browser. They never show how the audit scores or weighs anything.
+// The fields, sliders, unit marks and the large figure are styled here for all tools, under .tool.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TextLink from '../TextLink.astro';
+import { PERSON_ID } from '../../data/person';
+
+interface Props {
+  slug: string;
+  /** The page's h1. */
+  heading: string;
+  /** Browser title and meta description. */
+  title: string;
+  description: string;
+  /** The tool's name, for the schema. */
+  name: string;
+}
+const { slug, heading, title, description, name } = Astro.props;
+const url = `https://muscatazzopardi.com/tools/${slug}/`;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name,
+  url,
+  description,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  isAccessibleForFree: true,
+  inLanguage: 'en-US',
+  author: { '@id': PERSON_ID },
+};
+---
+
+<BaseLayout title={title} description={description} ogImage={`/og/tools/${slug}-v2.png`} contained={false}>
+  <main id="main" class="tool">
+    <header class="top">
+      <div class="wrap">
+        <h1 class="h">{heading}</h1>
+        <div class="txt lead"><slot name="lead" /></div>
+      </div>
+    </header>
+
+    <div class="wrap app" data-tool={slug}>
+      <slot />
+    </div>
+    <noscript>
+      <div class="wrap nojs txt"><slot name="nojs" /></div>
+    </noscript>
+
+    <section class="cant" aria-labelledby="cant-h">
+      <div class="wrap">
+        <h2 id="cant-h" class="h">What these numbers can’t see</h2>
+        <div class="txt body"><slot name="cant" /></div>
+        <p class="links">
+          <TextLink href="/work-with-me" data-cta-location={`tool-${slug}`}>See how the audit works</TextLink>
+          <TextLink href="/tools">More tools</TextLink>
+        </p>
+      </div>
+    </section>
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </main>
+</BaseLayout>
+
+<style is:global>
+  .tool .top { padding-block: var(--s-12) var(--s-10); }
+  .tool h1 { font-size: clamp(44px, 6vw, 88px); line-height: 0.98; max-width: 14em; }
+  .tool .lead { margin-top: var(--s-7); font-size: 22px; line-height: 1.5; max-width: 34em; }
+  .tool .lead p + p { margin-top: var(--s-4); }
+  .tool .app { padding-bottom: var(--s-15); }
+  html:not(.js) .tool .app { display: none; }
+  .tool .nojs { padding-bottom: var(--s-14); font-size: 21px; line-height: 1.55; }
+  .tool .nojs p + p { margin-top: var(--s-5); }
+  .tool .nojs .sum { font-family: var(--font-label); font-weight: 600; font-size: 20px; line-height: 1.4; }
+
+  /* the close */
+  .tool .cant { padding-block: var(--s-14) var(--s-15); }
+  .tool .cant h2 { font-size: clamp(36px, 4.6vw, 64px); max-width: 12em; }
+  .tool .cant .body { margin-top: var(--s-8); font-size: 22px; line-height: 1.5; max-width: 34em; }
+  .tool .cant .body p + p { margin-top: var(--s-5); }
+  .tool .cant .links { margin-top: var(--s-8); display: flex; flex-wrap: wrap; column-gap: var(--s-8); row-gap: var(--s-2); }
+  .tool .cant .links a:first-child { font-weight: 700; font-size: 20px; }
+
+  /* fields: a label, a real input, its unit */
+  .tool .field { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
+  .tool .field label { font-family: var(--font-label); font-weight: 600; font-size: 16px; line-height: 1.3; }
+  .tool .withunit { display: flex; align-items: baseline; gap: var(--s-2); }
+  .tool .unit { font-family: var(--font-label); font-weight: 600; font-size: 20px; }
+  .tool input[type="text"], .tool input[type="number"] {
+    font-family: var(--font-label); font-weight: 600; font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums lining-nums; color: var(--ink);
+    background: transparent; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: var(--s-2) 0; min-height: 48px; width: 100%; min-width: 0;
+    appearance: textfield; -moz-appearance: textfield;
+  }
+  .tool input[type="number"]::-webkit-outer-spin-button, .tool input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .tool input::placeholder { color: var(--soft); opacity: 1; font-weight: 500; }
+  .tool input[aria-invalid="true"] { border-bottom-width: 4px; padding-bottom: 6px; }
+  .tool .err { font-family: var(--font-label); font-weight: 600; font-size: 16px; line-height: 1.3; margin-top: var(--s-2); }
+
+  /* the slider: one ink line, a square marker, 44px to hold */
+  .tool input[type="range"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; padding: 0; border-radius: 0; cursor: pointer; background: linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat; }
+  .tool input[type="range"]::-webkit-slider-runnable-track { height: 44px; background: transparent; border: 0; }
+  .tool input[type="range"]::-moz-range-track { height: 44px; background: transparent; border: 0; }
+  .tool input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 36px; margin-top: 4px; background: var(--ink); border: 0; border-radius: 0; }
+  .tool input[type="range"]::-moz-range-thumb { width: 22px; height: 36px; background: var(--ink); border: 0; border-radius: 0; }
+  .tool output.val { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.005em; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+
+  /* unit marks */
+  .tool .marks { display: grid; grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr)); gap: var(--gap, 4px); }
+  .tool .sq { display: block; width: 100%; aspect-ratio: 1 / 1; overflow: visible; }
+  .tool .sq path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .tool .sq-ink path { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; }
+  .tool .sq-gap path { fill: var(--accent); stroke: var(--ink); stroke-width: 2.5; }
+  .tool .sq-empty path { fill: none; stroke: var(--accent-2); stroke-width: 1.5; }
+  .tool .key { display: flex; flex-wrap: wrap; column-gap: var(--s-7); row-gap: var(--s-2); font-family: var(--font-label); font-weight: 500; font-size: 16px; line-height: 1.3; }
+  .tool .key li { display: flex; align-items: center; gap: var(--s-2); }
+  .tool .key .sq { width: 20px; flex: none; }
+  /* the marks step in once, the first time a row has its figures; never with reduced motion (html.anim is off) */
+  @media (prefers-reduced-motion: no-preference) {
+    html.anim .tool .marks.step .sq { animation: tool-step 1ms steps(1, end) backwards; animation-delay: calc(var(--k) * 16ms); }
+  }
+  @keyframes tool-step { from { opacity: 0; } }
+
+  /* the figure: a number set in type, sized to its length (--n characters) */
+  .tool .fig { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.005em; word-spacing: 0.06em; line-height: 0.9; white-space: nowrap;
+    font-size: clamp(44px, calc((100vw - 2 * var(--m)) / (var(--n, 4) * 0.5)), 104px); }
+  @media (min-width: 1200px) { .tool .fig { font-stretch: var(--stretch-display); font-size: 136px; line-height: 0.86; letter-spacing: -0.01em; } }
+
+  @media (max-width: 759px) {
+    .tool .top { padding-block: var(--s-8) var(--s-8); }
+    .tool .lead { margin-top: var(--s-5); font-size: 20px; }
+    .tool .app { padding-bottom: var(--s-12); }
+    .tool .cant { padding-block: var(--s-11) var(--s-12); }
+    .tool .cant .body { margin-top: var(--s-6); font-size: 20px; }
+    .tool .nojs { font-size: 19px; }
+  }
+</style>

@@ -1,0 +1,92 @@
+---
+// Tools: the index of the owner tools. Copy master: content/pages/tools/index.md.
+// Each entry has a small drawing in the tool's own marks. The drawings are illustrations: they carry no figures.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import tally from '../../data/tally.json';
+import { squares } from '../../scripts/tools/marks';
+
+const tools = [
+  {
+    href: '/tools/money-on-the-table',
+    name: 'Money on the table',
+    line: 'How much of what your top clients spend on work like yours goes to your competitors? List the clients and you’ll see it, client by client.',
+    rows: [squares([['ink', 4], ['gap', 6]], 2), squares([['ink', 3], ['gap', 2]], 3), squares([['ink', 2], ['gap', 5]], 4)],
+  },
+  {
+    href: '/tools/price-rise-and-discount',
+    name: 'Price rise and discount',
+    line: 'How much more you’d have to sell to stand still after a discount, and how many clients you could lose after a price rise and still make more gross profit.',
+    rows: [squares([['ink', 8], ['gap', 3]], 5), squares([['ink', 6], ['empty', 2]], 6)],
+  },
+  {
+    href: '/tools/owner-dependence',
+    name: 'How much does the firm depend on you?',
+    line: 'Three numbers: who starts the conversation, who closes, and who your largest clients call first.',
+    strokes: 4,
+  },
+];
+---
+
+<BaseLayout
+  title="Tools for owners of B2B firms | Richard Muscat Azzopardi"
+  description="Three short calculators for owners of B2B firms: the money your clients spend with competitors, what a discount or a price rise does to gross profit, and how much the firm depends on you."
+  ogImage="/og/tools/index-v2.png"
+  contained={false}
+>
+  <main id="main" class="wrap">
+    <PageHead title="Tools">
+      <p class="txt lead">Three sums you can do on your phone, with figures you already know. I don’t ask for your email, and your figures stay in your browser.</p>
+    </PageHead>
+    <ol class="list">
+      {tools.map((t) => (
+        <li class="g item">
+          <div class="sp" style="--a:1;--n:7">
+            <h2><a href={t.href}>{t.name}</a></h2>
+            <p class="txt desc">{t.line}</p>
+          </div>
+          <div class="sp pic" style="--a:9;--n:5" aria-hidden="true">
+            {t.rows && t.rows.map((r) => <div class="marks" set:html={r} />)}
+            {t.strokes && (
+              <svg class="strokes" viewBox={tally.big.viewBox}>
+                {tally.paths.map((d, i) => <path class:list={{ on: i < t.strokes }} d={d} />)}
+              </svg>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </main>
+</BaseLayout>
+
+<style>
+  main { padding-bottom: var(--s-15); }
+  .lead { font-size: 22px; line-height: 1.5; max-width: 34em; }
+  .item { align-items: center; }
+  .item + .item { margin-top: var(--s-14); }
+  h2 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(36px, 4.6vw, 64px); line-height: 0.98; letter-spacing: -0.005em; word-spacing: 0.06em; max-width: 12em; text-wrap: balance; }
+  h2 a { text-decoration: none; display: inline-block; padding-block: var(--s-1); }
+  h2 a:hover { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 0.12em; }
+  .desc { margin-top: var(--s-4); font-size: 21px; line-height: 1.5; max-width: 30em; }
+
+  .marks { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+  .marks + .marks { margin-top: var(--s-3); }
+  .pic :global(.sq) { display: block; width: 100%; aspect-ratio: 1 / 1; overflow: visible; }
+  .pic :global(.sq path) { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .pic :global(.sq-ink path) { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; }
+  .pic :global(.sq-gap path) { fill: var(--accent); stroke: var(--ink); stroke-width: 2.5; }
+  .pic :global(.sq-empty path) { fill: none; stroke: var(--accent-2); stroke-width: 1.5; }
+  .strokes { display: block; width: 100%; max-width: 300px; height: auto; overflow: visible; fill: none; stroke: var(--accent-2); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+  .strokes path.on { stroke: var(--ink); }
+
+  @media (max-width: 899px) {
+    .item > .sp { grid-column: 1 / -1; }
+    .pic { margin-top: var(--s-6); max-width: 420px; }
+    .strokes { max-width: 240px; }
+  }
+  @media (max-width: 759px) {
+    .lead { font-size: 20px; }
+    .item + .item { margin-top: var(--s-12); }
+    .desc { font-size: 19px; }
+  }
+</style>
