@@ -10,7 +10,7 @@ const { variant, alt = '' } = Astro.props;
 
 {variant === 'cutout' ? (
   <div class="fig" aria-hidden="true"><picture>
-    <source type="image/webp" srcset="/images/portrait-cutout-480.webp 480w, /images/portrait-cutout-800.webp 800w, /images/portrait-cutout-1260.webp 1260w" sizes="(max-width: 1059px) min(78vw, 560px), min(879px, 60vw)" />
+    <source type="image/webp" srcset="/images/portrait-cutout-480.webp 480w, /images/portrait-cutout-800.webp 800w, /images/portrait-cutout-1260.webp 1260w" sizes="(max-width: 759px) 58vw, (max-width: 1059px) min(78vw, 560px), min(879px, 60vw)" />
     <img src="/images/portrait-cutout.png" width="1261" height="1004" alt="" fetchpriority="high" decoding="async" />
   </picture></div>
 ) : (
@@ -32,5 +32,9 @@ const { variant, alt = '' } = Astro.props;
     .fig::after, .fig::before { content: ""; position: absolute; bottom: 0; height: 1px; background: var(--ink); }
     .fig::after { right: 0; width: 100%; }
     .fig::before { right: 100%; width: 600px; }
+  }
+  /* phone: shares a row with the tally, overlapping its right end */
+  @media (max-width: 759px) {
+    .fig { grid-column: 1; grid-row: 2; justify-self: end; width: 58vw; margin-top: 0; }
   }
 </style>

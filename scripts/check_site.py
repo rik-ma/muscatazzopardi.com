@@ -525,6 +525,16 @@ def check_leverbar_short_phone(b, base):
     ctx.close()
 
 
+def check_banner_phone(b, base):
+    """390x844 with the consent box showing: the home banner's button ends above the consent box's top, and nothing scrolls sideways."""
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    pg = ctx.new_page(); pg.goto(base + "/"); pg.wait_for_timeout(2400)
+    st = pg.evaluate("""() => { const c = document.querySelector('#consent'); const k = document.querySelector('.banner .btn'); if (!k) return null;
+        return [c && !c.hidden ? c.getBoundingClientRect().top : innerHeight, k.getBoundingClientRect().bottom, document.documentElement.scrollWidth, innerWidth, !!c && !c.hidden]; }""")
+    record("banner", "at 390x844 the home banner button ends above the consent box (box showing, no sideways scroll)", bool(st) and st[4] and st[1] <= st[0] and st[2] <= st[3], str(st))
+    ctx.close()
+
+
 def sloplint(base, routes):
     if not SLOPLINT.exists():
         record("sloplint", "sloplint --render passes", False, f"missing {SLOPLINT}")
@@ -607,7 +617,7 @@ def main():
                         check_leverbar_short_phone(b, base)
                     except Exception as e:
                         record("leverbar", "the 375x667 lever bar checks run to the end", False, repr(e)[:200])
-                    for fn in (check_copy, check_forms, check_schema, check_consent, check_tracking):
+                    for fn in (check_copy, check_forms, check_schema, check_consent, check_tracking, check_banner_phone):
                         try:
                             fn(b, base)
                         except Exception as e:
