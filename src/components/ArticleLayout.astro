@@ -50,7 +50,7 @@ const linked = rel && rel.href ? rel : null;
             <div class="about">
               <RelatedMark rel={linked} />
               <p class="nm"><a href={linked.href}>{linked.kind === 'lever' && <b class="num">{linked.n}</b>} {linked.name}</a></p>
-              <p class="ln">{linked.line}</p>
+              {linked.line && <p class="ln">{linked.line}</p>}
             </div>
           )}
         </div>
