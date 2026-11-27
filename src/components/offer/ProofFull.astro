@@ -1,0 +1,49 @@
+---
+// Work with me: the three stories in full, from src/data/stories.ts (master content/pages/stories.md).
+import { stories } from '../../data/stories';
+---
+
+<section class="proof" aria-labelledby="wwm-proof-h">
+  <div class="wrap">
+    <h2 id="wwm-proof-h" class="h head">Three firms, and what changed in each.</h2>
+    <ul class="list">
+      {stories.map((s) => (
+        <li class="g st">
+          <div class="sp left" style="--a:1;--n:6">
+            <p class="d fig">{s.figure}</p>
+            <p class="note">{s.figureNote}</p>
+          </div>
+          <div class="sp txt right" style="--a:7;--n:6">
+            <h3 class="h ttl">{s.title}</h3>
+            <p class="meta lab">{s.meta}</p>
+            {s.body.map((p) => <p class="para">{p}</p>)}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .proof { padding-block: var(--s-14); }
+  .head { font-size: clamp(36px, 4.6vw, 64px); max-width: 16em; }
+  .list { margin-top: var(--s-10); }
+  .st { align-items: start; }
+  .st + .st { margin-top: var(--s-12); }
+  .fig { font-size: 128px; line-height: 0.86; }
+  .note { margin-top: var(--s-4); font-family: var(--font-label); font-weight: 500; font-size: 18px; line-height: 1.35; max-width: 22em; }
+  .ttl { font-size: clamp(28px, 2.8vw, 38px); line-height: 1.02; }
+  .meta { margin-top: var(--s-3); font-size: 15px; color: var(--soft); }
+  .right { font-size: 20px; line-height: 1.5; }
+  .para { margin-top: var(--s-4); }
+  .ttl + .meta + .para { margin-top: var(--s-5); }
+  @media (max-width: 1199px) {
+    .fig { font-stretch: var(--stretch-head); font-size: clamp(64px, 11vw, 104px); line-height: 0.9; letter-spacing: -0.005em; }
+  }
+  @media (max-width: 1059px) { .right { margin-top: var(--s-6); } }
+  @media (max-width: 759px) {
+    .proof { padding-block: var(--s-11); }
+    .st + .st { margin-top: var(--s-10); }
+    .right { font-size: 19px; }
+  }
+</style>

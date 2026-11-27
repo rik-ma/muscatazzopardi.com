@@ -1,6 +1,6 @@
 ---
 title: "Four tests for a positioning claim"
-description: "Four quick tests for whether a positioning claim says anything at all: the opposite test, the stopwatch test, Lafley and Martin's reverse question, and the sameness scan. Free to steal, sources credited."
+description: "Four quick tests for whether a positioning claim says anything at all: the opposite test, the stopwatch test, Lafley and Martin’s reverse question, and the sameness scan. Free to steal, sources credited."
 date: 2026-07-05
 draft: false
 ---
@@ -41,7 +41,7 @@ A fail is quieter here than in the other tests. It's the condition everyone in t
 
 ## The sameness scan
 
-Collect the About pages of your five nearest competitors. Paste them into a single document with your own, strip out names, logos, photographs, and city references, and hand the anonymised file to someone who knows your firm well: a new hire, say, or a friendly client. One instruction. Find us.
+Collect the About pages of your five nearest competitors. Paste them into a single document with your own, strip out names, logos, photographs, and city references, and hand the anonymized file to someone who knows your firm well: a new hire, say, or a friendly client. One instruction. Find us.
 
 Thirty minutes to collect, ten to run. What it exposes is category wallpaper, the copy every firm in a market ends up sharing because everyone wrote theirs while looking at everyone else's.
 

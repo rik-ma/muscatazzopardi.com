@@ -1,0 +1,29 @@
+---
+// The top of an inner page: the title at page-title scale (112px at 62% from 1200px wide, below that 74% at
+// clamp(48px, 8vw, 96px)), and an optional lead or line under it in the default slot.
+interface Props {
+  title: string;
+  /** Less room under the head, for a page with nothing below it (the 404). */
+  compact?: boolean;
+}
+const { title, compact = false } = Astro.props;
+const hasLead = Astro.slots.has('default');
+---
+
+<header class:list={['ph', { compact }]}>
+  <div class="g">
+    <div class="sp" style="--a:1;--n:11">
+      <h1>{title}</h1>
+      {hasLead && <div class="lead"><slot /></div>}
+    </div>
+  </div>
+</header>
+
+<style>
+  .ph { padding-top: var(--s-12); padding-bottom: calc(var(--s-15) + var(--s-3)); }
+  h1 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(48px, 8vw, 96px); line-height: 0.96; letter-spacing: -0.005em; word-spacing: 0.06em; text-wrap: balance; }
+  .ph.compact { padding-bottom: var(--s-9); }
+  .lead { margin-top: var(--s-6); }
+  @media (min-width: 1200px) { h1 { font-stretch: var(--stretch-display); font-size: 112px; line-height: 0.92; letter-spacing: -0.01em; } }
+  @media (max-width: 759px) { .ph { padding-top: var(--s-9); padding-bottom: var(--s-8); } }
+</style>

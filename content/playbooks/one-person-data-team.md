@@ -55,7 +55,7 @@ Two ideas make it work, and they matter more than any tool name.
 
 ## Worked example: the contact list that was 42% dead
 
-The project that turned this from experiment into habit: a manufacturing business with 190 named contacts in its CRM. We rebuilt the list and found only 110 still in their jobs. Nobody had lied; people had simply moved, and a CRM never admits it's out of date. The rebuild ran as a five-stage pipeline, and every stage generalises.
+The project that turned this from experiment into habit: a manufacturing business with 190 named contacts in its CRM. We rebuilt the list and found only 110 still in their jobs. Nobody had lied; people had simply moved, and a CRM never admits it's out of date. The rebuild ran as a five-stage pipeline, and every stage generalizes.
 
 <div class="pbd">
   <ol class="pbd-stages">
@@ -143,7 +143,7 @@ The useful part is that one scored list answers several different questions, eac
 
 **Checking AI's homework.** The inverse job: when a model generates a plausible list of lookalike companies, treat it as raw ore. One batch of 42 AI-suggested firms survived verification as 27, once duplicates, private-equity acquisitions, offshore operations, and size-band violations were caught against live sources. Another batch of 43 came out as 22. Roughly a third evaporated when checked, the same third as everywhere else in this piece, and the reason nothing ships unverified.
 
-And when there's no official registry to anchor on, the pattern still holds; you just swap the spine. For a market of US nonprofits, public IRS filings played the registry's role, and the same pipeline produced 3,351 verified organisations and around 2,500 named contacts with barely a frontier-model token spent.
+And when there's no official registry to anchor on, the pattern still holds; you just swap the spine. For a market of US nonprofits, public IRS filings played the registry's role, and the same pipeline produced 3,351 verified organizations and around 2,500 named contacts with barely a frontier-model token spent.
 
 ## What it costs
 
@@ -159,43 +159,43 @@ Pick the smallest version of your own question. Twenty-five companies from your 
   .pbd {
     margin: 2.5rem 0;
     padding: 1.75rem 0;
-    border-top: 1px solid color-mix(in srgb, var(--fgSoft) 20%, transparent);
-    border-bottom: 1px solid color-mix(in srgb, var(--fgSoft) 20%, transparent);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
   .pbd-tag {
     display: block;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-label);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--acid2);
+    color: var(--soft);
     margin-bottom: 0.6rem;
   }
   .pbd p.pbd-node {
-    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-family: var(--font-text);
     font-size: 1.1875rem;
     font-weight: 600;
     line-height: 1.25;
     letter-spacing: -0.015em;
-    color: var(--fg);
+    color: var(--ink);
     margin: 0 0 0.4rem 0;
   }
   .pbd p.pbd-note {
-    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-family: var(--font-text);
     font-size: 0.9375rem;
     line-height: 1.45;
-    color: var(--fgSoft);
+    color: var(--soft);
     margin: 0;
   }
   .pbd-list {
     list-style: none;
     margin: 0;
     padding: 0;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-label);
     font-size: 13px;
     line-height: 1.5;
-    color: var(--fg);
+    color: var(--ink);
   }
   .pbd-list li { margin: 0 0 0.45rem 0; }
   .pbd-3col, .pbd-2col {
@@ -216,41 +216,41 @@ Pick the smallest version of your own question. Twenty-five companies from your 
     display: grid;
     gap: 0.15rem;
     padding-left: 1.25rem;
-    border-left: 1px solid color-mix(in srgb, var(--fgSoft) 20%, transparent);
+    border-left: 1px solid var(--line);
   }
   .pbd-stages .pbd-tag { margin-bottom: 0.25rem; }
   .pbd-stages strong {
-    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-family: var(--font-text);
     font-size: 1.1875rem;
     font-weight: 600;
     letter-spacing: -0.015em;
-    color: var(--fg);
+    color: var(--ink);
   }
   .pbd-stages span:not(.pbd-tag) {
-    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-family: var(--font-text);
     font-size: 0.9375rem;
     line-height: 1.45;
-    color: var(--fgSoft);
+    color: var(--soft);
   }
   .pbd p.pbd-gate {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-label);
     font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.02em;
     color: var(--paper);
-    background: var(--acid);
+    background: var(--ink);
     padding: 0.8em 1.1em;
     margin: 1.75rem 0;
   }
   .pbd-outcomes { margin-top: 0; }
   .pbd p.pbd-blend {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-label);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--fgSoft);
-    border-top: 1px solid color-mix(in srgb, var(--fgSoft) 20%, transparent);
+    color: var(--soft);
+    border-top: 1px solid var(--line);
     padding-top: 1.25rem;
     margin: 1.75rem 0 1.1rem 0;
   }
@@ -261,13 +261,13 @@ Pick the smallest version of your own question. Twenty-five companies from your 
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem 2rem;
-    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-family: var(--font-text);
     font-size: 1.0625rem;
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: var(--fg);
+    color: var(--ink);
   }
-  .pbd-buckets li:nth-child(n+3) { color: var(--fgSoft); font-weight: 400; }
+  .pbd-buckets li:nth-child(n+3) { color: var(--soft); font-weight: 400; }
   @media (max-width: 640px) {
     .pbd-3col, .pbd-2col { grid-template-columns: 1fr; }
   }

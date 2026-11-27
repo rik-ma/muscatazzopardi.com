@@ -56,7 +56,7 @@ export function attachTurnstile(form: HTMLFormElement, container: HTMLElement, a
       sitekey: SITEKEY,
       action,
       appearance: 'interaction-only',
-      theme: document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
+      theme: 'light',
       callback: (token: string) => {
         waiters.splice(0).forEach((w) => w(token));
       },

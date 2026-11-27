@@ -1,0 +1,26 @@
+---
+// Home: the one essay. Title and description come from the essay itself (content/essays/commodities.md).
+import TextLink from '../TextLink.astro';
+interface Props { href: string; title: string; description: string }
+const { href, title, description } = Astro.props;
+---
+
+<section class="writing" aria-labelledby="writing-h">
+  <div class="wrap">
+    <p id="writing-h" class="lead txt">If you read one essay of mine, read this one.</p>
+    <a class="essay" href={href}><span class="h ttl">{title}</span></a>
+    <p class="desc txt">{description}</p>
+    <p class="more"><TextLink href="/writing">More essays</TextLink></p>
+  </div>
+</section>
+
+<style>
+  .writing { padding-block: 240px var(--s-15); }
+  .lead { font-size: 24px; line-height: 1.4; }
+  .essay { display: block; margin-top: var(--s-5); text-decoration: none; }
+  .ttl { display: block; font-size: clamp(40px, 5.4vw, 76px); max-width: 15em; }
+  .essay:hover .ttl { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 0.1em; }
+  .desc { margin-top: var(--s-6); font-size: 20px; line-height: 1.5; color: var(--soft); }
+  .more { margin-top: var(--s-4); }
+  @media (max-width: 759px) { .writing { padding-block: var(--s-12) var(--s-11); } .lead { font-size: 21px; } }
+</style>

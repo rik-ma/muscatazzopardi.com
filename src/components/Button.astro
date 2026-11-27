@@ -1,0 +1,37 @@
+---
+// One filled button per screen. The second action is a TextLink.
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit';
+  size?: 'default' | 'sm';
+  disabled?: boolean;
+  class?: string;
+  /** Where the button sits, for the cta_click event (src/scripts/track.ts). */
+  'data-cta-location'?: string;
+}
+const { href, type = 'button', size = 'default', disabled = false, class: cls, 'data-cta-location': ctaLocation, ...rest } = Astro.props;
+const classes = ['btn', { sm: size === 'sm' }, cls];
+---
+
+{href ? (
+  <a class:list={classes} href={href} aria-disabled={disabled ? 'true' : undefined} data-cta-location={ctaLocation} {...rest}><slot /></a>
+) : (
+  <button class:list={classes} type={type} disabled={disabled} data-cta-location={ctaLocation} {...rest}><slot /></button>
+)}
+
+<style>
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding-inline: var(--s-6);
+    font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 17px; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer;
+    border: 2px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 0;
+  }
+  .btn:hover { background: var(--accent); color: var(--ink); }
+  .btn:active { transform: translateY(1px); }
+  .btn[aria-disabled="true"], .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+  .btn.sm { min-height: 44px; font-size: 16px; }
+  :global(.on-ink) .btn { border-color: var(--paper); background: var(--paper); color: var(--ink); }
+  :global(.on-ink) .btn:hover { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+  :global(.on-yellow) .btn:hover { background: var(--paper); border-color: var(--ink); }
+  @media (max-width: 759px) { .btn { padding-inline: var(--s-4); } }
+  @media (max-width: 359px) { .btn { padding-inline: var(--s-3); font-size: 14px; } }
+</style>

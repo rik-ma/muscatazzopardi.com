@@ -1,0 +1,96 @@
+---
+// Primary navigation: Home, Work with me, Growth Levers, Writing, About, Contact.
+// A row of labels from 901px; below that a Menu button opens a full-screen ink overlay
+// that traps focus, closes on Escape and hands focus back to the button.
+const navItems = [
+  { label: 'Home', href: '/' },
+  { label: 'Work with me', href: '/work-with-me' },
+  { label: 'Growth Levers', href: '/growth-levers' },
+  { label: 'Writing', href: '/writing' },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
+];
+const pathname = Astro.url.pathname;
+const isCurrent = (href: string) =>
+  href === '/'
+    ? pathname === '/'
+    : pathname === href || pathname === `${href}/` || pathname.startsWith(`${href}/`);
+---
+
+<div class="site-nav">
+  <button type="button" class="menu-btn lab" id="menuBtn" aria-expanded="false" aria-controls="primaryNav">Menu</button>
+  <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+    <button type="button" class="menu-close lab" id="menuClose">Close</button>
+    <ul>
+      {navItems.map((item) => (
+        <li>
+          {isCurrent(item.href)
+            ? <a href={item.href} class="lab current" aria-current="page">{item.label}</a>
+            : <a href={item.href} class="lab">{item.label}</a>}
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>
+
+<style>
+  .site-nav { margin-left: auto; }
+  .primary-nav ul { display: flex; align-items: center; gap: var(--s-6); }
+  .primary-nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .primary-nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+  .primary-nav a.current { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.22em; }
+  .menu-btn, .menu-close { display: none; min-height: 44px; padding: 0 var(--s-1); background: none; border: 0; color: inherit; cursor: pointer; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+
+  @media (max-width: 900px) {
+    .menu-btn { display: inline-flex; align-items: center; }
+    .primary-nav { display: none; }
+    :global(body.menu-open) .primary-nav {
+      display: block; position: fixed; inset: 0; z-index: 50; overflow-y: auto;
+      background: var(--ink); color: var(--paper); padding: var(--s-5) var(--m) var(--s-9);
+    }
+    :global(body.menu-open) { overflow: hidden; }
+    .menu-close { display: inline-flex; align-items: center; justify-content: flex-end; width: 100%; color: var(--paper); }
+    .primary-nav ul { flex-direction: column; align-items: flex-start; gap: var(--s-1); margin-top: var(--s-6); }
+    .primary-nav a { color: var(--paper); font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 44px; line-height: 1; min-height: 56px; word-spacing: 0.06em; }
+    .primary-nav a.current { text-decoration-thickness: 4px; font-weight: 800; }
+    .primary-nav :focus-visible { outline-color: var(--accent); }
+  }
+</style>
+
+<script>
+  const menuBtn = document.getElementById('menuBtn');
+  const menuClose = document.getElementById('menuClose');
+  const nav = document.getElementById('primaryNav');
+  if (menuBtn && menuClose && nav) {
+    const isOpen = () => document.body.classList.contains('menu-open');
+    const closeMenu = () => {
+      if (!isOpen()) return;
+      document.body.classList.remove('menu-open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+      menuBtn.focus();
+    };
+    menuBtn.addEventListener('click', () => {
+      document.body.classList.add('menu-open');
+      menuBtn.setAttribute('aria-expanded', 'true');
+      menuClose.focus();
+    });
+    menuClose.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', (e) => {
+      if (!isOpen()) return;
+      if (e.key === 'Escape') { closeMenu(); return; }
+      if (e.key === 'Tab') {
+        const focusables = Array.from(nav.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        if (!active || !nav.contains(active)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+    window.matchMedia('(min-width: 901px)').addEventListener('change', (m) => {
+      if (m.matches && isOpen()) { document.body.classList.remove('menu-open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+    });
+  }
+</script>

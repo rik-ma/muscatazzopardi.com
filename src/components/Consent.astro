@@ -1,0 +1,42 @@
+---
+// The cookie banner: one line, two outlined buttons of the same size, no pre-ticked choice.
+// It renders only when an analytics tag is configured (src/data/analytics.ts), because with none
+// there is nothing to ask. It sits at the foot of the screen and never covers the page's content
+// for long: either answer closes it, and the choice lasts in this browser.
+import { GTM_ID } from '../data/analytics';
+---
+
+{GTM_ID && (
+  <div class="consent on-paper" id="consent" role="region" aria-label="Cookies" hidden>
+    <div class="wrap row">
+      <p class="lab msg">I use Google Analytics to see which pages people read. OK?</p>
+      <div class="acts">
+        <button type="button" class="cb" data-consent="granted">Accept</button>
+        <button type="button" class="cb" data-consent="denied">No thanks</button>
+      </div>
+    </div>
+  </div>
+)}
+
+<style>
+  /* A compact block at the foot, off the copy column: bottom right from 760px up, full width and short on phones. */
+  .consent { position: fixed; z-index: 60; right: 0; bottom: 0; width: min(560px, 100%); border: 1px solid var(--ink); border-right: 0; border-bottom: 0; padding: var(--s-3); }
+  .consent .wrap { width: auto; max-width: none; margin: 0; padding: 0; }
+  .row { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-3); }
+  .msg { font-size: 17px; max-width: 52ch; }
+  .acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s-3); }
+  .cb {
+    min-height: 44px; min-width: 112px; padding-inline: var(--s-5); border: 2px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); cursor: pointer;
+    font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 17px; line-height: 1.2;
+  }
+  .cb:hover { background: var(--accent); }
+  @media (max-width: 759px) {
+    .consent { left: 0; width: 100%; border-left: 0; padding: var(--s-2) var(--m); }
+    .row { flex-direction: row; align-items: center; gap: var(--s-3); }
+    .msg { font-size: 15px; line-height: 1.25; flex: 1 1 auto; }
+    .acts { grid-auto-flow: row; gap: var(--s-1); flex: 0 0 auto; }
+    .cb { min-height: 38px; min-width: 0; padding-inline: var(--s-3); font-size: 15px; }
+  }
+</style>
+
+{GTM_ID && <script>import '../scripts/consent';</script>}

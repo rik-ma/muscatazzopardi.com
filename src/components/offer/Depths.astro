@@ -1,0 +1,42 @@
+---
+// The three audit depths: names and timings, no prices. Copy master: content/pages/work-with-me.md, "The Growth Levers Audit".
+const depths = [
+  {
+    name: 'From the inside.',
+    time: 'About three weeks.',
+    text: 'With your finance lead I go through every quote and everything you billed: who you quoted, what you won, and what your largest clients buy from someone else. Your leaders work through the questions on each lever, and I interview you and up to three of them.',
+  },
+  {
+    name: 'From the inside and the market.',
+    time: 'Four to five weeks.',
+    text: 'I do all of that, then I put your firm next to its main competitors the way a buyer would, and I go through your last twenty deals, the ones you won and the ones you lost. Most owners choose this one.',
+  },
+  {
+    name: 'From the inside, the market and the clients.',
+    time: 'Five to six weeks.',
+    text: 'I also talk to eight to twelve of your clients, former clients and buyers who chose someone else, and I spend a day or two with your team in person.',
+  },
+];
+---
+
+<ol class="depths">
+  {depths.map((d) => (
+    <li class="g dp">
+      <h3 class="h nm sp" style="--a:1;--n:6">{d.name}</h3>
+      <div class="sp txt tx" style="--a:7;--n:6">
+        <p class="time">{d.time}</p>
+        <p>{d.text}</p>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .dp { align-items: start; }
+  .dp + .dp { margin-top: var(--s-10); }
+  .nm { font-size: clamp(32px, 3.4vw, 46px); line-height: 1; }
+  .tx { font-size: 20px; line-height: 1.5; }
+  .time { font-family: var(--font-label); font-weight: 600; font-size: 20px; line-height: 1.3; margin-bottom: var(--s-2); }
+  @media (max-width: 1059px) { .tx { margin-top: var(--s-4); } }
+  @media (max-width: 759px) { .dp + .dp { margin-top: var(--s-9); } }
+</style>

@@ -1,0 +1,37 @@
+---
+// "Growth that doesn't need you": the foundation's three numbers, from src/data/levers.ts.
+import { foundation } from '../../data/levers';
+---
+
+<section class="found" aria-labelledby="found-h">
+  <div class="wrap">
+    <h2 id="found-h" class="h head">Growth that doesn’t need you</h2>
+    <p class="txt intro">I count three numbers with every owner:</p>
+    <ol class="list">
+      {foundation.map((f, i) => (
+        <li>
+          <span class="d n">{i + 1}</span>
+          <p class="txt ln">{f}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="txt out">Nobody is asking you to stop selling. You keep the relationships only you can keep.</p>
+  </div>
+</section>
+
+<style>
+  .found { padding-block: var(--s-14); }
+  .head { font-size: clamp(36px, 4.6vw, 64px); }
+  .intro { margin-top: var(--s-5); font-size: 22px; line-height: 1.5; }
+  .list { margin-top: var(--s-9); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-8); row-gap: var(--s-8); }
+  .n { display: block; font-size: 128px; line-height: 0.86; }
+  .ln { margin-top: var(--s-5); font-size: 20px; line-height: 1.5; }
+  .out { margin-top: var(--s-10); font-size: 22px; line-height: 1.5; }
+  @media (max-width: 1059px) {
+    .list { grid-template-columns: 1fr; }
+    .list li { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: var(--s-5); align-items: start; }
+    .n { font-stretch: var(--stretch-head); font-size: 72px; line-height: 0.9; }
+    .ln { margin-top: var(--s-2); }
+  }
+  @media (max-width: 759px) { .found { padding-block: var(--s-11); } }
+</style>

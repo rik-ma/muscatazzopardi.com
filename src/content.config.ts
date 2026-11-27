@@ -6,6 +6,8 @@ const entrySchema = z.object({
   title: z.string(),
   description: z.string(),
   date: z.coerce.date(),
+  /** Optional last-changed date: dateModified in the JSON-LD. Falls back to date. */
+  updated: z.coerce.date().optional(),
   draft: z.boolean().default(false),
 });
 

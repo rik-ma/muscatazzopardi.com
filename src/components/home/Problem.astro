@@ -1,0 +1,25 @@
+---
+// Home: the owner's problem. Copy master: content/pages/home.md, "Section: the problem".
+---
+
+<section class="problem" aria-labelledby="problem-h">
+  <div class="wrap g">
+    <h2 id="problem-h" class="h sp head" style="--a:1;--n:8">How much money are you leaving on the table?</h2>
+    <div class="sp txt body" style="--a:8;--n:6">
+      <p>You’ve done well without touching most of these levers. Owners tell me the list is obvious the first time they see it, and then they tell me nobody in the firm has ever worked through it in order.</p>
+      <p>The quickest money is usually with the clients you already have. Whatever they spend on work like yours that doesn’t come to you goes to your competitors.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .problem { padding-block: var(--s-14) var(--s-15); }
+  .head { font-size: clamp(44px, 6.4vw, 92px); align-self: start; }
+  .body { align-self: end; font-size: 22px; line-height: 1.5; }
+  .body p + p { margin-top: var(--s-5); }
+  @media (max-width: 1059px) { .body { margin-top: var(--s-7); } }
+  @media (max-width: 759px) {
+    .problem { padding-block: var(--s-11) var(--s-12); }
+    .body { font-size: 20px; }
+  }
+</style>

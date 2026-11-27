@@ -3,18 +3,26 @@
 Generate Open Graph share cards for muscatazzopardi.com.
 
 Renders 1200x630 PNGs to public/og/:
-  - default.png        — no title, just the name, huge (used for Home / About / Now / Contact)
-  - <slug>.png          — one per published entry in content/essays and content/playbooks,
-                          title pulled from frontmatter
+  - default-v2.png     - the home headline (used for Home, Work with me, Growth Levers and the rest)
+  - <slug>-v2.png      - one per published entry in content/essays and content/playbooks,
+                         title pulled from frontmatter
 
-Design law: dark paper (#0A0A0A), sodium flag bar 90px on the left (#F5D547),
-title in Inter Tight 600, name "RICHARD MUSCAT AZZOPARDI" in JetBrains Mono
-20px bottom-left in #9A9590. No border-radius, no shadows, no icons.
+Design: yellow ground (#FEDE23), ink headline in Archivo at width 62% (the site's variable
+font from public/fonts), the ten-stroke tally from src/data/tally.json, and
+"Richard Muscat Azzopardi, Fractional Chief Growth Officer" in the label face.
+No mono, no black ground, no border-radius, no shadows.
+
+Filenames carry a version suffix (-v2). LinkedIn and others cache a card by URL, so a changed card needs
+a new name: bump OG_VERSION here, in BaseLayout.astro and in the two [...slug].astro pages together.
+Stale PNGs from earlier versions are deleted on each run.
 
 Usage:
     python scripts/generate-og.py
 """
 
+import base64
+import html as htmllib
+import json
 import re
 import sys
 from pathlib import Path
@@ -22,126 +30,75 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-FONTS_DIR = ROOT / "public" / "fonts"
+# embedded as a data URI: set_content pages are about:blank and cannot load file:// fonts
+FONT = "data:font/woff2;base64," + base64.b64encode((ROOT / "public" / "fonts" / "archivo-var.woff2").read_bytes()).decode()
+TALLY = json.loads((ROOT / "src" / "data" / "tally.json").read_text(encoding="utf-8"))
 OG_DIR = ROOT / "public" / "og"
 CONTENT_DIRS = [ROOT / "content" / "essays", ROOT / "content" / "playbooks"]
 
 WIDTH, HEIGHT = 1200, 630
-FLAG_W = 90
-
-PAPER = "#0A0A0A"
-FG = "#F4F2EC"
-FG_SOFT = "#9A9590"
-ACID = "#F5D547"
+YELLOW = "#FEDE23"
+INK = "#0D0F15"
+DEFAULT_TITLE = "Marketing is only one of ten ways to grow."
+LABEL = "Richard Muscat Azzopardi, Fractional Chief Growth Officer"
 
 
-def font_uri(filename: str) -> str:
-    path = (FONTS_DIR / filename).resolve()
-    return path.as_uri()
+def title_size(title: str) -> int:
+    n = len(title)
+    if n <= 44:
+        return 136
+    if n <= 70:
+        return 112
+    if n <= 100:
+        return 92
+    return 78
 
 
-FONT_FACE_CSS = f"""
-@font-face {{
-  font-family: 'Inter Tight';
-  src: url('{font_uri("InterTight-600.woff2")}') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-}}
-@font-face {{
-  font-family: 'Inter Tight';
-  src: url('{font_uri("InterTight-400.woff2")}') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-}}
-@font-face {{
-  font-family: 'JetBrains Mono';
-  src: url('{font_uri("JetBrainsMono-500.woff2")}') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-}}
-"""
+def tally_svg() -> str:
+    frame = TALLY["big"]
+    paths = "".join(f'<path d="{d}"/>' for d in TALLY["paths"])
+    return (
+        f'<svg viewBox="{frame["viewBox"]}" xmlns="http://www.w3.org/2000/svg" '
+        f'fill="none" stroke="{INK}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" '
+        f'style="overflow:visible">{paths}</svg>'
+    )
 
 
 def build_html(title: str | None) -> str:
-    """Build the OG card HTML. If title is None, render the default name-only card."""
-    if title is None:
-        # Default card: name huge, no separate title.
-        body = f"""
-        <div class="name-huge">RICHARD<br>MUSCAT<br>AZZOPARDI</div>
-        """
-        show_footer_name = False
-    else:
-        body = f"""
-        <div class="title">{title}</div>
-        """
-        show_footer_name = True
-
-    footer = (
-        f'<div class="footer-name">RICHARD MUSCAT AZZOPARDI</div>' if show_footer_name else ""
-    )
-
+    text = htmllib.escape(title or DEFAULT_TITLE, quote=False)
+    size = title_size(title or DEFAULT_TITLE)
     return f"""<!doctype html>
 <html>
 <head>
 <meta charset="utf-8" />
 <style>
-  {FONT_FACE_CSS}
+  @font-face {{
+    font-family: 'Archivo';
+    src: url('{FONT}') format('woff2');
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+  }}
   * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-  html, body {{
-    width: {WIDTH}px;
-    height: {HEIGHT}px;
-    background: {PAPER};
-    overflow: hidden;
-  }}
-  .flag {{
-    position: absolute;
-    top: 0; left: 0; bottom: 0;
-    width: {FLAG_W}px;
-    background: {ACID};
-  }}
-  .content {{
-    position: absolute;
-    top: 0; left: {FLAG_W}px; right: 0; bottom: 0;
-    padding: 64px 72px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }}
+  html, body {{ width: {WIDTH}px; height: {HEIGHT}px; background: {YELLOW}; color: {INK}; overflow: hidden; }}
+  .tally {{ position: absolute; left: 72px; top: 64px; width: 230px; }}
+  .tally svg {{ display: block; width: 100%; height: auto; }}
   .title {{
-    font-family: 'Inter Tight', sans-serif;
-    font-weight: 600;
-    font-size: 64px;
-    line-height: 1.04;
-    letter-spacing: -0.03em;
-    color: {FG};
-    max-width: 26ch;
+    position: absolute; left: 72px; right: 72px; top: 196px;
+    font-family: 'Archivo', Arial, sans-serif; font-weight: 800; font-stretch: 62%;
+    font-size: {size}px; line-height: 0.92; letter-spacing: -0.01em; word-spacing: 0.06em;
+    text-wrap: balance;
   }}
-  .name-huge {{
-    font-family: 'Inter Tight', sans-serif;
-    font-weight: 600;
-    font-size: 108px;
-    line-height: 0.96;
-    letter-spacing: -0.04em;
-    color: {FG};
-  }}
-  .footer-name {{
-    position: absolute;
-    left: {FLAG_W + 72}px;
-    bottom: 48px;
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 500;
-    font-size: 20px;
-    letter-spacing: 0.02em;
-    color: {FG_SOFT};
+  .label {{
+    position: absolute; left: 72px; right: 72px; bottom: 52px;
+    font-family: 'Archivo', Arial, sans-serif; font-weight: 500; font-stretch: 100%;
+    font-size: 28px; line-height: 1.2;
   }}
 </style>
 </head>
 <body>
-  <div class="flag"></div>
-  <div class="content">
-    {body}
-  </div>
-  {footer}
+  <div class="tally">{tally_svg()}</div>
+  <div class="title">{text}</div>
+  <div class="label">{LABEL}</div>
 </body>
 </html>"""
 
@@ -161,6 +118,10 @@ def is_draft(md_text: str) -> bool:
 
 def main() -> None:
     OG_DIR.mkdir(parents=True, exist_ok=True)
+    for old in OG_DIR.rglob("*.png"):  # earlier versions: their URLs are cached elsewhere, the site no longer links them
+        if not old.stem.endswith("-v2"):
+            old.unlink()
+            print(f"removed stale {old.relative_to(ROOT)}")
 
     jobs: list[tuple[str, str | None]] = [("default", None)]
 
@@ -188,8 +149,9 @@ def main() -> None:
         for slug, title in jobs:
             html = build_html(title)
             page.set_content(html, wait_until="load")
-            page.wait_for_timeout(50)  # let @font-face settle
-            out_path = OG_DIR / f"{slug}.png"
+            page.evaluate("document.fonts.ready")
+            page.wait_for_timeout(100)  # let @font-face settle
+            out_path = OG_DIR / f"{slug}-v2.png"
             out_path.parent.mkdir(parents=True, exist_ok=True)
             page.screenshot(path=str(out_path))
             print(f"wrote {out_path.relative_to(ROOT)}")

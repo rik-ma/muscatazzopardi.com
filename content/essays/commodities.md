@@ -1,6 +1,6 @@
 ---
 title: How good businesses become commodities (and how they stop)
-description: "Commoditisation from the buyer's chair: how firms doing excellent work end up chosen on price, and why the way out costs more than a rebrand."
+description: "Commoditization from the buyer’s chair: how firms doing excellent work end up chosen on price, and why the way out costs more than a rebrand."
 date: 2026-05-20
 draft: false
 ---
@@ -11,7 +11,7 @@ Last year I spent the better part of a week reading the websites of professional
 
 This matters because a commodity is a verdict, and buyers are the ones who deliver it. When three firms make identical claims with identical confidence, the only signal left with any information in it is price. So the buyer uses price. Inside the losing firms this gets read as a cheapening market, or as clients growing less loyal. From the buying side it looks much simpler: you were handed nothing else to weigh, so you weighed the one thing that differed.
 
-AI is about to make the sameness far more expensive, because it is commoditising the execution layer of professional services. The filing, the report, the standard contract, the first draft of almost anything: a machine already produces a passable version, and within a few years it will produce a good one for close to nothing. I've watched this from both sides. Every firm whose core offering is execution will face  questions about time and value, from every client, at every renewal. The only open question is how fast it arrives.
+AI is about to make the sameness far more expensive, because it is commoditizing the execution layer of professional services. The filing, the report, the standard contract, the first draft of almost anything: a machine already produces a passable version, and within a few years it will produce a good one for close to nothing. I've watched this from both sides. Every firm whose core offering is execution will face  questions about time and value, from every client, at every renewal. The only open question is how fast it arrives.
 
 Meanwhile the thing buyers actually lack has become obvious. I am not short of information; no buyer is. I get reports I skim and dashboards I ignore. What I will pay a premium for, happily and without negotiating, is the person who has read everything I couldn't face, then sits across from me and says:
 
@@ -29,6 +29,6 @@ The money and attention that frees up goes into the relationships where judgment
 
 The odd comfort in all of this is that the more machines take over the work, the more the decision comes down to people. When the filing costs nothing, what I'm buying is the person on the other end of the phone: whether they know my business well enough to tell me something uncomfortable, and whether they'll pick up when something breaks on a Friday afternoon. 
 
-The few firms I've studied that escaped commoditisation all did some version of the same thing. They picked one kind of buyer and worked out what kept that buyer up at night, then reorganised the whole firm around being the obvious answer, accepting everything the choice cost them.
+The few firms I've studied that escaped commoditization all did some version of the same thing. They picked one kind of buyer and worked out what kept that buyer up at night, then reorganized the whole firm around being the obvious answer, accepting everything the choice cost them.
 
 If you run a firm and want to know where you stand, don't ask your team; they're too close to the mirror. Open your homepage next to your two nearest competitors' and swap the logos. If everything still reads as true, your buyers have already run the same experiment, and you have your explanation for why every conversation ends up at price.

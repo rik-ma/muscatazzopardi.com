@@ -1,44 +1,39 @@
 ---
+// Copy master: content/pages/contact.md. Form labels and messages: content/pages/site.md ("Contact form").
+// The form posts to /api/contact; Turnstile action "contact" (src/scripts/turnstile.ts).
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import Button from '../components/Button.astro';
 ---
 
 <BaseLayout
-  title="Get in touch — Richard Muscat Azzopardi"
-  description="A standing invitation to get in touch with Richard Muscat Azzopardi."
+  title="Contact | Richard Muscat Azzopardi"
+  description="Write to Richard Muscat Azzopardi about a Growth Levers Audit, an essay or anything else."
+  contained={false}
 >
-  <main id="main">
-    <section class="page-head fade-up fade-up-1">
-      <h1 class="page-title">Get in touch</h1>
+  <main id="main" class="wrap">
+    <PageHead title="Get in touch" />
+
+    <section class="g">
+      <div class="sp prose" style="--a:1;--n:7">
+        <p>If you’re writing about an audit, tell me what your firm does, roughly how big it is and the growth you’re after. You can read <a href="/work-with-me">how the audit works</a> first.</p>
+        <p>I like hearing about everything else too: a disagreement with something I’ve written, a half-formed idea, or a hello after we’ve met somewhere.</p>
+        <p>I’m also on <a href="https://www.linkedin.com/in/richardmuscatazzopardi">LinkedIn</a>.</p>
+      </div>
     </section>
 
-    <section class="prose contact-body fade-up fade-up-2">
-      <p>I like hearing from people. Interesting problems, half-formed ideas, disagreements with something I&rsquo;ve written, or just a hello after we&rsquo;ve met somewhere; all of it is welcome.</p>
-
-      <!-- COPY DEVIATION vs v3: locked copy names Richard's raw email address and asks readers to email it directly. That address is intentionally omitted from this page's HTML (anti-harvesting decision from design-constitution-web.md §4 and §10) — the same standing-invitation sentiment is routed through the form below instead. — for Richard's review -->
-      <p>The best way to reach me is the form below. I read everything, and I reply within two working days.</p>
-
-      <!-- COPY DEVIATION vs v3: added sentence, not in locked copy, to give US/UK readers a concrete sense of response time across the time-zone gap. — for Richard's review -->
-      <p>I&rsquo;m based in Europe, and work from Gozo, a tiny and beautiful island in the Mediterranean sea. I&rsquo;m six hours ahead of New York, which in practice means my answers are usually in your inbox before your morning coffee.</p>
-
-      <p>If you&rsquo;re writing about working together, tell me a little about your business and the growth you&rsquo;re after (and who mentioned me, if someone did). I work with no more than four owners at a time as their fractional chief growth officer. There isn&rsquo;t always room, but I&rsquo;ll be straight with you about timing. <a href="/work-with-me">Here&rsquo;s how I work</a>.</p>
-
-      <p>I&rsquo;m also on <a href="https://www.linkedin.com/in/richardmuscatazzopardi">LinkedIn</a>, where I&rsquo;m reasonably active.</p>
-
-      <p>If you&rsquo;re wondering whether your thing is worth emailing about, it probably is.</p>
-    </section>
-
-    <section class="contact-form-section fade-up fade-up-3" aria-label="Contact form">
-      <form id="contactForm" method="post" action="/api/contact">
+    <section class="g form-row">
+      <form class="sp" style="--a:1;--n:6" id="contactForm" method="post" action="/api/contact" aria-label="Contact form">
         <div class="field">
-          <label for="name">Name</label>
+          <label class="lab" for="name">Name</label>
           <input id="name" name="name" type="text" autocomplete="name" required>
         </div>
         <div class="field">
-          <label for="email">Email</label>
+          <label class="lab" for="email">Email</label>
           <input id="email" name="email" type="email" autocomplete="email" required>
         </div>
         <div class="field">
-          <label for="message">Message</label>
+          <label class="lab" for="message">Message</label>
           <textarea id="message" name="message" rows="5" required></textarea>
         </div>
         <!-- Honeypot: hidden from sighted users and screen readers, bots tend to fill it -->
@@ -48,118 +43,33 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
         <!-- Cloudflare Turnstile renders here, invisibly unless it needs the visitor. -->
         <div class="cf-check" id="contactTurnstile"></div>
-        <button type="submit" id="submitBtn">Send</button>
-        <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+        <div class="act"><Button type="submit" id="submitBtn">Send</Button></div>
+        <p class="form-status lab" id="formStatus" role="status" aria-live="polite"></p>
       </form>
     </section>
   </main>
 </BaseLayout>
 
 <style>
-  .page-head {
-    padding-top: clamp(2.5rem, 8vh, 5rem);
-    padding-bottom: clamp(2.5rem, 6vh, 4rem);
+  main { padding-bottom: var(--s-14); }
+  .prose p { font-size: 21px; line-height: 1.6; max-width: 62ch; }
+  .prose p + p { margin-top: var(--s-5); }
+  .prose a { text-decoration-thickness: 2px; }
+  .form-row { margin-top: var(--s-15); }
+  form { display: flex; flex-direction: column; gap: var(--s-7); }
+  .field { display: flex; flex-direction: column; gap: var(--s-1); }
+  .field label { font-weight: 600; }
+  .field input, .field textarea {
+    font-family: var(--font-text); font-size: 21px; line-height: 1.4; color: var(--ink); background: transparent;
+    border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: var(--s-2) 0; min-height: 48px; resize: vertical;
   }
-  h1.page-title {
-    font-family: 'Inter Tight', system-ui, sans-serif;
-    font-weight: 600;
-    font-size: clamp(2.8rem, 7vw, 5.25rem);
-    letter-spacing: -0.035em;
-    line-height: 0.94;
-    margin: 0;
-    max-width: 18ch;
-    text-wrap: balance;
-    color: var(--fg);
-  }
-  .contact-body {
-    padding-bottom: clamp(3rem, 8vh, 5rem);
-  }
-
-  .contact-form-section {
-    max-width: 34rem;
-    padding-bottom: clamp(4rem, 10vh, 7rem);
-  }
-  .contact-form-section form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .field label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    letter-spacing: 0.02em;
-    color: var(--fgSoft);
-  }
-  .field input,
-  .field textarea {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 14px;
-    color: var(--fg);
-    background: transparent;
-    border: none;
-    border-bottom: 1px solid color-mix(in srgb, var(--fgSoft) 40%, transparent);
-    padding: 0.6em 0;
-    border-radius: 0;
-    resize: vertical;
-    transition: border-color 150ms ease-out;
-  }
-  .field textarea {
-    min-height: 7.5em;
-  }
-  .field input:focus,
-  .field textarea:focus {
-    border-bottom-color: var(--fg);
-    /* Keyboard focus keeps the global acid outline (spec §9). */
-  }
-  .hp-field {
-    position: absolute;
-    width: 1px; height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  #submitBtn {
-    align-self: flex-start;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    background: var(--fg);
-    color: var(--paper);
-    border: none;
-    border-radius: 0;
-    padding: 0.85em 1.75em;
-    cursor: pointer;
-  }
-  #submitBtn:disabled {
-    opacity: 0.6;
-    cursor: default;
-  }
-
-  .form-status {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    margin: 0;
-    color: var(--fgSoft);
-    min-height: 1.2em;
-  }
-  .form-status[data-state="success"] { color: var(--fg); }
-  .form-status[data-state="error"] { color: var(--fg); }
-
-  /* The Turnstile slot stays out of the flex flow (no extra gap) until
-     Cloudflare actually needs the visitor and sets data-visible. */
-  .cf-check:not([data-visible]) {
-    position: absolute;
-    width: 1px; height: 1px;
-    overflow: hidden;
-  }
+  .field textarea { min-height: 7.5em; }
+  .hp-field { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .act { display: flex; }
+  .form-status { min-height: 1.4em; margin-top: calc(-1 * var(--s-3)); }
+  /* The Turnstile slot takes no room until Cloudflare needs the visitor and sets data-visible. */
+  .cf-check:not([data-visible]) { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+  @media (max-width: 759px) { .prose p { font-size: 19px; } .form-row { margin-top: var(--s-9); } .field input, .field textarea { font-size: 19px; } }
 </style>
 
 <script>
@@ -195,7 +105,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       };
 
       if (!data.name || !data.email || !data.message) {
-        fail('Please fill in your name, email, and message.');
+        fail('Please fill in your name, email and message.');
         return;
       }
 
@@ -220,7 +130,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         const body = await res.json().catch(() => ({}));
 
         if (res.ok) {
-          status.textContent = 'Thanks. That’s on its way to me. I’ll reply soon.';
+          (window.dataLayer = window.dataLayer || []).push({ event: 'generate_lead', form: 'contact' });
+          status.textContent = 'Thanks. That’s on its way to me.';
           status.setAttribute('data-state', 'success');
           form.reset();
         } else if (body && body.error === 'not configured') {

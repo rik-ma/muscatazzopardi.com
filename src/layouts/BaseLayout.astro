@@ -1,10 +1,18 @@
 ---
-import '../styles/global.css';
-import Newsletter from '../components/Newsletter.astro';
+import '../styles/tokens.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Consent from '../components/Consent.astro';
+import { GTM_ID } from '../data/analytics';
+import { person } from '../data/person';
+
+// Default meta: content/pages/site.md.
+const DEFAULT_TITLE = 'Richard Muscat Azzopardi, Fractional Chief Growth Officer';
+const DEFAULT_DESCRIPTION = 'Marketing is only one of ten ways to grow a B2B firm. Richard Muscat Azzopardi, Fractional Chief Growth Officer, audits all ten with owners and writes the plan for building growth.';
 
 interface Props {
-  title: string;
-  description: string;
+  title?: string;
+  description?: string;
   ogImage?: string;
   /** 'article' for essays and playbooks; defaults to 'website'. */
   ogType?: 'website' | 'article';
@@ -12,42 +20,47 @@ interface Props {
   publishedTime?: string;
   /** Unlisted pages: keep them out of search engines and AI indexes. */
   noindex?: boolean;
-  /** Landing pages: wordmark only (no nav, no theme switch, no newsletter). Fill the header's right side with slot="header-right". */
+  /** Landing pages: the tally alone (no nav, no newsletter). Fill the header's right side with slot="header-right". */
   bare?: boolean;
+  /** Wrap the page in the 1280px content column (default). Pages that set their own full-bleed sections pass false. */
+  contained?: boolean;
 }
 
 const {
-  title,
-  description,
-  ogImage = '/og/default.png',
+  title = DEFAULT_TITLE,
+  description = DEFAULT_DESCRIPTION,
+  ogImage = '/og/default-v2.png',
   ogType = 'website',
   publishedTime,
   noindex = false,
   bare = false,
+  contained = true,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImageAbsolute = new URL(ogImage, Astro.site);
 
-const navItems = [
-  { label: 'Home', href: '/' },
-  { label: 'Work with me', href: '/work-with-me' },
-  { label: 'Growth Levers', href: '/growth-levers' },
-  { label: 'Writing', href: '/writing' },
-  { label: 'About', href: '/about' },
-  { label: 'Contact', href: '/contact' },
-];
+const hasBanner = Astro.slots.has('banner');
 
-const pathname = Astro.url.pathname;
-const isCurrent = (href: string) =>
-  href === '/'
-    ? pathname === '/'
-    : pathname === href || pathname === `${href}/` || pathname.startsWith(`${href}/`);
+// Consent Mode v2: every signal starts denied, before any tag. A stored "granted" is replayed at once.
+const consentHead = `
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
+try { if (localStorage.getItem('rma-consent') === 'granted') gtag('consent', 'update', { analytics_storage: 'granted' }); } catch (e) {}
+`;
+// Google Tag Manager loads on every page once GTM_ID is set (src/data/analytics.ts), right after the denied defaults.
+// The GA4 tag inside the container requires analytics_storage, so nothing fires until a visitor accepts.
+const gtmHead = GTM_ID ? `
+(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',${JSON.stringify(GTM_ID)});
+` : '';
 ---
 
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script is:inline set:html={consentHead} />
+    {GTM_ID && <script is:inline set:html={gtmHead} />}
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -57,20 +70,25 @@ const isCurrent = (href: string) =>
     <link rel="alternate" type="application/rss+xml" title="Richard Muscat Azzopardi" href="/rss.xml" />
 
     <script is:inline>
+      // The tally draws once on load. Without JS, or with reduced motion, every stroke is already drawn.
       (function () {
-        var theme = null;
+        document.documentElement.classList.add('js'); // the lever bar switches from a plain list to its grid
         try {
-          theme = localStorage.getItem('theme');
-        } catch (e) {}
-        if (theme !== 'dark' && theme !== 'light') {
-          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        }
-        document.documentElement.setAttribute('data-theme', theme);
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          document.documentElement.classList.add('anim');
+        } catch (e) { /* strokes stay drawn */ }
       })();
     </script>
 
-    <link rel="preload" href="/fonts/InterTight-600.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/JetBrainsMono-600.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Hallmark stamp, as in the system's web.css: the lint reads these two comments. -->
+    <style is:inline>
+      /* Hallmark · theme: custom · hero: banner · posture: committed · job: subscribe to the essays or enquire · nav: a mark and six links · footer: name, role, links and the newsletter on ink */
+      /* Hallmark · waive 77 · text pages and the lever band are thin sections · Essays, playbooks and the inner pages are single columns of text, and the lever band is a strip of names, so none has body to widen */
+      /* Hallmark · waive 80 · the tally is ten drawn strokes · The tally is the identity mark and the banner's one drawing, inlined so it can animate */
+    </style>
+
+    <link rel="preload" href="/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin />
 
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -86,128 +104,24 @@ const isCurrent = (href: string) =>
     {ogType === 'article' && <meta property="article:author" content="Richard Muscat Azzopardi" />}
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImageAbsolute} />
+    <meta name="twitter:image:alt" content={title} />
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
 
-    <!-- Cloudflare Web Analytics (privacy-light, no cookies). Paste the
-         beacon token from CF dashboard > Analytics & Logs > Web Analytics,
-         then uncomment:
-    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "YOUR_TOKEN_HERE"}'></script>
-    -->
   </head>
   <body>
-    <a href="#main" class="skip-link">Skip to content</a>
+    <a href="#main" class="skip">Skip to content</a>
 
-    <aside class="flag-bar" aria-hidden="true"></aside>
+    {hasBanner ? <slot name="banner" /> : <SiteHeader bare={bare}><slot name="header-right" slot="right" /></SiteHeader>}
 
-    <div class="page">
-      <div class="page-inner">
-        <header class="site-header">
-          {bare ? (
-            <div class="header-row">
-              <a href="/" class="wordmark" aria-label="Richard Muscat Azzopardi — home">R/M/A</a>
-              <slot name="header-right" />
-            </div>
-          ) : (
-            <div class="header-row">
-              <a href="/" class="wordmark" aria-label="Richard Muscat Azzopardi — home">R/M/A</a>
-              <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="primaryNav">Menu</button>
-              <nav class="primary-nav" id="primaryNav" aria-label="Primary">
-                <button type="button" class="menu-close" id="menuClose">Close</button>
-                {navItems.map((item) =>
-                  isCurrent(item.href) ? (
-                    <span class="current" aria-current="page"><span class="marker">/</span>{item.label}</span>
-                  ) : (
-                    <a href={item.href}>{item.label}</a>
-                  )
-                )}
-                <button type="button" class="theme-switch" id="themeToggle" role="switch" aria-checked="false" aria-label="Switch to light theme"><span class="thumb" aria-hidden="true"></span></button>
-              </nav>
-            </div>
-          )}
-        </header>
+    {contained ? <div class="wrap page-body"><slot /></div> : <slot />}
 
-        <slot />
-
-        <footer class="site-footer">
-          <hr class="hairline" />
-          {!bare && <Newsletter />}
-          <div class="footer-row">
-            <div class="footer-left">
-              Richard Muscat Azzopardi · <a href="/contact">Contact</a> · <a href="/now">Now</a> · <a href="/playbooks">Playbooks</a> · <a href="https://www.linkedin.com/in/richardmuscatazzopardi">LinkedIn</a>
-            </div>
-            <div class="footer-right">R/M/A</div>
-          </div>
-        </footer>
-      </div>
-    </div>
-
-    <script is:inline>
-      (function () {
-        var root = document.documentElement;
-        var btn = document.getElementById('themeToggle');
-        if (!btn) return; // bare landing pages have no theme switch or menu
-
-        function sync() {
-          var current = root.getAttribute('data-theme') || 'dark';
-          var next = current === 'dark' ? 'light' : 'dark';
-          // The switch reads as "light mode on/off": checked when light.
-          btn.setAttribute('aria-checked', current === 'light' ? 'true' : 'false');
-          btn.setAttribute('aria-label', 'Switch to ' + next + ' theme');
-        }
-
-        btn.addEventListener('click', function () {
-          var current = root.getAttribute('data-theme') || 'dark';
-          var next = current === 'dark' ? 'light' : 'dark';
-          root.setAttribute('data-theme', next);
-          try { localStorage.setItem('theme', next); } catch (e) {}
-          sync();
-        });
-
-        // Mobile menu — moves focus into the overlay on open, traps Tab
-        // inside it, and returns focus to the Menu button on close.
-        var menuBtn = document.getElementById('menuBtn');
-        var menuClose = document.getElementById('menuClose');
-        var nav = document.getElementById('primaryNav');
-        function menuIsOpen() {
-          return document.body.classList.contains('menu-open');
-        }
-        function closeMenu() {
-          if (!menuIsOpen()) return;
-          document.body.classList.remove('menu-open');
-          menuBtn.setAttribute('aria-expanded', 'false');
-          menuBtn.focus();
-        }
-        menuBtn.addEventListener('click', function () {
-          document.body.classList.add('menu-open');
-          menuBtn.setAttribute('aria-expanded', 'true');
-          menuClose.focus();
-        });
-        menuClose.addEventListener('click', closeMenu);
-        document.addEventListener('keydown', function (e) {
-          if (!menuIsOpen()) return;
-          if (e.key === 'Escape') {
-            closeMenu();
-            return;
-          }
-          if (e.key === 'Tab') {
-            var focusables = nav.querySelectorAll('a[href], button:not([disabled])');
-            if (!focusables.length) return;
-            var first = focusables[0];
-            var last = focusables[focusables.length - 1];
-            if (!nav.contains(document.activeElement)) {
-              e.preventDefault();
-              first.focus();
-            } else if (e.shiftKey && document.activeElement === first) {
-              e.preventDefault();
-              last.focus();
-            } else if (!e.shiftKey && document.activeElement === last) {
-              e.preventDefault();
-              first.focus();
-            }
-          }
-        });
-
-        sync();
-      })();
-    </script>
+    <SiteFooter bare={bare} />
+    <Consent />
+    <script>import '../scripts/track';</script>
   </body>
 </html>
+
+<style>
+  .page-body { padding-bottom: var(--s-14); }
+</style>

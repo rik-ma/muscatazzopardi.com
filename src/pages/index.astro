@@ -1,330 +1,62 @@
 ---
+// Home. Copy master: content/pages/home.md (the words below are its words). Lever names and lines come from src/data/levers.ts
+// through LeverBar; proof from src/data/stories.ts through home/Proof.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
-import { LEVER_COUNT_WORD } from '../data/levers';
-import Stories from '../components/Stories.astro';
+import { getEntry } from 'astro:content';
+import Banner from '../components/Banner.astro';
+import LeverBar from '../components/LeverBar.astro';
+import Problem from '../components/home/Problem.astro';
+import Proof from '../components/home/Proof.astro';
+import Audit from '../components/home/Audit.astro';
+import Writing from '../components/home/Writing.astro';
 
-const allWriting = await getCollection('writing', ({ data }) => !data.draft);
-const writing = allWriting.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
-const featuredIndex = writing.findIndex((entry) => entry.id === 'commodities');
-const featured = featuredIndex >= 0 ? writing[featuredIndex] : null;
-const rest = featuredIndex >= 0 ? writing.filter((_, i) => i !== featuredIndex) : writing;
-
-const dateFormatter = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' });
-const isoMonth = (d: Date) => d.toISOString().slice(0, 7);
+const essay = await getEntry('writing', 'commodities');
 ---
 
 <BaseLayout
-  title="Richard Muscat Azzopardi — Fractional Chief Growth Officer"
-  description={`Richard Muscat Azzopardi is a fractional chief growth officer for owners of established firms. A Growth Levers Audit across ${LEVER_COUNT_WORD} levers, then delivery with your team.`}
+  title="Richard Muscat Azzopardi, Fractional Chief Growth Officer"
+  description="Marketing is only one of ten ways to grow a B2B firm. Richard Muscat Azzopardi, Fractional Chief Growth Officer, audits all ten with owners and writes the plan for building growth."
+  contained={false}
 >
+  <Banner
+    slot="banner"
+    interactive
+    headline={['Marketing is only one of ten ways to grow.']}
+    name="Richard Muscat Azzopardi"
+    title="Fractional Chief Growth Officer"
+    lead="Most owners work one or two of the ten, usually the ones they enjoy. I find the money you’re leaving on the table in the others, and I give you a plan for building that growth. I can stay on to deliver it with your team."
+    cta={{ label: 'Write to me', href: '/contact' }}
+  />
+
   <main id="main">
-    <section class="thesis-hero fade-up fade-up-1">
-      <p class="thesis-line">Growth, made <span class="accent">deliberate</span>.</p>
-      <h1 class="byline">Richard Muscat Azzopardi</h1>
-      <p class="byline-role">Fractional Chief Growth Officer</p>
-      <p class="hero-lead">I work with the owners of established firms who are already doing well and want to grow on purpose. I start with a paid Growth Levers Audit: four to six weeks scoring your business on {LEVER_COUNT_WORD} levers of growth. Then I work part time with your team to deliver the plan.</p>
-      <p class="hero-links">
-        <a href="/work-with-me">How the audit works</a>
-        <a href="/growth-levers">The {LEVER_COUNT_WORD} levers</a>
-        <a href="/contact">Write to me</a>
-      </p>
-      <dl class="proof">
-        <div><dt>Vistage</dt><dd>Chair since 2023, member since 2018</dd></div>
-        <div><dt>Stanford GSB</dt><dd>Executive Leadership Program, 2022</dd></div>
-        <div><dt>Northeastern</dt><dd>Guest lecturer on marketing since 2020</dd></div>
-        <div><dt>ICOM</dt><dd>Strategic Committee</dd></div>
-        <div><dt>Based</dt><dd>Gozo, six hours ahead of New York</dd></div>
-      </dl>
-    </section>
-
-    <section class="intro fade-up fade-up-2">
-      <div class="portrait-col">
-        <figure class="portrait-figure">
-          <img
-            src="/images/portrait.jpg"
-            width="1600"
-            height="1067"
-            alt="Richard Muscat Azzopardi"
-            loading="eager"
-          />
-        </figure>
-      </div>
-      <div class="prose-col">
-        <p class="intro-lead">Hi, I&rsquo;m Rik.</p>
-        <div class="prose">
-          <p>I&rsquo;ve spent twenty years building businesses and helping other people build theirs. These days I work with no more than four owners at a time as their fractional chief growth officer. The owners I work best with have built something good by working hard in the business, and now want someone senior beside them whose whole job is growth: someone who thinks like an owner and can turn that thinking into plans their team can run.</p>
-          <p>When an owner tells me they need to grow, the next sentence is usually about marketing. Marketing is one of the <a href="/growth-levers">{LEVER_COUNT_WORD} levers</a> I look at, and for most firms it&rsquo;s neither the quickest nor the cheapest. You&rsquo;ll usually see a faster return from pricing, from the clients you already have and from the ones who went quiet. I start every engagement with a <a href="/work-with-me">Growth Levers Audit</a> to find out which levers are loose in your business.</p>
-          <p>I also bring my address book: Vistage members and chairs, the independent agencies of ICOM&rsquo;s worldwide network, and the CFOs I coach across the US. Part of the job, as I see it, is knowing who to call. Alongside the practice I run <a href="https://switch.com.mt">Switch</a>, a B2B brand consultancy, with my brother Ed, and I chair a <a href="https://vistage.com">Vistage</a> group of business leaders.</p>
-        </div>
-      </div>
-    </section>
-
-    <div class="fade-up fade-up-3"><Stories variant="compact" /></div>
-
-    {featured && (
-      <section class="featured fade-up fade-up-3">
-        <p class="featured-label">Start here</p>
-        <a href={`/writing/${featured.id}`} class="writing-item">
-          <span class="writing-title">{featured.data.title}</span>
-        </a>
-        <p class="featured-desc">{featured.data.description}</p>
-        <time class="writing-meta" datetime={isoMonth(featured.data.date)}>
-          {dateFormatter.format(featured.data.date)}
-        </time>
-      </section>
-    )}
-
-    <section class="writing fade-up fade-up-4">
-      <h2 class="writing-label">Writing</h2>
-      {rest.map((entry) => (
-        <a href={`/writing/${entry.id}`} class="writing-item">
-          <span class="writing-title">{entry.data.title}</span>
-          <time class="writing-meta" datetime={isoMonth(entry.data.date)}>
-            {dateFormatter.format(entry.data.date)}
-          </time>
-        </a>
-      ))}
-    </section>
+    <LeverBar />
+    <Problem />
+    <Proof />
+    <Audit />
+    {essay && <Writing href="/writing/commodities" title={essay.data.title} description={essay.data.description} />}
   </main>
 
-  <script type="application/ld+json" set:html={JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    '@id': 'https://muscatazzopardi.com/#person',
-    name: 'Richard Muscat Azzopardi',
-    alternateName: 'Rik',
-    url: 'https://muscatazzopardi.com/',
-    image: 'https://muscatazzopardi.com/images/portrait.jpg',
-    jobTitle: 'Fractional Chief Growth Officer',
-    description: `Fractional chief growth officer for owners of established firms in the US and the UK. Starts with a Growth Levers Audit across ${LEVER_COUNT_WORD} levers of growth, then delivers the plan with the owners and their team.`,
-    knowsAbout: [
-      'Business growth strategy',
-      'Decommoditisation',
-      'Commoditization',
-      'B2B positioning',
-      'Pricing power',
-      'Fractional chief growth officer',
-      'Growth levers',
-      'AI search visibility',
-    ],
-    alumniOf: {
-      '@type': 'CollegeOrUniversity',
-      name: 'Stanford University Graduate School of Business',
-    },
-    memberOf: [
-      { '@type': 'Organization', name: 'Vistage', url: 'https://vistage.com' },
-      { '@type': 'Organization', name: 'ICOM', url: 'https://icomagencies.com' },
-    ],
-    affiliation: [
-      { '@type': 'Organization', name: 'Switch', url: 'https://switch.com.mt', description: 'B2B brand consultancy Richard runs with his brother Ed' },
-      { '@type': 'CollegeOrUniversity', name: "Northeastern University D'Amore-McKim School of Business" },
-    ],
-    homeLocation: { '@type': 'Place', name: 'Gozo, Malta' },
-    sameAs: [
-      'https://www.linkedin.com/in/richardmuscatazzopardi',
-      'https://icomagencies.com/leaders/richard-muscat-azzopardi/',
-    ],
-  })} />
+
 </BaseLayout>
 
-<style>
-  /* ---------- Hero: the thesis, signed ----------
-     The entrypoint is the idea, not the name. The name is the page's H1
-     (entity SEO) but set as a mono byline under the thesis — the cover
-     grammar's "names are meta, meta is mono" author block. */
-  .thesis-hero {
-    padding-top: clamp(2rem, 6vh, 4.5rem);
-    padding-bottom: clamp(3rem, 8vh, 5.5rem);
+<style is:global>
+  /* The home banner is sized so the lever bar's first row shows at 1440x900 and 1366x768: the banner's own
+     min-height gives way to the viewport, the headline gets a wider column so it sets in two lines, and the
+     tally steps down on short screens. */
+  @media (min-width: 1060px) {
+    .banner.banner.banner > .wrap { min-height: min(calc(100svh - 200px), 700px); }
+    .banner.banner.banner .copy { width: 66%; padding-top: var(--s-2); padding-bottom: var(--s-5); }
+    .banner.banner.banner h1 { font-size: clamp(84px, 7.8vw, 112px); line-height: 0.9; }
+    .banner.banner.banner .copy .tally { width: 200px; margin-top: var(--s-3); }
+    .banner.banner.banner .who { padding-top: var(--s-4); max-width: 520px; }
+    .banner.banner.banner .lead { margin-top: var(--s-3); font-size: 19px; }
+    .banner.banner.banner .act { margin-top: var(--s-4); }
   }
-  .thesis-line {
-    font-family: 'Inter Tight', system-ui, sans-serif;
-    font-weight: 600;
-    font-size: clamp(3.4rem, 9vw, 7.5rem);
-    letter-spacing: -0.04em;
-    line-height: 0.95;
-    margin: 0;
-    max-width: 20ch;
-    text-wrap: balance;
-    color: var(--fg);
+  @media (min-width: 1060px) and (max-width: 1299px) {
+    .banner.banner.banner .copy { padding-top: var(--s-4); }
   }
-  .thesis-line .accent { color: var(--acid); }
-  h1.byline {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 15px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    color: var(--fg);
-    margin: 2rem 0 0 0;
-  }
-  .byline-role {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 13px;
-    font-weight: 400;
-    letter-spacing: 0.06em;
-    color: var(--fgSoft);
-    margin: 0.6rem 0 0 0;
-  }
-
-  .hero-lead {
-    font-family: 'Inter Tight', system-ui, sans-serif;
-    font-size: clamp(1.15rem, 1.8vw, 1.375rem);
-    line-height: 1.45;
-    color: var(--fg);
-    max-width: 46ch;
-    margin: 2rem 0 0 0;
-  }
-  .hero-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 2rem;
-    margin: 1.75rem 0 0 0;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 14px;
-    letter-spacing: 0.04em;
-  }
-  .hero-links a {
-    color: var(--fg);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.3em;
-  }
-  .hero-links a:first-child {
-    font-weight: 600;
-    text-decoration-thickness: 2px;
-  }
-  .hero-links a::after { content: ' \2192'; }
-
-  /* Proof row: credentials as mono metadata, no boxes. */
-  .proof {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 1.25rem clamp(1rem, 2.5vw, 2rem);
-    margin: clamp(2.5rem, 6vh, 3.5rem) 0 0 0;
-    max-width: 1100px;
-  }
-  .proof div { min-width: 0; }
-  .proof dt {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--fg);
-    margin: 0 0 0.35rem 0;
-  }
-  .proof dd {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    line-height: 1.5;
-    color: var(--fgSoft);
-    margin: 0;
-  }
-  @media (max-width: 900px) {
-    .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-
-  /* ---------- Intro: portrait + prose ---------- */
-  .intro {
-    padding-bottom: clamp(4rem, 10vh, 7rem);
-    display: grid;
-    grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
-    grid-template-areas: "prose photo";
-    gap: 0 clamp(2rem, 5vw, 5rem);
-    align-items: start;
-  }
-  .portrait-col { grid-area: photo; min-width: 0; }
-  .prose-col { grid-area: prose; min-width: 0; }
-  .intro-lead {
-    font-family: 'Inter Tight', system-ui, sans-serif;
-    font-weight: 600;
-    font-size: clamp(1.4rem, 2.5vw, 2rem);
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-    margin: 0 0 1.4rem 0;
-    color: var(--fg);
-  }
-
-  /* ---------- Portrait: hard rectangle, bleeds to the right edge ---------- */
-  .portrait-figure { margin: 0; }
-  .portrait-figure img {
-    display: block;
-    width: calc(100% + clamp(1.25rem, 4vw, 4.5rem));
-    height: auto;
-  }
-
-  @media (max-width: 760px) {
-    .intro {
-      grid-template-columns: 1fr;
-      grid-template-areas:
-        "photo"
-        "prose";
-    }
-    .portrait-figure { margin-bottom: 2rem; }
-    .portrait-figure img { width: calc(100% + clamp(1.25rem, 4vw, 4.5rem)); }
-  }
-
-  /* ---------- Featured: the commodities essay, pinned above the list ---------- */
-  .featured {
-    padding-bottom: clamp(3rem, 8vh, 5rem);
-  }
-  .featured-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--fgSoft);
-    margin: 0 0 1.25rem 0;
-  }
-  .featured .writing-title { margin-bottom: 0.75rem; }
-  .featured-desc {
-    font-family: 'Inter Tight', system-ui, sans-serif;
-    font-size: 1.0625rem;
-    line-height: 1.5;
-    color: var(--fgSoft);
-    max-width: 55ch;
-    margin: 0 0 1rem 0;
-  }
-
-  /* ---------- Writing: titles and whitespace, nothing else ---------- */
-  .writing {
-    padding-bottom: clamp(4rem, 10vh, 7rem);
-  }
-  .writing-label {
-    font-family: 'Inter Tight', system-ui, sans-serif;
-    font-weight: 600;
-    font-size: 1.0625rem;
-    color: var(--fgSoft);
-    margin: 0 0 2.75rem 0;
-  }
-  .writing-item {
-    display: block;
-    text-decoration: none;
-  }
-  .writing-item + .writing-item { margin-top: clamp(2.5rem, 6vh, 4rem); }
-  .writing-title {
-    display: block;
-    font-family: 'Inter Tight', system-ui, sans-serif;
-    font-weight: 600;
-    font-size: clamp(1.6rem, 3.2vw, 2.5rem);
-    letter-spacing: -0.025em;
-    line-height: 1.04;
-    color: var(--fg);
-    margin: 0 0 0.5rem 0;
-    max-width: 24ch;
-    text-wrap: balance;
-  }
-  .writing-item:hover .writing-title {
-    text-decoration: underline;
-    text-decoration-color: var(--acid);
-    text-decoration-thickness: 0.06em;
-    text-underline-offset: 0.12em;
-  }
-  .writing-meta {
-    display: block;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    color: var(--fgSoft);
+  @media (min-width: 1060px) and (max-height: 820px) {
+    .banner.banner.banner .copy .tally { width: 150px; }
+    .banner.banner.banner .top { height: var(--s-9); }
   }
 </style>

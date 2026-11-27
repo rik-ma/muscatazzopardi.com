@@ -1,0 +1,43 @@
+---
+// The footer on ink: name and role on the left, links on the right, the newsletter above. Copy: content/pages/site.md.
+// `bare` pages (landing pages) get the name and role only. "Cookie settings" appears only when an analytics tag is set.
+import Newsletter from './Newsletter.astro';
+import { GTM_ID } from '../data/analytics';
+interface Props { bare?: boolean }
+const { bare = false } = Astro.props;
+---
+
+<footer class="foot on-ink">
+  {!bare && <div class="wrap nl"><Newsletter /></div>}
+  <div class="wrap g">
+    <div class="sp" style="--a:1;--n:7">
+      <p class="foot-name">Richard Muscat Azzopardi</p>
+      <p class="lab foot-role">Fractional Chief Growth Officer</p>
+    </div>
+    {!bare && (
+      <ul class="sp lab" style="--a:9;--n:5">
+        <li><a href="/work-with-me">Work with me</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <li><a href="/now">Now</a></li>
+        <li><a href="/playbooks">Playbooks</a></li>
+        <li><a href="https://www.linkedin.com/in/richardmuscatazzopardi">LinkedIn</a></li>
+        {GTM_ID && <li><button type="button" class="cookie-link" data-cookie-settings>Cookie settings</button></li>}
+      </ul>
+    )}
+  </div>
+</footer>
+
+<style>
+  .foot { padding-top: var(--s-12); padding-bottom: var(--s-10); }
+  .nl { padding-bottom: var(--s-12); }
+  .foot-name { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 44px; line-height: 1; word-spacing: 0.06em; }
+  .foot-role { margin-top: var(--s-2); }
+  ul { display: flex; flex-direction: column; align-items: flex-start; }
+  ul a { display: inline-flex; align-items: center; min-height: 44px; }
+  .cookie-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; font: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+  @media (max-width: 759px) {
+    .foot { padding-top: var(--s-10); }
+    .foot-name { font-size: 36px; }
+    ul { margin-top: var(--s-7); }
+  }
+</style>

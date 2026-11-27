@@ -4,34 +4,47 @@ Personal, purely educational site of Richard Muscat Azzopardi. Astro 5,
 static output, deployed to Cloudflare Pages. This file travels with every
 Claude Code (and AGENTS.md-reading) session that touches this repo.
 
-## Design law — in priority order
+## Design law
 
-1. `C:/Claude/RMA/Site/design-constitution-web.md` — the web-specific
-   addendum (themes, tokens, chrome, layout, motion, accessibility).
-2. `C:/claude/design-system.md` — the parent personal design system
-   (Direction C/CL: Inter Tight + JetBrains Mono, two themes, the grammar
-   rules) that the addendum translates to the web.
+The site runs on the personal identity system (stage 2, ported in stage 3):
+`C:/Claude/RMA/Site/redesign/system/` (read `guidelines.html` first; the rules,
+sizes and breakpoints are all there). Paper ground, ink, one sodium yellow
+(behind ink only), Archivo for statements and labels, Newsreader for reading
+text, a tally of ten strokes. No dark mode and no theme toggle. No cards,
+shadows, rounded corners, gradients, icons or emoji. One 6px ink rule per page
+(the banner's base), one filled button per screen, a text link for the second
+action. Archivo stretch follows size: 62% at 110px and above, 74% from 28px to
+109px, 100% below.
 
-Where the addendum is silent, the design system governs. Where the two
-conflict on web-specific matters, the addendum wins.
+**Styles.** Only `src/styles/tokens.css` is global (font faces, tokens, base,
+type roles, grid, grounds). Everything else is scoped inside the Astro
+component that owns it.
 
-**Match the shipped design. Do not invent.** The approved mocks —
-`C:/Claude/RMA/Site/mock-v3-home.html` and
-`C:/Claude/RMA/Site/mock-v3-essay.html` — are the ground truth for markup,
-class names, and pixel-level layout. If a new page or component isn't
-covered by a mock, extend the existing grammar (tokens, spacing scale,
-type scale, the artboard vocabulary) rather than introducing a new visual
-idea. When in doubt, re-read the constitution before shipping a new
-pattern.
+**Components** (`src/components/`): `Banner`, `Dateline` (built, placed on no
+page), `Tally`, `LeverBar`, `Button`, `TextLink`, `SiteHeader`, `SiteNav`,
+`SiteFooter`, `ArticleLayout`, `Portrait`, `ProofSentence`, plus `Newsletter`
+and `Stories`. The component specimen page is not in the repo any more: its live
+dateline was visible by URL, so it left the release build (27 Nov 2026). Match
+components against `C:/Claude/RMA/Site/redesign/system/web/components.html`
+instead. Do not add a `/specimen` route back; any dev-only page goes outside
+`src/pages`.
 
-Grammar absolutes, restated because they get violated first under
-deadline pressure: no border-radius, no box-shadow, no gradients, no
-icons, no emoji, JetBrains Mono for chrome (nav/dates/captions/labels),
-Inter Tight for content, exactly one `--acid` accent moment per page,
-`--acid2` is structural only, `--seal` (`#C0341D`) wordmark box is
-constant across both themes, hairlines never box content, square ends
-everywhere. Fonts load from `src/styles/fonts.css` against local files in
-`public/fonts/` — never a font CDN in production.
+**Syncing with the system.** Two files are copies:
+- `src/data/tally.json` comes from `system/data/tally.json`. Copy it over when
+  the strokes change (Richard's pencil tally). `Tally.astro` reads it; there is
+  no Marketing highlight anywhere.
+- `src/styles/tokens.css` follows `system/tokens.css` (the font paths point at
+  `/fonts/`). Change a token in the system first, then here.
+Fonts are the three variable files in `public/fonts/` (Archivo, Newsreader roman
+and italic). `scripts/generate-og.py` embeds Archivo from there; the old
+`scripts/og-fonts/` faces are unused.
+
+**Checking.** `npm run build`, then `py -I scripts/check_site.py` serves `dist/`
+with `npm run preview` and checks every route at eight viewports (fonts,
+overflow, one heavy rule, stretch by size, one filled button per screen,
+forbidden strings and client names, reduced motion, no-JS, sloplint). The
+browser-side JavaScript is in `scripts/checks/`. Client names are read from
+`system/scripts/private-names.txt`, never copied here.
 
 ## Writing law
 
@@ -50,8 +63,7 @@ draft as final.
 ## The thesis word
 
 **Kindness.** The site's spine is "growth and kindness are not a
-trade-off" (since 27 Nov 2026 a display line on About, with "kindness" as
-that page's one `--acid` moment; Home now leads with the offer). Every piece of writing should be consistent
+trade-off" (since 27 Nov 2026 a display line on About; Home now leads with the offer). Every piece of writing should be consistent
 with that thesis, or at least not contradict it. Don't reach for a
 synonym in copy that's meant to echo the thesis — the word is kindness,
 not decency, niceness, or compassion.
@@ -103,14 +115,17 @@ reading any post). It is NOT in `index.astro` anymore. Its copy is mirrored in
 Richard is a **Fractional Chief Growth Officer**. The offer is the paid
 **Growth Levers Audit** (four to six weeks, scoring a business on the growth
 levers) followed by delivery with the client's team. Core message: marketing is
-one of thirteen levers. Home opens on "Growth, made deliberate." ("deliberate"
-is the page's acid moment), with the name as the mono-byline H1 and the title
-under it. "Growth and kindness are not a trade-off" moved to About as a display
-line (kindness = About's acid moment). No prices anywhere. Decisions log:
+one of ten levers. Home's hero is the approved headline "Marketing is only one
+of ten ways to grow." (`src/pages/index.astro`; master `content/pages/home.md`).
+"Growth and kindness are not a trade-off" moved to About as a display
+line. No prices anywhere. Decisions log:
 `C:/Claude/RMA/Site/offer-decisions.md`.
 
 **The growth levers:** `src/data/levers.ts` is the single source (names, one
-line each, groups, count). Pages render from it; never hard-code lever names.
+line each, groups, count). The framework is ten levers in three groups (3 Deepen,
+5 Widen, 2 Transform), plus four cross-cutters (position and reputation, selling,
+delivery capacity, retention) that cut across all ten. The cross-cutters are not
+levers: never add the ten and the four together. Pages render from it; never hard-code lever names.
 Richard may refresh the tool, so every page that mentions the levers or the
 count is listed in the register in `offer-decisions.md`: update it when you add one.
 Never publish the method (scoring, diagnosis, choosing).
@@ -140,7 +155,7 @@ posts to /api/contact (Turnstile action `contact`).
 3. Set `draft: false` when it's ready to publish. Draft entries are
    excluded from the writing index, the RSS feed, and OG generation.
 4. Run `python scripts/generate-og.py` to render its OG card to
-   `public/og/<slug>.png` (skips anything still marked `draft: true`).
+   `public/og/<slug>-v2.png` (skips anything still marked `draft: true`).
 5. `npm run build` and spot-check the rendered page and its social card
    before deploying.
 
@@ -164,10 +179,10 @@ build-up, no hedging).
   from the top-level `content/` folder (see "Where content lives" above),
   shared schema in `src/content.config.ts` (`title`, `description`,
   `date`, `draft`).
-- `BaseLayout.astro` handles theme (dark/light via `data-theme`, default
-  `prefers-color-scheme`), nav, flag bar, footer, and OG/meta tags. Pass
-  it `ogImage="/og/<slug>.png"` from any page with its own social card;
-  it falls back to `/og/default.png` otherwise.
+- `BaseLayout.astro` handles the header (banner slot or the running head), nav, footer,
+  and OG/meta tags. Pass
+  it `ogImage="/og/<slug>-v2.png"` from any page with its own social card;
+  it falls back to `/og/default-v2.png` otherwise.
 
 ## Deployment and Git — READ BEFORE DEPLOYING OR TOUCHING REMOTES
 
@@ -249,8 +264,23 @@ git add -A && git commit -m "..." && git push
   active on the Pages project; `www` 301-redirects to the apex via a zone
   Redirect Rule. Cutover done July 2026. DNS write needs a separate
   user-created "Edit zone DNS" token (wrangler's OAuth has no dns scope).
-- **Web Analytics:** enabled via Cloudflare RUM auto-injection (proxied
-  zone), so there is no beacon snippet in `BaseLayout.astro` to maintain.
+- **Web Analytics:** two layers. Cloudflare RUM is auto-injected (proxied
+  zone), cookieless, so there is no beacon snippet to maintain. On top of that,
+  GA4 (property 566084804, measurement ID `G-Q2NP0R04P8`) runs inside Google Tag
+  Manager container `GTM-K2KLQKDJ` behind Consent Mode v2. `GTM_ID` lives in
+  `src/data/analytics.ts` (empty = no tag and no banner). `BaseLayout.astro`
+  sets every consent signal to denied first in `<head>`, replays a stored
+  `rma-consent` = `granted`, then loads GTM. There is no GTM noscript iframe: visitors
+  without JavaScript cannot consent, so they get no tag. GTM loads on every page; the GA4 tag requires `analytics_storage`,
+  so nothing fires until the visitor accepts. The banner (`Consent.astro`,
+  `src/scripts/consent.ts`) stores the choice in `localStorage` (`rma-consent`),
+  and on Accept sends `gtag('consent','update',{analytics_storage:'granted'})`
+  plus a `consent_granted` dataLayer event (the GTM trigger listens for that
+  name). On withdrawal (No thanks, or declining after reopening) it sends
+  `analytics_storage: 'denied'` and deletes the `_ga` and `_ga_*` cookies on the
+  current domain and the root domain. "Cookie settings" in the footer reopens it. The container must be
+  published in GTM before anything tracks. Setup notes:
+  `C:/Claude/RMA/Site/analytics-setup.md`.
 - **Email signature assets:** `public/email/rma-seal.svg` is the vector
   master (R/M/A glyphs outlined to paths, font-independent);
   `public/email/rma-seal.png` is the 3x raster exported from it, used in

@@ -1,52 +1,71 @@
 ---
 page: home
-browser-title: Richard Muscat Azzopardi — Fractional Chief Growth Officer
-meta-description: Richard Muscat Azzopardi is a fractional chief growth officer for owners of established firms. A Growth Levers Audit across thirteen levers, then delivery with your team.
+url: /
+browser-title: Richard Muscat Azzopardi, Fractional Chief Growth Officer
+meta-description: Marketing is only one of ten ways to grow a B2B firm. Richard Muscat Azzopardi, Fractional Chief Growth Officer, audits all ten with owners and writes the plan for building growth.
 # EDIT-THEN-SYNC. Readable master of the Home page. Edit it, tell Claude, and
 # the words get ported into src/pages/index.astro.
 #
-# 27 Nov 2026: the page now leads with the offer. "Growth and kindness are not
-# a trade-off" moved to About (Richard's decision). "deliberate" is the page's
-# one yellow word.
+# Home is about the owner's problem, the results and the work. Everything
+# about Richard himself is on About. The lever names and lines come from
+# src/data/levers.ts; the proof comes from stories.md.
 ---
 
-## Headline (first thing on the page, set huge, "deliberate" in colour)
+## Banner: headline (the page's largest type)
 
-Growth, made **deliberate**.
+Marketing is only one of ten ways to grow.
 
-## Name and title (directly under the headline; the name is the page's H1)
+## Banner: tally (a drawn mark; this is its text for screen readers)
+
+Ten tally strokes.
+
+## Banner: name and title
 
 Richard Muscat Azzopardi
 Fractional Chief Growth Officer
 
-## Lead (one line under the title)
+## Banner: lead
 
-I work with the owners of established firms who are already doing well and want to grow on purpose. I start with a paid Growth Levers Audit: four to six weeks scoring your business on thirteen levers of growth. Then I work part time with your team to deliver the plan.
+Most owners work one or two of the ten, usually the ones they enjoy. I find the money you're leaving on the table in the others, and I give you a plan for building that growth. I can stay on to deliver it with your team.
 
-## Two links
+## Banner: button
 
-How the audit works → /work-with-me
-The thirteen levers → /growth-levers
-Write to me → /contact
+Button: Write to me → /contact
 
-## Proof row (mono labels, small)
+## Lever bar (ten levers in three groups, 3-5-2; names and lines from levers.ts; no lever selected at rest)
 
-- VISTAGE: Chair since 2023, member since 2018
-- STANFORD GSB: Executive Leadership Program, 2022
-- NORTHEASTERN: Guest lecturer on marketing since 2020
-- ICOM: Strategic Committee
-- BASED: Gozo, six hours ahead of New York
+Line before anyone picks a lever: Pick a lever to read what it means.
+Group 1: Deepen. People who already know your firm.
+Group 2: Widen. New buyers for what you already sell.
+Group 3: Transform. Something new.
+Sentence under the bar: Read [all ten on one page](/growth-levers).
 
-## Intro (beside your portrait)
+## Section: the problem
 
-Hi, I'm Rik.
+Heading: How much money are you leaving on the table?
 
-I've spent twenty years building businesses and helping other people build theirs. These days I work with no more than four owners at a time as their fractional chief growth officer. The owners I work best with have built something good by working hard in the business, and now want someone senior beside them whose whole job is growth: someone who thinks like an owner and can turn that thinking into plans their team can run.
+You've done well without touching most of these levers. Owners tell me the list is obvious the first time they see it, and then they tell me nobody in the firm has ever worked through it in order.
 
-When an owner tells me they need to grow, the next sentence is usually about marketing. Marketing is one of the [thirteen levers](/growth-levers) I look at, and for most firms it's neither the quickest nor the cheapest. You'll usually see a faster return from pricing, from the clients you already have and from the ones who went quiet. I start every engagement with a [Growth Levers Audit](/work-with-me) to find out which levers are loose in your business.
+The quickest money is usually with the clients you already have. Whatever they spend on work like yours that doesn't come to you goes to your competitors.
 
-I also bring my address book: Vistage members and chairs, the independent agencies of ICOM's worldwide network, and the CFOs I coach across the US. Part of the job, as I see it, is knowing who to call. Alongside the practice I run [Switch](https://switch.com.mt), a B2B brand consultancy, with my brother Ed, and I chair a [Vistage](https://vistage.com) group of business leaders.
+## Section: proof (the three short stories from stories.md)
 
-## After the intro
+Heading: What changed in three firms.
 
-The commodities essay sits pinned above the list under a START HERE label, using its own description from content/essays/commodities.md. Below that, the list of the other published essays (pulled automatically from content/essays), then the newsletter box and footer (their text lives in content/pages/site.md).
+- **Over 80%** of their 29 proposals to existing clients converted. Their leaders couldn't say why a client should choose them. Now four advisory areas have owners, and the partners are aiming to almost double their proposals to existing clients.
+- **4×.** Switch, the consultancy I run with my brother Ed, was a generic agency chosen on price. Our retainers now regularly run at four times the old monthly fee.
+- **6 of 12.** A development agency that was hard to tell apart from hundreds of others now has two sharp markets. After one short session I set up at an event, 6 of the 12 buyers there booked meetings.
+
+## Section: the audit
+
+Heading: Start with a Growth Levers Audit and a building plan.
+
+I go through your quotes and your billing, and I look at your firm the way a buyer does, next to your competitors. Within six weeks you have my findings and a building plan, with the first lever to pull, an owner for every action and the figures we'll watch. Your team can run the plan without me, or I can stay on as your fractional chief growth officer and deliver it with them.
+
+Button: See how the audit works → /work-with-me
+
+## Section: writing
+
+Essay: the commodities essay, with its own title and description from content/essays/commodities.md.
+Sentence above it: If you read one essay of mine, read this one.
+Link under it: [More essays](/writing)

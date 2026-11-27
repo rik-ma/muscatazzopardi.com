@@ -1,0 +1,95 @@
+---
+// The banner: yellow ground, the headline, the tally of ten, the name and title, a short lead and one button
+// (a text link is optional). No dateline and no capacity line. The one 6px ink rule sits at its base.
+import Tally from './Tally.astro';
+import Portrait from './Portrait.astro';
+import Button from './Button.astro';
+import TextLink from './TextLink.astro';
+import SiteNav from './SiteNav.astro';
+
+interface Props {
+  /** Headline as lines, e.g. ['Growth, made', 'deliberate.'] */
+  headline: string[];
+  name: string;
+  title: string;
+  lead: string;
+  cta: { label: string; href: string };
+  link?: { label: string; href: string };
+  portrait?: boolean;
+  nav?: boolean;
+  /** The tally answers the lever bar (Home). */
+  interactive?: boolean;
+}
+const { headline, name, title, lead, cta, link, portrait = true, nav = true, interactive = false } = Astro.props;
+---
+
+<header class="banner on-yellow" aria-labelledby="banner-h1">
+  <div class="wrap">
+    <div class="top">
+      <a href="/" aria-label="R/M/A, home" class="logo"><img src="/mark/rma.svg" width="96" height="45" alt="R/M/A" /></a>
+      {nav && <SiteNav />}
+    </div>
+    <div class="copy">
+      <h1 id="banner-h1">{headline.map((l, i) => <><span class:list={['ln', { hang: i === 0 }]}>{l}</span>{' '}</>)}</h1>
+      <Tally size="banner" interactive={interactive} />
+      {portrait && <Portrait variant="cutout" />}
+      <div class="who">
+        <div class="id"><span class="name">{name}</span><span class="ttl">{title}</span></div>
+        <div class="lead txt"><p>{lead}</p></div>
+        <div class="act">
+          <Button href={cta.href} data-cta-location="home-banner">{cta.label}</Button>
+          {link && <TextLink href={link.href}>{link.label}</TextLink>}
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .banner { position: relative; overflow: clip; }
+  .banner > .wrap { position: relative; min-height: min(900px, 100svh); display: flex; flex-direction: column; }
+  .banner::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--rule-heavy); background: var(--ink); z-index: 3; }
+  .top { height: var(--s-13); display: flex; align-items: center; gap: var(--s-6); position: relative; z-index: 10; }
+  .logo { display: inline-flex; align-items: center; min-height: 44px; }
+  .top img { width: 96px; height: auto; flex: none; }
+  .copy { width: calc(8 / 13 * 100%); padding-top: var(--s-5); padding-bottom: var(--s-9); flex: 1; display: flex; flex-direction: column; }
+  h1 { position: relative; z-index: 2; font-family: var(--font-display); font-stretch: var(--stretch-display); font-weight: 800; word-spacing: 0.06em; font-size: clamp(110px, 10.4vw, 156px); line-height: 0.88; letter-spacing: -0.012em; text-wrap: balance; }
+  h1 .ln { display: block; }
+  h1 .hang { margin-left: -0.04em; }
+  .copy :global(.tally) { position: relative; z-index: 2; margin-top: var(--s-7); }
+  .who { position: relative; z-index: 2; margin-top: auto; padding-top: var(--s-8); max-width: 540px; }
+  .id { display: block; }
+  .name, .ttl { display: block; }
+  .name { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 30px; line-height: 1; word-spacing: 0.06em; }
+  .ttl { font-family: var(--font-label); font-weight: 500; font-size: 18px; margin-top: var(--s-2); }
+  .lead { margin-top: var(--s-5); font-size: 20px; line-height: 1.42; }
+  .act { margin-top: var(--s-6); display: flex; align-items: center; gap: var(--s-6); flex-wrap: wrap; }
+
+  /* stacked banner: tablet and phone */
+  @media (max-width: 1059px) {
+    .banner > .wrap { min-height: 0; }
+    .top { height: var(--s-12); }
+    .top img { width: 72px; }
+    .copy { width: auto; padding-bottom: var(--s-9); }
+    h1 { font-stretch: var(--stretch-head); word-spacing: 0.06em; font-size: min(100px, 16.2vw); line-height: 0.92; }
+    .copy :global(.tally) { width: min(280px, 72vw); margin-top: var(--s-5); }
+    .who { padding-top: var(--s-6); max-width: none; }
+  }
+  @media (max-width: 759px) {
+    .lead { font-size: 19px; }
+    .act { gap: var(--s-3); }
+  }
+  @media (max-width: 359px) {
+    .act { flex-wrap: nowrap; gap: var(--s-2); }
+  }
+  /* short laptops keep the action above the fold */
+  @media (min-width: 1060px) and (max-height: 820px) {
+    .top { height: var(--s-10); }
+    h1 { font-size: 110px; }
+    .copy :global(.tally) { width: 300px; margin-top: var(--s-5); }
+    .copy { padding-top: var(--s-3); padding-bottom: var(--s-6); }
+    .who { padding-top: var(--s-6); }
+    .lead { margin-top: var(--s-4); }
+    .act { margin-top: var(--s-4); }
+  }
+</style>

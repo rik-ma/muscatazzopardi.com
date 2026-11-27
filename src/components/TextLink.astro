@@ -1,0 +1,22 @@
+---
+// The second action: an underlined text link, 44px to hold. Renders a button when there is no href.
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit';
+  class?: string;
+}
+const { href, type = 'button', class: cls, ...rest } = Astro.props;
+---
+
+{href ? (
+  <a class:list={['txtlink', cls]} href={href} {...rest}><slot /></a>
+) : (
+  <button class:list={['txtlink', cls]} type={type} {...rest}><slot /></button>
+)}
+
+<style>
+  .txtlink { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 17px; line-height: 1.2; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; cursor: pointer; }
+  .txtlink:hover { text-decoration-thickness: 4px; }
+  button.txtlink { background: none; border: 0; padding: 0; }
+  @media (max-width: 359px) { .txtlink { flex: none; font-size: 14px; } }
+</style>

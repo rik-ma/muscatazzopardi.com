@@ -35,3 +35,6 @@ qa/
 
 # local cloudflare dns token drop (never committed)
 .cf-dns-token.txt
+
+# Hallmark cache
+.hallmark/

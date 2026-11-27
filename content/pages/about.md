@@ -1,32 +1,28 @@
 ---
 page: about
+url: /about
 title: About me
+browser-title: About | Richard Muscat Azzopardi
+meta-description: Richard Muscat Azzopardi is a Fractional Chief Growth Officer, Vistage Chair and co-owner of Switch. He lives in Gozo and believes growth and kindness are not a trade-off.
 # EDIT-THEN-SYNC. Edit the prose, tell Claude, it ports into src/pages/about.astro.
-# **bold** lead-ins in the credentials list render as the bold-lead-in rows.
-# The Porto speaking photo sits at the TOP of the page, beside the first
-# paragraphs, same grid as the homepage (Richard, July 2026).
-# 27 Nov 2026: practice first, Switch second; the kindness line moved here
-# from Home as a display line (kindness = the page's one yellow word).
+# The Porto speaking photo is at the top of the page, beside the first paragraph.
+# The kindness line is the page's display line.
 ---
 
-I'm a fractional chief growth officer. I work with no more than four owner-led firms at a time, mostly in the US and the UK. I start with a [Growth Levers Audit](/work-with-me), which looks at all [thirteen ways a firm grows](/growth-levers), and then I stay on to deliver the plan with the owners and their team. A lot of the work is decommoditisation: getting buyers to choose a specialised business for what it does, and to pay for it.
+# About me
 
-- **I've been a Vistage member since 2018 and a Vistage Chair since 2023**, spending part of every month helping a group of business leaders make better decisions and build companies worth being proud of.
-- **I completed Stanford Graduate School of Business's Executive Leadership Program in 2022**, and I've guest lectured on marketing at Northeastern University's D'Amore-McKim School of Business since 2020.
-- **I coach CFOs across the United States with Dope CFO**, helping them build their own practices serving the cannabis industry.
-- **I'm on the Strategic Committee of [ICOM](https://icomagencies.com)**, one of the world's largest networks of independent agencies.
-- **I run Switch, a B2B brand and marketing consultancy, with my brother Ed.** I co-founded Switch Digital in 2013, we merged with Switch in 2016, and in 2019 Ed and I bought out our two partners.
+Hi, I'm Rik. I'm a fractional chief growth officer. Owners of established B2B firms bring me in to find where the firm can grow and to write the plan for building that growth, and I can stay on to deliver it with their team. Most of them are in the US and the UK, and you can read [how that works](/work-with-me).
 
-<!-- PHOTO: the Porto speaking shot sits at the TOP beside the intro paragraph, homepage-style -->
+I also run [Switch](https://switch.com.mt), a B2B brand consultancy, with my brother Ed. We took it from a 360° agency serving every kind of client in Malta to a consultancy with clients mostly in the UK and the US, on a four-day week with a fully remote team. Our retainers now regularly run at four times the old monthly fee.
+
+I've been a Vistage member since 2018 and a Vistage Chair since 2023, so I spend part of every month helping a group of business leaders make better decisions. I completed Stanford Graduate School of Business's Executive Leadership Program in 2022. I've guest lectured on marketing at Northeastern University's D'Amore-McKim School of Business since 2020, and I'm on the Strategic Committee of [ICOM](https://icomagencies.com), one of the world's largest networks of independent agencies.
 
 ## Growth and **kindness** are not a trade-off.
 
-One of my main goals in life is to prove that you can run successful businesses with kindness, and that the most sustainable businesses are a positive influence on their clients, their people, their communities, and the environment they operate in. Switch is my working proof. We went from a 360° agency serving every kind of client in Malta to a mostly B2B consultancy working with brands that make a difference in the world around them, and in the past four years our clients went from Malta-only to mostly the UK and the US. We did it deliberately: a four-day work week, a fully remote team, and a culture where kindness is an operating principle (and not a poster in a kitchen).
+Every growth lever needs someone to say yes, and the levers you can keep pulling leave that person no worse off. When I help an owner raise a price, the client gets notice, a reason and a named person to call. Switch is my working proof, and I wrote about what kindness has cost us there and what we've got back in [You can run a successful business with kindness](/writing/kindness).
 
-What clients seem to value most, after the strategy work itself, is stubbornness and reach. I stay with a problem until it moves. And two decades of building businesses across the US, the UK, and Europe means I usually know someone who has already solved whatever you're facing: a Vistage chair, an ICOM agency on the right continent, a specialist I can put in a room with you within the week.
+## Away from work
 
-Mentoring is the thread through all of it. Beyond the formal work, I regularly help people around me start and build businesses of their own, sustainably.
-
-Away from work, I live in Gozo with my wife Sarah - who's an amazingly talented artist across many mediums but focuses on embroidery with [The Secret Rose](https://www.instagram.com/the_secret_rose/). We're slowly (oh so slowly) rebuilding and renovating a 400-year-old farmhouse. I write, I hike, I run (very slow marathons included; I train for them regularly, with mixed grace), and I shoot street and architecture photography. I read a lot of philosophy, with a soft spot for the existentialists and the Stoics, though I'll make the case for the Epicureans and even the hedonists over a glass of wine. One of my favourite conversations is how we can collectively choose better, consume better, and leave things better than we found them.
+I live in Gozo with my wife Sarah, an amazingly talented artist across many mediums who focuses on embroidery with [The Secret Rose](https://www.instagram.com/the_secret_rose/). We're slowly (oh so slowly) rebuilding and renovating a 400-year-old farmhouse. I write, I hike, I run (very slow marathons included; I train for them regularly, with mixed grace), and I shoot street and architecture photography. I read a lot of philosophy, with a soft spot for the existentialists and the Stoics, though I'll make the case for the Epicureans and even the hedonists over a glass of wine.
 
 If any of that sounds like the start of a conversation, [I'd like to hear from you](/contact).

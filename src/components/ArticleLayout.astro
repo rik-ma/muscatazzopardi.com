@@ -1,0 +1,83 @@
+---
+// The article block: the question as the title, an optional short answer between two 1px ink rules,
+// the argument, and an optional margin column (hidden on phones). Essays and playbooks render
+// their Markdown into the default slot.
+interface Props {
+  title: string;
+  /** The short answer, about sixty words. Omit for articles that have none. */
+  answer?: string;
+  /** A label line under the title, e.g. the month and reading time. */
+  meta?: string;
+  /** Byline: the author's name, then the date as a <time> (ISO date and its display text). */
+  author?: string;
+  date?: string;
+  dateText?: string;
+}
+const { title, answer, meta, author, date, dateText } = Astro.props;
+const hasMargin = Astro.slots.has('margin');
+---
+
+<article class="article wrap">
+  <div class="g">
+    <header class="sp" style="--a:1;--n:11">
+      <h1>{title}</h1>
+      {(author || date || meta) && (
+        <p class="lab meta soft">
+          {author && <span class="by">{author}</span>}
+          {author && date && ' · '}
+          {date && <time datetime={date}>{dateText ?? date}</time>}
+          {meta && (author || date) && ' · '}
+          {meta}
+        </p>
+      )}
+    </header>
+  </div>
+  <section class="g">
+    <div class="sp" style="--a:1;--n:8">
+      {answer && (
+        <div class="answer">
+          <p class="lab">The short answer</p>
+          <p class="txt">{answer}</p>
+        </div>
+      )}
+      <div class="body"><slot /></div>
+    </div>
+    {hasMargin && <aside class="sp margin" style="--a:10;--n:4" aria-label="Margin notes"><slot name="margin" /></aside>}
+  </section>
+</article>
+
+<style>
+  .article { padding-top: var(--s-12); padding-bottom: calc(var(--s-15) + var(--s-3)); }
+  h1 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(44px, 6vw, 88px); line-height: 0.96; letter-spacing: -0.005em; word-spacing: 0.06em; text-wrap: balance; }
+  .meta { margin-top: var(--s-5); }
+  .answer { margin-top: var(--s-9); padding-top: var(--s-5); padding-bottom: var(--s-6); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .answer .lab { font-weight: 600; }
+  .answer p:last-child { margin-top: var(--s-3); font-size: 24px; line-height: 1.4; max-width: 34em; }
+  .body { margin-top: var(--s-13); font-size: 21px; line-height: 1.62; }
+  .body :global(p) { max-width: 62ch; }
+  .body :global(p + p), .body :global(ol + p), .body :global(ul + p), .body :global(.table-scroll + p) { margin-top: var(--s-5); }
+  .body :global(h2) { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 36px; line-height: 1; word-spacing: 0.06em; margin-top: var(--s-10); margin-bottom: var(--s-4); }
+  .body :global(h3) { font-family: var(--font-label); font-weight: 600; font-size: 22px; line-height: 1.2; margin-top: var(--s-8); margin-bottom: var(--s-3); }
+  .body :global(ul), .body :global(ol) { max-width: 62ch; margin-top: var(--s-5); padding-left: 1.25em; list-style: revert; }
+  .body :global(li) { margin-top: var(--s-2); }
+  .body :global(a) { text-decoration-thickness: 2px; }
+  .body :global(hr) { border: 0; border-top: 1px solid var(--line); margin: var(--s-9) 0; }
+  .body :global(strong) { font-weight: 600; }
+  .body :global(code) { font-family: var(--font-label); font-size: 0.85em; }
+  .body :global(blockquote) { margin: var(--s-10) 0; font-style: italic; font-size: 40px; line-height: 1.14; text-wrap: pretty; max-width: 22em; }
+  .body :global(blockquote p) { max-width: none; }
+  .body :global(.table-scroll) { overflow-x: auto; margin-top: var(--s-6); }
+  .body :global(table) { width: 100%; border-collapse: collapse; font-family: var(--font-label); font-size: 16px; }
+  .body :global(th), .body :global(td) { text-align: left; vertical-align: top; padding: var(--s-3) var(--s-5) var(--s-3) 0; }
+  .body :global(thead th) { font-weight: 600; border-bottom: 1px solid var(--ink); }
+  .body :global(tbody td) { border-bottom: 1px solid var(--line); }
+  .margin { min-height: 1px; }
+  @media (max-width: 759px) {
+    .article { padding-top: var(--s-9); padding-bottom: var(--s-12); }
+    .answer p:last-child { font-size: 21px; }
+    .body { font-size: 19px; }
+    .body :global(h2) { font-size: 30px; }
+    .body :global(blockquote) { font-size: 28px; }
+    .margin { display: none; }
+  }
+</style>

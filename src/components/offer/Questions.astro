@@ -1,0 +1,39 @@
+---
+// "Questions owners ask". Copy master: content/pages/work-with-me.md.
+const qa = [
+  {
+    q: 'We already have a marketing team, or an agency.',
+    a: 'Keep them. Marketing is one lever of ten, and they can run it. They need a plan from you that says which levers you’re pulling this year and why, and I write that plan with you.',
+  },
+  {
+    q: 'Can you guarantee results?',
+    a: 'I can’t guarantee results. I never tie clients down to long-term commitments, though, so I have to prove my worth every single month. We write down the result we expect from each lever before we start, and every month you’ll know what’s done and what’s late.',
+  },
+];
+---
+
+<section class="qs" aria-labelledby="qs-h">
+  <div class="wrap">
+    <h2 id="qs-h" class="h head">Questions owners ask</h2>
+    <dl class="list">
+      {qa.map((x) => (
+        <div class="g row">
+          <dt class="h q sp" style="--a:1;--n:6">{x.q}</dt>
+          <dd class="txt a sp" style="--a:7;--n:6">{x.a}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .qs { padding-block: var(--s-14); }
+  .head { font-size: clamp(36px, 4.6vw, 64px); }
+  .list { margin-top: var(--s-10); }
+  .row { align-items: start; }
+  .row + .row { margin-top: var(--s-10); }
+  .q { font-size: clamp(28px, 2.8vw, 38px); line-height: 1.02; }
+  .a { font-size: 20px; line-height: 1.5; }
+  @media (max-width: 1059px) { .a { margin-top: var(--s-4); } }
+  @media (max-width: 759px) { .qs { padding-block: var(--s-11); } .row + .row { margin-top: var(--s-9); } }
+</style>

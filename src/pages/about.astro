@@ -1,165 +1,73 @@
 ---
+// Copy master: content/pages/about.md. Render the words as written.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { LEVER_COUNT_WORD } from '../data/levers';
+import PageHead from '../components/PageHead.astro';
+import Portrait from '../components/Portrait.astro';
 ---
 
 <BaseLayout
-  title="About me — Richard Muscat Azzopardi"
-  description="Richard Muscat Azzopardi is a fractional chief growth officer for owner-led firms in the US and the UK, a Vistage Chair, and a believer that growth and kindness are not a trade-off."
+  title="About | Richard Muscat Azzopardi"
+  description="Richard Muscat Azzopardi is a Fractional Chief Growth Officer, Vistage Chair and co-owner of Switch. He lives in Gozo and believes growth and kindness are not a trade-off."
+  contained={false}
 >
-  <main id="main">
-    <header class="about-head fade-up fade-up-1">
-      <h1 class="about-title">About me</h1>
-    </header>
+  <main id="main" class="wrap">
+    <PageHead title="About me" />
 
-    <section class="about-intro fade-up fade-up-2">
-      <div class="portrait-col">
-        <figure class="about-figure">
-          <img
-            src="/images/speaking.jpg"
-            width="1600"
-            height="1066"
-            alt="Richard Muscat Azzopardi speaking at an ICOM event in Porto"
-            loading="eager"
-          />
-        </figure>
+    <section class="g intro">
+      <div class="sp text" style="--a:1;--n:7">
+        <p>Hi, I’m Rik. I’m a fractional chief growth officer. Owners of established B2B firms bring me in to find where the firm can grow and to write the plan for building that growth, and I can stay on to deliver it with their team. Most of them are in the US and the UK, and you can read <a href="/work-with-me">how that works</a>.</p>
+        <p>I also run <a href="https://switch.com.mt">Switch</a>, a B2B brand consultancy, with my brother Ed. We took it from a 360° agency serving every kind of client in Malta to a consultancy with clients mostly in the UK and the US, on a four-day week with a fully remote team. Our retainers now regularly run at four times the old monthly fee.</p>
+        <p>I’ve been a Vistage member since 2018 and a Vistage Chair since 2023, so I spend part of every month helping a group of business leaders make better decisions. I completed Stanford Graduate School of Business’s Executive Leadership Program in 2022. I’ve guest lectured on marketing at Northeastern University’s D’Amore-McKim School of Business since 2020, and I’m on the Strategic Committee of <a href="https://icomagencies.com">ICOM</a>, one of the world’s largest networks of independent agencies.</p>
       </div>
-      <div class="prose-col">
-        <div class="prose">
-          <p>I&rsquo;m a fractional chief growth officer. I work with no more than four owner-led firms at a time, mostly in the US and the UK. I start with a <a href="/work-with-me">Growth Levers Audit</a>, which looks at all <a href="/growth-levers">{LEVER_COUNT_WORD} ways a firm grows</a>, and then I stay on to deliver the plan with the owners and their team. A lot of the work is decommoditisation: getting buyers to choose a specialised business for what it does, and to pay for it.</p>
+      <div class="sp photo" style="--a:9;--n:5">
+        <Portrait variant="stage" alt="Richard Muscat Azzopardi speaking on stage" />
+      </div>
+    </section>
+
+    <section class="belief" aria-labelledby="belief-h">
+      <div class="g">
+        <h2 id="belief-h" class="sp">Growth and <strong>kindness</strong> are not a trade-off.</h2>
+      </div>
+      <div class="g">
+        <div class="sp text" style="--a:1;--n:7">
+          <p>Every growth lever needs someone to say yes, and the levers you can keep pulling leave that person no worse off. When I help an owner raise a price, the client gets notice, a reason and a named person to call. Switch is my working proof, and I wrote about what kindness has cost us there and what we’ve got back in <a href="/writing/kindness">You can run a successful business with kindness</a>.</p>
         </div>
       </div>
     </section>
 
-    <div class="about-body fade-up fade-up-3">
-      <div class="credential-block">
-        <p><strong>I&rsquo;ve been a Vistage member since 2018 and a Vistage Chair since 2023</strong>, spending part of every month helping a group of business leaders make better decisions and build companies worth being proud of.</p>
-        <p><strong>I completed Stanford Graduate School of Business&rsquo;s Executive Leadership Program in 2022</strong>, and I&rsquo;ve guest lectured on marketing at Northeastern University&rsquo;s D&rsquo;Amore-McKim School of Business since 2020.</p>
-        <p><strong>I coach CFOs across the United States with Dope CFO</strong>, helping them build their own practices serving the cannabis industry.</p>
-        <p><strong>I&rsquo;m on the Strategic Committee of <a href="https://icomagencies.com">ICOM</a></strong>, one of the world&rsquo;s largest networks of independent agencies.</p>
-        <p><strong>I run Switch, a B2B brand and marketing consultancy, with my brother Ed.</strong> I co-founded Switch Digital in 2013, we merged with Switch in 2016, and in 2019 Ed and I bought out our two partners.</p>
+    <section class="away" aria-labelledby="away-h">
+      <div class="g">
+        <h2 id="away-h" class="sp" style="--a:1;--n:7">Away from work</h2>
       </div>
-
-      <h2 class="belief">Growth and <span class="accent">kindness</span> are not a trade-off.</h2>
-
-      <p>One of my main goals in life is to prove that you can run successful businesses with kindness, and that the most sustainable businesses are a positive influence on their clients, their people, their communities, and the environment they operate in. Switch is my working proof. We went from a 360&deg; agency serving every kind of client in Malta to a mostly B2B consultancy working with brands that make a difference in the world around them, and in the past four years our clients went from Malta-only to mostly the UK and the US. We did it deliberately: a four-day work week, a fully remote team, and a culture where kindness is an operating principle (and not a poster in a kitchen).</p>
-
-      <p>What clients seem to value most, after the strategy work itself, is stubbornness and reach. I stay with a problem until it moves. And two decades of building businesses across the US, the UK, and Europe means I usually know someone who has already solved whatever you&rsquo;re facing: a Vistage chair, an ICOM agency on the right continent, a specialist I can put in a room with you within the week.</p>
-
-      <p>Mentoring is the thread through all of it. Beyond the formal work, I regularly help people around me start and build businesses of their own, sustainably.</p>
-
-      <p>Away from work, I live in Gozo with my wife Sarah &ndash; who&rsquo;s an amazingly talented artist across many mediums but focuses on embroidery with <a href="https://www.instagram.com/the_secret_rose/">The Secret Rose</a>. We&rsquo;re slowly (oh so slowly) rebuilding and renovating a 400-year-old farmhouse. I write, I hike, I run (very slow marathons included; I train for them regularly, with mixed grace), and I shoot street and architecture photography. I read a lot of philosophy, with a soft spot for the existentialists and the Stoics, though I&rsquo;ll make the case for the Epicureans and even the hedonists over a glass of wine. One of my favourite conversations is how we can collectively choose better, consume better, and leave things better than we found them.</p>
-
-      <p>If any of that sounds like the start of a conversation, <a href="/contact">I&rsquo;d like to hear from you</a>.</p>
-    </div>
+      <div class="g">
+        <div class="sp text" style="--a:1;--n:7">
+          <p>I live in Gozo with my wife Sarah, an amazingly talented artist across many mediums who focuses on embroidery with <a href="https://www.instagram.com/the_secret_rose/">The Secret Rose</a>. We’re slowly (oh so slowly) rebuilding and renovating a 400-year-old farmhouse. I write, I hike, I run (very slow marathons included; I train for them regularly, with mixed grace), and I shoot street and architecture photography. I read a lot of philosophy, with a soft spot for the existentialists and the Stoics, though I’ll make the case for the Epicureans and even the hedonists over a glass of wine.</p>
+          <p>If any of that sounds like the start of a conversation, <a href="/contact">I’d like to hear from you</a>.</p>
+        </div>
+      </div>
+    </section>
   </main>
 </BaseLayout>
 
 <style>
-  /* The belief, moved here from Home (27 Nov 2026): display scale, kindness
-     is the page's one acid moment. */
-  h2.belief {
-    font-family: 'Inter Tight', system-ui, sans-serif;
-    font-weight: 600;
-    font-size: clamp(2.2rem, 5.5vw, 4.25rem);
-    letter-spacing: -0.035em;
-    line-height: 0.98;
-    max-width: 18ch;
-    text-wrap: balance;
-    color: var(--fg);
-    margin: clamp(3rem, 8vh, 5rem) 0 clamp(1.5rem, 4vh, 2.25rem) 0;
-  }
-  h2.belief .accent { color: var(--acid); }
-  .about-head {
-    padding-top: clamp(2.5rem, 8vh, 5rem);
-    padding-bottom: clamp(2rem, 5vh, 3rem);
-  }
-  h1.about-title {
-    font-family: 'Inter Tight', system-ui, sans-serif;
-    font-weight: 600;
-    font-size: clamp(2.8rem, 7vw, 5.25rem);
-    letter-spacing: -0.035em;
-    line-height: 0.94;
-    margin: 0;
-    max-width: 18ch;
-    text-wrap: balance;
-    color: var(--fg);
-  }
-
-  .about-body {
-    max-width: 66ch;
-    padding-bottom: clamp(3rem, 8vh, 5rem);
-  }
-  .about-body p {
-    font-size: 1.1875rem;
-    line-height: 1.6;
-    margin: 0 0 1.4em 0;
-    color: var(--fg);
-  }
-  @media (max-width: 480px) {
-    .about-body p { font-size: 17px; }
-  }
-  .about-body strong { font-weight: 600; }
-  .about-body a {
-    color: var(--fg);
-    text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--fgSoft) 40%, transparent);
-    text-underline-offset: 0.15em;
-    transition: text-decoration-color 150ms ease-out;
-  }
-  .about-body a:hover { text-decoration-color: var(--acid); }
-
-  /* ---------- Credential block — workstreams-list spirit ----------
-     Bold lead-in phrase, normal-weight remainder, whitespace-separated.
-     No bullets, no hairlines, no numbers. */
-  .credential-block {
-    margin: 0 0 1.4em 0;
-  }
-  .credential-block p {
-    margin: 0 0 1.6em 0;
-  }
-  .credential-block p:last-child { margin-bottom: 1.4em; }
-  .credential-block strong { font-weight: 600; }
-
-  /* ---------- Intro: prose + speaking photo, same grid grammar as Home ---------- */
-  .about-intro {
-    padding-bottom: clamp(2.5rem, 6vh, 4rem);
-    display: grid;
-    grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
-    grid-template-areas: "prose photo";
-    gap: 0 clamp(2rem, 5vw, 5rem);
-    align-items: start;
-  }
-  .portrait-col { grid-area: photo; min-width: 0; }
-  .prose-col { grid-area: prose; min-width: 0; }
-  .about-intro .prose { max-width: 60ch; }
-  .about-intro .prose p {
-    font-size: 1.1875rem;
-    line-height: 1.6;
-    margin: 0 0 1.4em 0;
-    color: var(--fg);
-  }
-  @media (max-width: 480px) {
-    .about-intro .prose p { font-size: 17px; }
-  }
-  .about-intro .prose p:last-child { margin-bottom: 0; }
-  .about-intro .prose strong { font-weight: 600; }
-
-  /* Pattern 2 image-card: hard rectangle, no caption, bleeds to the right edge */
-  .about-figure { margin: 0; }
-  .about-figure img {
-    display: block;
-    width: calc(100% + clamp(1.25rem, 4vw, 4.5rem));
-    height: auto;
-  }
-
-  @media (max-width: 760px) {
-    .about-intro {
-      grid-template-columns: 1fr;
-      grid-template-areas:
-        "photo"
-        "prose";
-    }
-    .about-figure { margin-bottom: 2rem; }
+  main { padding-bottom: var(--s-15); }
+  .text p { font-size: 21px; line-height: 1.6; max-width: 62ch; }
+  .text p + p { margin-top: var(--s-5); }
+  .text a { text-decoration-thickness: 2px; }
+  .intro { align-items: start; }
+  .belief { margin-top: calc(var(--s-15) + var(--s-3)); }
+  .belief h2 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(48px, 8vw, 96px); line-height: 0.96; letter-spacing: -0.005em; word-spacing: 0.06em; text-wrap: balance; max-width: 20ch; }
+  .belief h2 strong { font-weight: 800; }
+  .belief .g + .g { margin-top: var(--s-8); }
+  .away { margin-top: calc(var(--s-15) + var(--s-3)); }
+  .away h2 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 36px; line-height: 1; word-spacing: 0.06em; }
+  .away .g + .g { margin-top: var(--s-5); }
+  @media (min-width: 1200px) { .belief h2 { font-stretch: var(--stretch-display); font-size: 120px; line-height: 0.92; max-width: 20ch; } }
+  @media (max-width: 759px) {
+    .text p { font-size: 19px; }
+    .photo { margin-top: var(--s-8); }
+    .belief { margin-top: var(--s-12); }
+    .away { margin-top: var(--s-11); }
+    .away h2 { font-size: 30px; }
   }
 </style>

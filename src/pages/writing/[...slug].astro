@@ -1,6 +1,9 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleLayout from '../../components/ArticleLayout.astro';
+import TextLink from '../../components/TextLink.astro';
+import { PERSON_ID } from '../../data/person';
 
 export async function getStaticPaths() {
   const entries = await getCollection('writing', ({ data }) => !data.draft);
@@ -13,35 +16,31 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 
-const monthYear = entry.data.date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+const fullTitle = `${entry.data.title} | Richard Muscat Azzopardi`;
+const seoTitle = fullTitle.length <= 60 ? fullTitle : entry.data.title; // the suffix only when the whole title fits in 60
+const dateText = entry.data.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const isoDate = entry.data.date.toISOString().slice(0, 10);
+const modified = (entry.data.updated ?? entry.data.date).toISOString();
 
 const wordCount = entry.body ? entry.body.trim().split(/\s+/).filter(Boolean).length : 0;
 const minutes = Math.max(1, Math.round(wordCount / 220));
 ---
 
 <BaseLayout
-  title={`${entry.data.title} — Richard Muscat Azzopardi`}
+  title={seoTitle}
   description={entry.data.description}
-  ogImage={`/og/${entry.id}.png`}
+  ogImage={`/og/${entry.id}-v2.png`}
   ogType="article"
   publishedTime={entry.data.date.toISOString()}
+  contained={false}
 >
   <main id="main">
-    <article>
-      <header class="essay-head fade-up fade-up-1">
-        <h1 class="essay-title">{entry.data.title}</h1>
-        <p class="dateline">
-          <time datetime={entry.data.date.toISOString().slice(0, 7)}>{monthYear}</time> · {minutes} min read
-        </p>
-      </header>
+    <ArticleLayout title={entry.data.title} author="Richard Muscat Azzopardi" date={isoDate} dateText={dateText} meta={`${minutes} min read`}>
+      <Content />
+    </ArticleLayout>
 
-      <div class="essay-body fade-up fade-up-2">
-        <Content />
-      </div>
-    </article>
-
-    <div class="back-link-row">
-      <p><a href="/writing" class="back-link"><span class="marker">/</span> Writing</a></p>
+    <div class="wrap back">
+      <TextLink href="/writing">Writing</TextLink>
     </div>
   </main>
 
@@ -51,14 +50,14 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
     headline: entry.data.title,
     description: entry.data.description,
     datePublished: entry.data.date.toISOString(),
-    image: new URL(`/og/${entry.id}.png`, Astro.site).toString(),
+    image: new URL(`/og/${entry.id}-v2.png`, Astro.site).toString(),
     mainEntityOfPage: new URL(`/writing/${entry.id}/`, Astro.site).toString(),
     wordCount,
-    author: {
-      '@type': 'Person',
-      name: 'Richard Muscat Azzopardi',
-      alternateName: 'Rik',
-      url: 'https://muscatazzopardi.com/about/',
-    },
+    dateModified: modified,
+    author: { '@id': PERSON_ID },
   })} />
 </BaseLayout>
+
+<style>
+  .back { padding-bottom: var(--s-12); }
+</style>

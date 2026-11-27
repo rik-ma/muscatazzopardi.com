@@ -1,0 +1,25 @@
+---
+// Home: the offer, on ink. Copy master: content/pages/home.md, "Section: the audit".
+import Button from '../Button.astro';
+---
+
+<section class="audit on-ink" aria-labelledby="audit-h">
+  <div class="wrap g">
+    <h2 id="audit-h" class="h sp head" style="--a:1;--n:9">Start with a Growth Levers Audit and a building plan.</h2>
+    <div class="sp txt body" style="--a:1;--n:7">
+      <p>I go through your quotes and your billing, and I look at your firm the way a buyer does, next to your competitors. Within six weeks you have my findings and a building plan, with the first lever to pull, an owner for every action and the figures we’ll watch. Your team can run the plan without me, or I can stay on as your fractional chief growth officer and deliver it with them.</p>
+      <p class="act"><Button href="/work-with-me" data-cta-location="home-audit">See how the audit works</Button></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .audit { padding-block: var(--s-15); }
+  .head { font-size: clamp(44px, 6.4vw, 92px); }
+  .body { margin-top: var(--s-9); font-size: 22px; line-height: 1.5; }
+  .act { margin-top: var(--s-8); }
+  @media (max-width: 759px) {
+    .audit { padding-block: var(--s-11); }
+    .body { margin-top: var(--s-7); font-size: 20px; }
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+// The tally: ten strokes, one for each lever. Nothing is marked at rest.
+// Paths, viewBoxes and the per-stroke blocks come from src/data/tally.json
+// (a copy of system/data/tally.json; see AGENTS.md). Colors follow the ground
+// the tally sits on: ink strokes on paper and yellow, paper strokes on ink.
+import tally from '../data/tally.json';
+
+interface Props {
+  size: 'banner' | 'head' | 'small';
+  /** Renders the ten blocks behind the strokes; src/scripts/leverbar.ts switches one on (class `on`) when its lever is selected. */
+  interactive?: boolean;
+  /** Stroke number (1 to 10) to start selected. */
+  selected?: number;
+  class?: string;
+}
+const { size, interactive = false, selected, class: cls } = Astro.props;
+const frame = size === 'banner' ? tally.web : size === 'head' ? tally.big : tally.small;
+const blocks = frame.blocks;
+// Strokes 5 and 10 are diagonals: a bounding-box rect would light all five gates they cross, so their block is the stroke's own path, wide, drawn underneath.
+const DIAGONAL = [5, 10];
+---
+
+<svg
+  class:list={['tally', `tally--${size}`, { 'tally--interactive': interactive }, cls]}
+  viewBox={frame.viewBox}
+  preserveAspectRatio="xMidYMid meet"
+  aria-hidden="true"
+>
+  {interactive && blocks.map((b, i) => DIAGONAL.includes(i + 1) ? (
+    <path class:list={["blk", "blk--stroke", { on: selected === i + 1 }]} data-block={i + 1} d={tally.paths[i]} />
+  ) : (
+    <rect class:list={["blk", { on: selected === i + 1 }]} data-block={i + 1} x={b.x} y={frame.y} width={b.width} height={frame.height} />
+  ))}
+  {tally.paths.map((d, i) => <path data-lever={i + 1} style={`--i:${i + 1}`} d={d} />)}
+</svg>
+
+<style>
+  .tally { display: block; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 9; overflow: visible; height: auto; }
+  .tally--banner { width: 440px; }
+  .tally--head { width: 280px; max-width: 100%; }
+  .tally--small { width: 98px; height: 32px; stroke-width: 18; }
+  .blk { fill: var(--accent); stroke: none; opacity: 0; }
+  .blk.on { opacity: 1; }
+  .tally .blk--stroke { fill: none; stroke: var(--accent); stroke-width: 27; stroke-linecap: butt; }
+  :global(.on-yellow) .tally .blk--stroke { stroke: var(--paper); }
+  /* 120ms linear on opacity only; tokens.css switches transitions off under reduced motion */
+  @media (prefers-reduced-motion: no-preference) { .tally--interactive .blk { transition: opacity 120ms linear; } }
+  :global(.on-yellow) .blk { fill: var(--paper); }
+
+  /* the tally draws once on load, only when html.anim is set by the head script (never with reduced motion, never without JS) */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.anim) .tally--banner path:not(.blk) { stroke-dasharray: 400; animation: draw 160ms steps(6, end) backwards; animation-delay: calc(var(--i) * 110ms + 300ms); }
+  }
+  @keyframes draw { from { stroke-dashoffset: 400; } }
+</style>

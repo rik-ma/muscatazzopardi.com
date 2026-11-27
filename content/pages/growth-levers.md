@@ -1,52 +1,75 @@
 ---
 page: growth-levers
 url: /growth-levers
-browser-title: The thirteen levers of growth — Richard Muscat Azzopardi
-meta-description: Marketing is one of thirteen ways a B2B firm grows. Richard Muscat Azzopardi's growth levers in three groups, Deepen, Widen and Transform, plus three layers.
+browser-title: The ten growth levers | Richard Muscat Azzopardi
+meta-description: Marketing is one of ten ways a B2B firm grows, and rarely the quickest or the cheapest. Richard Muscat Azzopardi's ten growth levers, the four things that cut across them, and the three numbers he counts with every owner.
 # EDIT-THEN-SYNC. Prose master for src/pages/growth-levers.astro.
-# The lever names and one-liners live in src/data/levers.ts (one source for
+# The lever names and one-liners are in src/data/levers.ts (one source for
 # every page). They're copied below so you can read and edit them here; tell
 # Claude and both get updated.
-# Names only: the scoring, diagnosis and how to choose stay private.
+# Public: names, one line each, the groups, the four cross-cutters, the four
+# choices and the foundation's three numbers. Nothing else from the method.
 ---
 
-# Marketing is one of thirteen ways to grow.
+# Ten ways a B2B firm grows. Most owners use one or two.
 
-When an owner tells me the business needs to grow, the next sentence is usually about marketing: a new website, more posts, a bigger budget. Marketing is lever six of thirteen. For most of the firms I work with it isn't the quickest way to grow, and it's rarely the cheapest. These are the thirteen levers I score every business on in a [Growth Levers Audit](/work-with-me).
+You've done well without touching most of what's on this page, and you'll have heard of every item. Most owners work the levers they enjoy. The money is usually in the others.
 
-## Deepen: get more from the clients who already trust you
+Marketing is one of the ten, and rarely the quickest or the cheapest.
 
-1. **Pricing.** Charging properly for the value you already deliver, starting with the accounts that haven't seen an increase in years.
-2. **Organic growth.** Selling more to the clients you have, once you know how much of their spend you get.
-3. **Reactivation.** Winning back the clients who went quiet, with someone's name on the job.
+## First, choose what the growth is for
 
-## Widen: win new clients on someone else's credibility
+- **Earn more without getting bigger.** More profit from the team you have and the hours you work now.
+- **A bigger firm.** More clients, more people, more revenue.
+- **A safer firm.** The same firm, less exposed to one client, one sector or one person.
+- **A firm that runs without me.** Ready to hand over, sell or step back from.
 
-4. **Referrals.** Turning the clients who say they'd refer you into clients who do.
-5. **Partnerships.** Selling through firms your buyers already trust, once you've written down the economics.
-6. **Marketing.** Becoming the firm one kind of buyer knows for one thing, clearly enough to make their shortlist.
-7. **In-person.** Shows, talks and meetings, where people vouch for you face to face.
+## The ten levers
 
-## Transform: change what you sell, who you sell to, or what you own
+### Deepen: people who already know your firm
 
-8. **New products.** Turning the work you've delivered again and again into something with a fixed scope and price.
-9. **New markets.** Taking what already works to a new sector or region, one change at a time.
-10. **M&A.** Buying the capability, clients or reach you can't build fast enough.
+This is usually where the money is.
 
-## The three layers
+1. **Account growth.** You win more of what your current clients spend on work like yours. The money a client spends in your field that doesn't come to you goes to your competitors.
+2. **Pricing and packaging.** You charge properly for the work you already do, and you sell your most repeated work at a fixed scope and price.
+3. **Reactivation.** Someone at your firm goes back, by name, to past clients, to people you quoted who never bought, to buyers who moved company, and to contacts who went quiet.
 
-You don't pull these once. Run them badly and you get less from every lever above.
+### Widen: new buyers for what you already sell
 
-11. **Sales effectiveness.** How well your team turns trust into revenue without discounting it away.
-12. **Retention.** Keeping the clients you have, and knowing how much of your revenue depends on the top five.
-13. **Brand and reputation.** Being the name buyers already know when they build a shortlist, whether they ask three peers or an AI tool.
+4. **Referrals.** A client or a peer who has seen your work puts their own name behind an introduction.
+5. **Partnerships.** Another firm sells your work, or sells alongside you, on written terms.
+6. **Marketing.** You publish and pay so that buyers who have not dealt with you find you, list you, and still trust you when a purchase takes months or years.
+7. **In-person.** Your people get into a room with buyers before anyone has asked for a meeting: shows, talks, dinners, visits to your own site.
+8. **Direct approach.** Someone at your firm picks named accounts that have not asked, and opens the conversation with a reason that is about them.
 
-## Start on the left
+### Transform: something new
 
-All thirteen depend on trust. With the Deepen levers you spend trust you've already earned. With Widen you borrow it from someone your buyer already trusts, and with Transform you build it from nothing or buy it. Most owners I meet start on the right, chasing strangers, while the clients who already trust them would buy more if someone asked. I start on the left and move right. It's less exciting, and a lot more efficient.
+9. **New offers.** You build something your clients could not buy from you before.
+10. **New markets.** You take what already works to a sector, a region or a kind of buyer where nobody knows you, and you change one thing at a time.
 
-Commoditisation is usually a brand and reputation problem. If you lost a third or more of last year's deals on price, your buyers probably can't tell you apart from the next quote, and you'll find it hard to raise prices until you change that. I wrote about how good businesses end up there in [How good businesses become commodities](/writing/commodities).
+Note under the list: Buying another firm is outside the ten.
 
-## What I keep for clients
+## Four things cut across all ten
 
-I've given you the names here. How I score a business on each lever, and how we choose which ones to pull first, is the work of the audit. [Here's how it works](/work-with-me).
+When one of these is weak, you get less from every lever above.
+
+- **Position and reputation.** Buyers choose you. If you keep losing work on price, read [How good businesses become commodities](/writing/commodities).
+- **Selling.** You win the work.
+- **Delivery capacity.** You deliver it.
+- **Retention.** You keep the client.
+
+## Growth that doesn't need you
+
+I count three numbers with every owner:
+
+1. The share of new revenue where someone other than you started the conversation.
+2. The share of new revenue that someone other than you closed.
+3. The share of revenue from your twenty largest clients where the client's first call goes to someone other than you.
+
+Nobody is asking you to stop selling. You keep the relationships only you can keep.
+
+## Closing
+
+I go through all ten with you in a Growth Levers Audit.
+
+Button: See how the audit works → /work-with-me

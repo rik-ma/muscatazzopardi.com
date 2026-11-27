@@ -1,0 +1,30 @@
+---
+// The index of essays or playbooks: month and year on the left, the title as a statement, the description under it.
+// Newest first (the page sorts). Title and description come from each entry's frontmatter.
+interface Entry { id: string; data: { title: string; description: string; date: Date } }
+interface Props { entries: Entry[]; base: '/writing' | '/playbooks' }
+const { entries, base } = Astro.props;
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+<ol class="list">
+  {entries.map((e) => (
+    <li class="g item">
+      <time class="sp lab soft when" style="--a:1;--n:2" datetime={e.data.date.toISOString().slice(0, 10)}>{fmt(e.data.date)}</time>
+      <div class="sp" style="--a:3;--n:9">
+        <h2><a href={`${base}/${e.id}`}>{e.data.title}</a></h2>
+        <p class="txt desc soft">{e.data.description}</p>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .item + .item { margin-top: var(--s-10); }
+  .when { padding-top: var(--s-3); }
+  h2 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(32px, 4vw, 48px); line-height: 1; letter-spacing: -0.005em; word-spacing: 0.06em; max-width: 24ch; }
+  h2 a { text-decoration: none; display: inline-block; padding-block: var(--s-1); }
+  h2 a:hover { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 0.12em; }
+  .desc { margin-top: var(--s-3); font-size: 19px; line-height: 1.45; max-width: 52ch; }
+  @media (max-width: 759px) { .when { padding-top: 0; margin-bottom: var(--s-2); } .item + .item { margin-top: var(--s-9); } }
+</style>

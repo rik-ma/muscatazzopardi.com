@@ -1,5 +1,5 @@
 ---
-// Stories: anonymised proof of real work, from src/data/stories.ts.
+// Stories: anonymized proof of real work, from src/data/stories.ts.
 // variant "full" (Work with me): every paragraph. variant "compact" (Home,
 // /cannabis): the one-line version. Numbers are type, never stat blocks:
 // no boxes, no rules around the stories, hierarchy by scale only.
@@ -14,7 +14,7 @@ interface Props {
 const {
   variant = 'compact',
   heading = 'Recent work',
-  intro = 'I don’t name clients. Two of these are anonymised; the third is my own firm.',
+  intro = 'I don’t name clients. Two of these are anonymized; the third is my own firm.',
   headingId = 'stories-title',
 } = Astro.props;
 ---
@@ -37,88 +37,24 @@ const {
 </section>
 
 <style>
-  .stories { padding-bottom: clamp(3.5rem, 9vh, 6rem); }
-  .stories-h {
-    font-family: 'Inter Tight', system-ui, sans-serif;
-    font-weight: 600;
-    font-size: clamp(1.9rem, 4vw, 3rem);
-    letter-spacing: -0.03em;
-    line-height: 1.02;
-    color: var(--fg);
-    margin: 0 0 0.75rem 0;
-  }
-  .stories-intro {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--fgSoft);
-    margin: 0 0 clamp(2rem, 5vh, 3rem) 0;
-    max-width: 60ch;
-  }
-  .stories--compact .stories-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(2rem, 4vw, 3.5rem);
-  }
-  .stories--full .story + .story { margin-top: clamp(3rem, 7vh, 4.5rem); }
+  /* Numbers are type: Archivo 800 at head scale, no boxes, no rules. */
+  .stories { margin-top: var(--s-15); padding-bottom: 0; }
+  .stories-h { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(36px, 4.4vw, 56px); line-height: 1; letter-spacing: -0.005em; word-spacing: 0.06em; text-wrap: balance; max-width: 18ch; margin: 0 0 var(--s-4) 0; }
+  .stories-intro { font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.4; color: var(--soft); margin: 0; max-width: 60ch; }
+  .stories-list { margin-top: var(--s-9); }
+  .stories--compact .stories-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-8); row-gap: var(--s-10); }
+  .stories--full .story + .story { margin-top: var(--s-12); }
   .story { min-width: 0; }
-  .story-meta {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    line-height: 1.5;
-    letter-spacing: 0.04em;
-    color: var(--fgSoft);
-    margin: 0 0 0.75rem 0;
-  }
-  .story-title {
-    font-family: 'Inter Tight', system-ui, sans-serif;
-    font-weight: 600;
-    font-size: clamp(1.25rem, 2vw, 1.6rem);
-    letter-spacing: -0.02em;
-    line-height: 1.12;
-    color: var(--fg);
-    margin: 0 0 1.1rem 0;
-    text-wrap: balance;
-  }
+  .story-meta { font-family: var(--font-label); font-weight: 500; font-size: 15px; line-height: 1.35; color: var(--soft); margin: 0 0 var(--s-3) 0; }
+  .story-title { font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 22px; line-height: 1.2; margin: 0 0 var(--s-4) 0; text-wrap: balance; }
   .stories--full .story-title { max-width: 30ch; }
-  .story-figure {
-    margin: 0 0 1rem 0;
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-  }
-  .story-num {
-    font-family: 'Inter Tight', system-ui, sans-serif;
-    font-weight: 600;
-    font-size: clamp(2.6rem, 5vw, 3.75rem);
-    letter-spacing: -0.04em;
-    line-height: 0.9;
-    color: var(--fg);
-    flex: none;
-  }
-  .story-note {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    line-height: 1.5;
-    color: var(--fgSoft);
-    max-width: 34ch;
-  }
-  .story-body {
-    font-family: 'Inter Tight', system-ui, sans-serif;
-    font-size: 1.0625rem;
-    line-height: 1.55;
-    color: var(--fg);
-    margin: 0 0 0.9rem 0;
-    max-width: 62ch;
-  }
-  .stories--compact .story-body { color: var(--fgSoft); }
-  /* Narrow columns: caption under the number, so wide figures ("6 of 12") don't squeeze it. */
-  .stories--compact .story-figure {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-  @media (max-width: 900px) {
-    .stories--compact .stories-list { grid-template-columns: 1fr; }
-  }
+  .story-figure { margin: 0 0 var(--s-4) 0; display: flex; align-items: baseline; gap: var(--s-4); }
+  .story-num { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(56px, 5vw, 72px); line-height: 0.9; letter-spacing: -0.005em; font-variant-numeric: tabular-nums lining-nums; flex: none; }
+  .story-note { font-family: var(--font-label); font-weight: 500; font-size: 16px; line-height: 1.35; max-width: 34ch; }
+  .story-body { font-size: 19px; line-height: 1.5; margin: 0 0 var(--s-3) 0; max-width: 62ch; }
+  .story-body:last-child { margin-bottom: 0; }
+  /* Narrow columns: the note goes under the number, so wide figures ("6 of 12") don't squeeze it. */
+  .stories--compact .story-figure { flex-direction: column; align-items: flex-start; gap: var(--s-2); }
+  @media (max-width: 1059px) { .stories--compact .stories-list { grid-template-columns: 1fr; } }
+  @media (max-width: 759px) { .stories { margin-top: var(--s-12); } .stories-list { margin-top: var(--s-7); } }
 </style>

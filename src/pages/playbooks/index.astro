@@ -1,46 +1,27 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import EntryList from '../../components/EntryList.astro';
 
-const allEntries = await getCollection('playbooks', ({ data }) => !data.draft);
-const entries = allEntries.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const entries = (await getCollection('playbooks', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id),
+);
 ---
 
 <BaseLayout
-  title="Playbooks — Richard Muscat Azzopardi"
-  description="Open-sourced methods from paid engagements, written up so you can run them on your own firm."
+  title="Playbooks | Richard Muscat Azzopardi"
+  description="Free, practical guides you can run on your own business."
+  contained={false}
 >
-  <main id="main">
-    <section class="writing-intro fade-up fade-up-1">
-      <h1 class="page-title">Playbooks</h1>
-      <div class="prose">
-        <p>These are the tools I actually use with clients, written up so you can run them on your own firm. Free, sources credited, no email wall. I publish the method instead of describing it, because that&rsquo;s the only version of &ldquo;trust me&rdquo; worth anything.</p>
-      </div>
-    </section>
-
-    <section class="writing-index fade-up fade-up-2">
-      {entries.map((entry) => (
-        <a href={`/playbooks/${entry.id}`} class="writing-item">
-          <span class="writing-title">{entry.data.title}</span>
-          <span class="writing-summary">{entry.data.description}</span>
-          <time class="writing-meta" datetime={entry.data.date.toISOString().slice(0, 7)}>
-            {entry.data.date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
-          </time>
-        </a>
-      ))}
+  <main id="main" class="wrap">
+    <PageHead title="Playbooks" />
+    <section>
+      <EntryList entries={entries} base="/playbooks" />
     </section>
   </main>
 </BaseLayout>
 
 <style>
-  /* What the playbook solves, under the title. Content, so sans; quiet. */
-  .writing-item .writing-summary {
-    display: block;
-    font-family: 'Inter Tight', system-ui, sans-serif;
-    font-size: 1.0625rem;
-    line-height: 1.5;
-    color: var(--fgSoft);
-    max-width: 52ch;
-    margin: 0 0 0.6rem 0;
-  }
+  main { padding-bottom: var(--s-14); }
 </style>

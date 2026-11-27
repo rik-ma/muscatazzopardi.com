@@ -1,57 +1,47 @@
 ---
 page: work-with-me
 url: /work-with-me
-browser-title: Work with me — Richard Muscat Azzopardi
-meta-description: How Richard Muscat Azzopardi works with owners: a Growth Levers Audit across thirteen levers of growth in four to six weeks, then delivery with your team as fractional chief growth officer.
+browser-title: Work with me | Richard Muscat Azzopardi
+meta-description: How Richard Muscat Azzopardi works with owners of B2B firms. A Growth Levers Audit across ten levers of growth and a plan for building it. He can stay on as Fractional Chief Growth Officer and deliver the plan with your team.
 # EDIT-THEN-SYNC. Prose master for src/pages/work-with-me.astro.
-# Replaces the 23 Nov "How we'd work together" draft (working-together.md).
 # No prices anywhere on this page, by Richard's decision.
+# The proof section renders the full stories from stories.md.
 ---
 
-# Work with me
+# I find where your firm can grow and give you the plan for building that growth.
 
-I work with the owners of established firms who are already doing well and want to grow on purpose. Most have a marketing team, often a young one, and nobody at the top table whose whole job is growth. I start with a Growth Levers Audit. If you see a commercial case in the plan, I stay on as your fractional chief growth officer and work with your team to deliver the plan, month by month.
+You've built a good firm by working in it, and you've given its growth whatever time you had left. I start with a Growth Levers Audit, and you finish it with a building plan your team can run. If you want me to, I can stay on as your fractional chief growth officer and deliver the plan with them, month by month.
 
 ## The Growth Levers Audit
 
-Over four to six weeks I look at your business from your buyers' side and from your own figures, across all [thirteen levers of growth](/growth-levers). The audit is a paid piece of work on its own, and you decide afterwards whether to go on.
+I look at your firm across all [ten growth levers](/growth-levers), and you choose how far I look.
 
-**Your leaders score the business on all thirteen levers.** Everyone scores alone first, then we argue each lever to a score you all accept. They need about two hours for the scoring session, and I start wherever the scores are low or your leaders disagree.
+- **From the inside.** About three weeks. With your finance lead I go through every quote and everything you billed: who you quoted, what you won, and what your largest clients buy from someone else. Your leaders work through the questions on each lever, and I interview you and up to three of them.
+- **From the inside and the market.** Four to five weeks. I do all of that, then I put your firm next to its main competitors the way a buyer would, and I go through your last twenty deals, the ones you won and the ones you lost. Most owners choose this one.
+- **From the inside, the market and the clients.** Five to six weeks. I also talk to eight to twelve of your clients, former clients and buyers who chose someone else, and I spend a day or two with your team in person.
 
-**Your quotes, billing and clients.** With your finance lead I go through your quotes or proposals, your billing and your client list. Which services do you win most often? Which clients buy one thing from you and could buy more? How often do you lose, and to whom?
-
-**You next to your competitors.** I study your main competitors from the outside and put your firm beside them the way a buyer would. When buyers can't tell firms apart they choose on price, and I want to know whether that's happening to you before anyone talks about marketing.
-
-**Interviews with your senior people.** Thirty minutes each, the same questions in the same order, so I can compare the answers. People tell me things in those interviews that never come up in a board meeting.
-
-You get one written report with a score for every lever, and a session with the owners to go through it. Then we write the plan together: which levers we pull first, an owner and a date for every action, the figures we'll watch, and what I'll deliver in each month of our contract. You approve it, change it or send it back.
-
-Some clients add one or more of these:
-
-- **A full AI-search audit.** I put the questions your buyers ask to ChatGPT, Gemini, Perplexity and Google's AI answers, hundreds of times, and record which firms the tools name and what they say about you. You also get a monthly tracker that shows whether the fixes work.
-- **Client interviews.** I call some of your clients, and some of the prospects who turned you down, and ask them why.
-- **A strategy workshop** with your leadership team to agree the direction.
-- **Training** for your marketing and sales team on the new plan.
+Whichever you choose, you finish with my findings and a building plan for your firm's growth. In the plan we name the first lever to pull and the result we expect, an owner and a date for every action, and the figures we'll watch. The plan is yours, and your team can run it without me.
 
 ## After the audit
 
-Once you've agreed the plan, I run it with your team as your fractional chief growth officer: part time, on a fixed term, working with the owners on every lever we chose, marketing included. Each month I bring the owners the decisions that need them, and ask for an hour to make them. In between, I work with whoever owns the next step: your marketing lead, your sales lead, your finance team, a partner or a head of department. At the end of each month I send you a short written update on every milestone, saying what's done, what's on track and what's late. Every quarter I rerun the analysis of your quotes and billing, so we can both see whether the figures are moving.
+I can stay on as your fractional chief growth officer, part time. Every month I bring the owners the decisions only they can make. In between I work with whoever owns the next step, which might be your marketing lead, your sales lead or your finance team. Every quarter I go through your quotes and billing again, so we can both see the change in the figures.
 
-Here's what six months can look like. Yours will be different, and we agree them before we start.
+Give growth to someone dedicated to it. A leader with another job drops it the week a big proposal comes in.
 
-- **Month 1:** a short guide to the new positioning for everyone who sells or delivers, and the clients and industries we go after first.
-- **Month 2:** a price review of your longest-standing accounts, and a plan for each conversation.
-- **Month 3:** an owner for each service you want to grow, and a list of existing clients to propose new work to.
-- **Month 4:** a referral ask built into a meeting you already have with clients, and a call to every lapsed client worth winning back.
-- **Month 5:** a tone of voice for your team, with a new proposal template and guides for emails.
-- **Month 6:** a review of the six months, next year's objectives set against fresh figures, and the milestones for the next six.
+## Proof (the three stories in full, from stories.md)
 
-## Who I work with
+Heading: Three firms, and what changed in each.
 
-I work best with owners and managing partners who still make the big calls, whose firms are growing, and who are ready to put time and money into growing faster. The sector matters less than the owner. I work with no more than four clients at a time. If you want an agency to run campaigns, or a report to file away, I'm the wrong person, and I'll tell you so.
+## Questions owners ask
 
-## What I need from you
+**We already have a marketing team, or an agency.**
+Keep them. Marketing is one lever of ten, and they can run it. They need a plan from you that says which levers you're pulling this year and why, and I write that plan with you.
 
-About two days of your leadership team's time across the whole audit, scoring session and interviews included, then an hour a month with the owners. Access to your quotes, billing, client list and marketing figures, and to your business plan if you have one. And one person on your side who owns the plan day to day and chases things internally.
+**Can you guarantee results?**
+I can't guarantee results. I never tie clients down to long-term commitments, though, so I have to prove my worth every single month. We write down the result we expect from each lever before we start, and every month you'll know what's done and what's late.
 
-If this sounds like your business, [write to me](/contact) with a few lines about it and the growth you're after. I reply within two working days.
+## Closing
+
+If you own or run an established B2B firm and this sounds like yours, write to me with a few lines about it and the growth you're after.
+
+Button: Write to me about the audit → /contact

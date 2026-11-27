@@ -1,15 +1,39 @@
 ---
 page: site
-title: Global text — newsletter, footer, contact form, 404
+title: Global text (nav, footer, newsletter, contact form, 404, default meta)
 # EDIT-THEN-SYNC. These strings appear across the whole site (not on one page),
-# so they don't live in a single page file. Edit any value here, tell Claude,
-# and it gets synced into the right component. Keep the "Label:" prefixes — they
+# so they don't have a page file of their own. Edit any value here, tell Claude,
+# and it gets synced into the right component. Keep the "Label:" prefixes; they
 # tell Claude which string is which. Change only the text after the colon.
 ---
 
-## Newsletter (now in the footer of every page)
+## Header (every page)
+
+Mark: R/M/A
+
+## Nav (every page, in this order)
+
+Nav 1: Home
+Nav 2: Work with me
+Nav 3: Growth Levers
+Nav 4: Writing
+Nav 5: About
+Nav 6: Contact
+
+## Footer (every page)
+
+Byline: Richard Muscat Azzopardi
+Title: Fractional Chief Growth Officer
+Link 1 label: Work with me
+Link 2 label: Contact
+Link 3 label: Now
+Link 4 label: Playbooks
+Link 5 label: LinkedIn
+
+## Newsletter (in the footer of every page)
 
 Heading: New essays by email.
+Line under the heading: I send one when I've written something worth your time.
 Email placeholder: you@example.com
 Button: Subscribe
 Success message: Done. You'll hear from me when there's something worth reading.
@@ -18,14 +42,7 @@ Error message: Something went wrong. Try again in a moment.
 Waiting message (while the bot check finishes): One moment…
 Bot check failed: That didn't go through. Refresh the page and try again.
 Bot check blocked (shared with the contact form): This form uses a quick Cloudflare check that didn't load. If you block scripts from challenges.cloudflare.com, allow it and try again.
-No-JavaScript page: The signup needs JavaScript switched on: a quick Cloudflare check runs in the background to keep bots out. Switch JavaScript on and try again, or find me on LinkedIn.
-
-## Footer (every page)
-
-Byline: Richard Muscat Azzopardi
-Link 1 label: Contact
-Link 2 label: LinkedIn
-Mark: R/M/A
+No-JavaScript page: The signup needs JavaScript switched on. Switch it on and try again, or find me on LinkedIn.
 
 ## Contact form (on the Contact page)
 
@@ -34,23 +51,28 @@ Email label: Email
 Message label: Message
 Button: Send
 Sending message: Sending…
-Success message: Thanks. That's on its way to me. I'll reply soon.
-Missing-fields message: Please fill in your name, email, and message.
+Success message: Thanks. That's on its way to me.
+Missing-fields message: Please fill in your name, email and message.
 Not-yet-wired message: The contact form isn't wired up yet. Please reach out on LinkedIn instead.
 Error message: Something went wrong. Please try again or reach out on LinkedIn.
 Bot check failed: That didn't go through. Refresh the page and try again.
-No-JavaScript page: This form needs JavaScript switched on: a quick Cloudflare check runs in the background to keep bots out. Switch JavaScript on and try again, or find me on LinkedIn.
+No-JavaScript page: This form needs JavaScript switched on. Switch it on and try again, or find me on LinkedIn.
 
 ## 404 page (shown for a broken link)
 
 Heading: Nothing here.
-Body: The page you were after has moved, or never existed. Worth double-checking the link.
-Back link: Home
+Body: The page you were after has moved, or never existed. Start again from [the home page](/).
+
+## Default meta (used by any page without its own)
+
+Default browser title: Richard Muscat Azzopardi, Fractional Chief Growth Officer
+Default meta description: Marketing is only one of ten ways to grow a B2B firm. Richard Muscat Azzopardi, Fractional Chief Growth Officer, audits all ten with owners and writes the plan for building growth.
+Writing index title: Writing | Richard Muscat Azzopardi
+Writing index description: Essays by Richard Muscat Azzopardi on growth, commoditization and running a business with kindness.
+Playbooks index title: Playbooks | Richard Muscat Azzopardi
+Playbooks index description: Free, practical guides you can run on your own business.
 
 ## Notes
 
-- The six nav words (Home, About, Writing, Playbooks, Now, Contact) are
-  structural — renaming them changes routing, so ask Claude rather than editing
-  them here. The theme control is now a wordless slide switch (no text to edit).
-- Each page's browser-tab title and its search/social description live in that
-  page's file under src/pages/. Tell Claude if you want any of those reworded.
+- Ask Claude before you rename a nav word. Each one is also the name of a route.
+- Each page's browser title and search description are at the top of that page's own file in this folder.

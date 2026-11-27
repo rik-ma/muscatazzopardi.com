@@ -1,6 +1,6 @@
 ---
 page: stories
-# EDIT-THEN-SYNC. Master copy of the anonymised proof stories in src/data/stories.ts,
+# EDIT-THEN-SYNC. Master copy of the anonymized proof stories in src/data/stories.ts,
 # shown on Home and /cannabis (short version) and Work with me (full version).
 # Never a client's name (Switch is Richard's own firm), nothing that identifies a client
 # in its own market, and only figures Richard has approved.
@@ -10,7 +10,7 @@ page: stories
 
 Meta line: Professional services · about 100 people · fractional chief growth officer since 2026
 
-Number: **85%** how often they won when they proposed new work to a client they already had. They’d done it 29 times in nine months.
+Number: **Over 80%** of the 29 proposals they made to existing clients in nine months converted.
 
 Short version (Home, /cannabis): Their leaders couldn’t say why a client should choose them. Now four advisory areas have owners, and the partners are aiming to almost double their proposals to existing clients.
 
@@ -18,7 +18,7 @@ Full version (Work with me):
 
 The owners asked me for help with their marketing. In the audit, their leaders agreed that they couldn’t say why a client should choose them over the firm down the road.
 
-When I recounted their billing, advice came to 5% of fees by department code and about a third by what the work involved: the firm was giving most of its advice away. In their quote book I found they won 85% of the time when they proposed new work to an existing client, and they had done it 29 times in nine months.
+When I recounted their billing, advice came to 5% of fees by department code and about a third by what the work involved: the firm was giving most of its advice away. In their quote book I found 29 proposals to existing clients in nine months, and more than eight in ten of them had converted.
 
 The partners chose four advisory areas to grow, each with a lead, and five industries to focus on. We’re working to a draft target of 48 proposals to existing clients in 2027. I work with the managing partner and the COO every month.
 

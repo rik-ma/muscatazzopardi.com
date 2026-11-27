@@ -1,0 +1,37 @@
+---
+// Live Gozo date and time, with New York beside it. Everything the script fills starts hidden,
+// so a blocked clock never shows a stale time. Not placed on any page yet (About may use it).
+interface Props { id?: string }
+const { id } = Astro.props;
+---
+
+<div class="dl">Gozo<span class="dl-date" hidden>, <span class="dl-d"></span></span><span class="dl-times" id={id} hidden><span class="dl-here"></span> here, <span class="dl-ny"></span> in New York</span></div>
+
+<style>
+  .dl { margin-left: auto; text-align: right; font-family: var(--font-label); font-weight: 500; font-size: 15px; line-height: 1.35; font-variant-numeric: tabular-nums lining-nums; }
+  .dl-times { display: block; }
+  @media (max-width: 1059px) { .dl { font-size: 14px; } }
+  @media (max-width: 759px) { .dl { font-size: 13px; } }
+</style>
+
+<script is:inline>
+  (function () {
+    function fmt(tz, opts) {
+      return new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: tz }, opts)).format(new Date());
+    }
+    function tick() {
+      var lines = document.querySelectorAll('.dl');
+      for (var i = 0; i < lines.length; i++) {
+        var dl = lines[i];
+        var date = dl.querySelector('.dl-date');
+        var times = dl.querySelector('.dl-times');
+        date.querySelector('.dl-d').textContent = fmt('Europe/Malta', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '');
+        times.querySelector('.dl-here').textContent = fmt('Europe/Malta', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+        times.querySelector('.dl-ny').textContent = fmt('America/New_York', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+        date.hidden = false;
+        times.hidden = false;
+      }
+    }
+    try { tick(); setInterval(tick, 30000); } catch (e) { /* the place name stays, the times stay hidden */ }
+  })();
+</script>

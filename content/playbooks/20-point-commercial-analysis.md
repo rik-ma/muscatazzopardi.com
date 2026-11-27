@@ -38,7 +38,7 @@ Purpose, values, and whether the firm's identity is built to outlast its founder
 2. Your brand values are defined and well communicated internally.
 3. You can easily explain the benefits your ideal client gets from working with you.
 4. You choose employees, clients and suppliers based on a consistent set of values.
-5. Your brand and client relationships are institutionalised and scalable; they don't depend on the personal network or presence of the founders.
+5. Your brand and client relationships are institutionalized and scalable; they don't depend on the personal network or presence of the founders.
 
 Statement 5 is the succession question in disguise. If the founders stopped answering their phones tomorrow, how much revenue would leave with them? It's also the valuation question, because acquirers pay for revenue that stays when the founder goes.
 
@@ -59,7 +59,7 @@ Statement 8 is the hinge of the whole exercise. I'll come back to it.
 Where you compete, and how marketing connects to the business plan.
 
 11. You know which of your services generate the best long-term client relationships and value.
-12. You have a clear view of which service lines are most exposed to commoditisation, and a plan to evolve your value proposition before the squeeze arrives.
+12. You have a clear view of which service lines are most exposed to commoditization, and a plan to evolve your value proposition before the squeeze arrives.
 13. Your high-level business goals translate directly into marketing goals and KPIs the whole team understands.
 14. You understand your lead-to-cash process. Leads are captured, qualified and followed up in a defined way.
 15. The quality of your external brand presence matches or exceeds the reality of your internal technical excellence.
@@ -72,13 +72,13 @@ Whether your credibility keeps working while the partners sleep.
 17. You communicate with your market regularly and deliberately, and what you publish carries a real point of view.
 18. You have a transparent system for acquiring leads, and cost per acquisition is known and actively managed.
 19. Your technical documentation and sales materials are better than your competitors'; they remove friction and can carry a sale on their own.
-20. The people in your firm are visible and recognised as experts in their own right, so your reputation is carried by humans the market can name.
+20. The people in your firm are visible and recognized as experts in their own right, so your reputation is carried by humans the market can name.
 
 ## How to score honestly
 
 The instrument is only as good as the discipline in the room.
 
-Score the real number, not the one in the strategy deck. Statement 6 asks whether your visual identity is used consistently; the honest test is the last proposal a junior sent out, the current slide templates, the email signatures. Score what a sceptical prospect would experience this week, because that is what they'll experience.
+Score the real number, not the one in the strategy deck. Statement 6 asks whether your visual identity is used consistently; the honest test is the last proposal a junior sent out, the current slide templates, the email signatures. Score what a skeptical prospect would experience this week, because that is what they'll experience.
 
 Demand evidence for every 4 and 5. This borrows from David C. Baker, who tests values by asking firms to name one difficult, costly decision made because of each value on the website; if nobody can, the value is decoration. Apply the same standard across the scorecard. A 4 on statement 14 means someone can open the pipeline report on the spot. A 5 on statement 2 means everyone in the room can recite the values from memory and point to a hire or a fire they shaped. One team I worked with scored its values 5 out of 5 without debate, and later in the same session a member admitted that commercial pressure had overridden those values in hiring more than once. The score survived, but only because the team could also point to harder decisions that went the values' way. Make sure yours would survive the same challenge.
 

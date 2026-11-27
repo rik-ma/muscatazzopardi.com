@@ -1,0 +1,32 @@
+---
+// "First, choose what the growth is for." The four choices come from src/data/levers.ts.
+import { choices } from '../../data/levers';
+---
+
+<section class="choices" aria-labelledby="choices-h">
+  <div class="wrap">
+    <h2 id="choices-h" class="h head">First, choose what the growth is for</h2>
+    <ul class="list">
+      {choices.map((c) => (
+        <li>
+          <h3 class="h nm">{c.name}.</h3>
+          <p class="txt ln">{c.line}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .choices { padding-block: var(--s-14); }
+  .head { font-size: clamp(36px, 4.6vw, 64px); max-width: 16em; }
+  .list { margin-top: var(--s-10); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gut); row-gap: var(--s-9); }
+  .nm { font-size: 34px; line-height: 1; }
+  .ln { margin-top: var(--s-3); font-size: 20px; line-height: 1.45; }
+  @media (max-width: 1059px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); } }
+  @media (max-width: 759px) {
+    .choices { padding-block: var(--s-11); }
+    .list { grid-template-columns: 1fr; margin-top: var(--s-8); row-gap: var(--s-7); }
+    .nm { font-size: 30px; }
+  }
+</style>

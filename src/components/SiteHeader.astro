@@ -1,0 +1,25 @@
+---
+// The running head for pages without a banner: the small tally on paper, the navigation to its right.
+// `bare` pages (landing pages) get the tally alone, plus whatever the page puts in slot "right".
+import SiteNav from './SiteNav.astro';
+interface Props { bare?: boolean }
+const { bare = false } = Astro.props;
+---
+
+<header class="rh on-paper">
+  <div class="wrap rh-row">
+    <a href="/" class="rh-mark" aria-label="Richard Muscat Azzopardi, home"><img src="/mark/tally-small.svg" width="98" height="32" alt="" /></a>
+    {bare ? <div class="rh-right"><slot name="right" /></div> : <SiteNav />}
+  </div>
+</header>
+
+<style>
+  .rh-row { height: var(--s-12); display: flex; align-items: center; gap: var(--s-6); }
+  .rh-mark { display: inline-flex; align-items: center; min-height: 44px; }
+  .rh-mark img { width: 98px; height: 32px; flex: none; }
+  .rh-right { margin-left: auto; }
+  @media (max-width: 759px) {
+    .rh-row { height: var(--s-10); gap: var(--s-4); }
+    .rh-mark img { width: 82px; height: 27px; }
+  }
+</style>

@@ -1,4 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#F5D547"/>
-  <text x="32" y="44" font-family="'JetBrains Mono', ui-monospace, monospace" font-weight="600" font-size="34" fill="#0A0A0A" text-anchor="middle">R/</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 347 347" width="32" height="32">
+<rect width="347" height="347" fill="#FEDE23"/>
+<g transform="translate(104.5 12.3)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="30" stroke="#0D0F15">
+<path data-lever="1" style="--i:1" d="M10.9 9.9 Q8.2 76.8 4.9 146.5"/>
+<path data-lever="2" style="--i:2" d="M45.2 6.7 Q41.9 70.7 47.2 142.9"/>
+<path data-lever="3" style="--i:3" d="M83.7 11.1 Q84.5 79.9 82.7 139.7"/>
+<path data-lever="4" style="--i:4" d="M126.9 12.9 Q126.3 76.4 118.6 144.0"/>
+<path data-lever="5" style="--i:5" d="M-12.0 112.7 Q66.3 75.0 150.0 28.4"/>
+</g>
+<g transform="translate(-87.5 182.1)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="30" stroke="#0D0F15">
+<path data-lever="6" style="--i:6" d="M202.8 8.2 Q202.1 70.8 200.5 142.2"/>
+<path data-lever="7" style="--i:7" d="M241.1 6.7 Q238.2 77.2 239.1 145.9"/>
+<path data-lever="8" style="--i:8" d="M279.8 11.4 Q277.5 79.0 280.4 145.0"/>
+<path data-lever="9" style="--i:9" d="M317.4 12.3 Q320.2 72.0 313.5 139.2"/>
+<path data-lever="10" style="--i:10" d="M180.0 116.0 Q256.1 75.9 342.0 36.1"/>
+</g>
 </svg>
