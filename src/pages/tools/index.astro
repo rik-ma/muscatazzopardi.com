@@ -1,7 +1,7 @@
 ---
 // Tools: the index of the owner tools. Copy master: content/pages/tools/index.md.
 // Each entry has a small drawing in the tool's own marks. The drawings are illustrations: they carry no figures.
-// Every entry shows that it opens: the name is underlined, a link under the line says so, and the drawing is a link too.
+// Every entry shows that it opens: the name is underlined, a link under the line says what the owner finds out (go), and the drawing is a link too.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import tally from '../../data/tally.json';
@@ -11,36 +11,42 @@ import { squares } from '../../scripts/tools/marks';
 const tools = [
   {
     href: '/tools/money-on-the-table',
+    go: 'Find out what your clients buy from someone else',
     name: 'Money on the table',
     line: 'How much of what your top clients spend on work like yours goes to your competitors? List the clients and you’ll see it, client by client.',
     rows: [squares([['ink', 4], ['gap', 6]], 2), squares([['ink', 3], ['gap', 2]], 3), squares([['ink', 2], ['gap', 5]], 4)],
   },
   {
     href: '/tools/price-rise-and-discount',
+    go: 'Find out how many clients you could lose and still make more',
     name: 'Price rise and discount',
     line: 'How much more you’d have to sell to stand still after a discount, and how many clients you could lose after a price rise and still make more gross profit.',
     rows: [squares([['ink', 8], ['gap', 3]], 5), squares([['ink', 6], ['empty', 2]], 6)],
   },
   {
     href: '/tools/owner-dependence',
+    go: 'Find out how much of the selling you still do yourself',
     name: 'How much does the firm depend on you?',
     line: 'Three numbers: who starts the conversation, who closes, and who your largest clients call first.',
     strokes: 4,
   },
   {
     href: '/tools/client-concentration',
+    go: 'See what losing your biggest client would cost',
     name: 'How much rides on your biggest clients?',
     line: 'Your three biggest clients as a share of your revenue, and what losing the biggest one would do to your gross profit and to the months of overhead it pays.',
     rows: [squares([['ink', 4], ['empty', 8]], 8), squares([['ink', 2], ['empty', 10]], 9), squares([['ink', 1], ['empty', 11]], 10)],
   },
   {
     href: '/tools/quotes-gone-quiet',
+    go: 'Find out what you’d win if you followed up more quotes',
     name: 'What’s in the quotes nobody chased?',
-    line: 'The proposals you sent in the last 18 months and never followed up: an estimate of the work sitting with buyers who already know your firm.',
+    line: 'The proposals you sent in the last 18 months and never followed up: an estimate of the work sitting with buyers who already know your firm. When a client and I went through their quotes, the ones their team followed up with one call closed at 9%. The ones they called four times closed at 43%.',
     rows: [squares([['ink', 3], ['gap', 6], ['empty', 3]], 11)],
   },
   {
     href: '/tools/pull-one-lever',
+    go: 'Play the game',
     name: 'Pull one lever',
     line: 'A game. You run a made-up B2B firm for four quarters, pull one growth lever a quarter, and see what your choices do to its revenue, its gross profit and how much it depends on you.',
     rows: [squares([['ink', 4]], 13), squares([['empty', 1], ['ink', 3]], 14), squares([['empty', 2], ['ink', 1], ['gap', 1]], 15)],
@@ -55,8 +61,9 @@ const tools = [
   contained={false}
 >
   <main id="main" class="wrap">
-    <PageHead title="Tools">
-      <p class="txt lead">Five sums you can do on your phone, with figures you already know, and one game. I don’t ask for your email, and your figures stay in your browser.</p>
+    <PageHead title="How good is your guess?">
+      <p class="txt lead">You’ve run your firm for years, so you probably have a figure in your head for what you’re leaving on the table. Put your own numbers into these five sums and see how close you were. If you find more than you expected, <a href="/contact">write to me</a> and we can work out together how to win it.</p>
+      <p class="txt lead">And if you’d rather learn by playing, there’s a game at the end: a made-up firm, four quarters, one lever at a time.</p>
     </PageHead>
     <ol class="list">
       {tools.map((t) => (
@@ -64,7 +71,7 @@ const tools = [
           <div class="sp" style="--a:1;--n:7">
             <h2><a href={t.href}>{t.name}</a></h2>
             <p class="txt desc">{t.line}</p>
-            <p class="go"><TextLink href={t.href} aria-label={`Open the tool: ${t.name}`}>Open the tool</TextLink></p>
+            <p class="go"><TextLink href={t.href}>{t.go}</TextLink></p>
           </div>
           <a class="sp pic" style="--a:9;--n:5" href={t.href} tabindex="-1" aria-hidden="true">
             {t.rows && t.rows.map((r) => <div class="marks" set:html={r} />)}

@@ -660,7 +660,7 @@ def check_tools(b, base):
     record("tools", "Tools is linked in the footer and in the main nav", foot == [True, True], str(foot))
     pg.goto(base + "/tools"); pg.wait_for_timeout(250)
     idx = pg.evaluate("""[...document.querySelectorAll('main .item')].map(li => [li.querySelector('h2 a').getAttribute('href'), getComputedStyle(li.querySelector('h2 a')).textDecorationLine, (li.querySelector('.go a') || {}).textContent, li.querySelector('a.pic').getAttribute('href')])""")
-    record("tools", "on /tools every entry is an underlined name, an Open the tool link and a drawing that all open the tool", len(idx) == 6 and all(i[0] == i[3] and i[0].startswith("/tools/") and i[1] == "underline" and i[2] == "Open the tool" for i in idx), str(idx))
+    record("tools", "on /tools every entry is an underlined name, a link that says what it finds out (Play the game for the game) and a drawing that all open the tool", len(idx) == 6 and all(i[0] == i[3] and i[0].startswith("/tools/") and i[1] == "underline" and i[2] and i[2].strip() not in ("", "Open the tool") for i in idx) and idx[-1][2].strip() == "Play the game", str(idx))
     # /contact?from=<tool>: one line in the message, and only for a tool the site has
     for q, want in (("?from=money-on-the-table", "I used your money on the table calculator, and I'd like to talk through my numbers."), ("?from=quotes-gone-quiet", "I estimated what's in the quotes nobody chased at my firm, and I'd like to talk through the numbers."), ("?from=%3Cscript%3E", ""), ("?from=constructor", ""), ("", "")):
         pg.goto(base + "/contact" + q); pg.wait_for_timeout(250)
