@@ -345,7 +345,8 @@ const depLabels = ['Someone other than you starts the conversation', 'Someone ot
   .pol .ch-line { display: block; margin-top: var(--s-2); font-family: var(--font-text); font-size: 20px; line-height: 1.45; max-width: 30em; }
 
   /* 2. the dashboard */
-  .pol .dash { align-self: start; position: sticky; top: calc(var(--bar-h) + var(--s-5)); }
+  .pol .dash { align-self: start; }
+  @media (min-height: 760px) { .pol .dash { position: sticky; top: calc(var(--bar-h) + var(--s-5)); } }
   .pol .qhead { display: flex; align-items: center; gap: var(--s-5); }
   .pol .qhead h2 { font-size: clamp(32px, 3.4vw, 44px); }
   .pol .qmarks { flex: none; width: 54px; height: auto; overflow: visible; fill: none; stroke: var(--line); stroke-width: 11; stroke-linecap: round; }
