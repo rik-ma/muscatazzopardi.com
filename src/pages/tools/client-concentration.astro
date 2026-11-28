@@ -110,7 +110,8 @@ const clients = [
 </ToolPage>
 
 <style>
-  .in { display: flex; flex-direction: column; gap: var(--s-7); align-self: start; position: sticky; top: var(--s-7); }
+  .in { display: flex; flex-direction: column; gap: var(--s-7); align-self: start; position: sticky; top: calc(var(--bar-h) + var(--s-5)); }
+  @media (max-height: 799px) { .in { position: static; } }
   .field label { font-size: 18px; }
   .hint { font-family: var(--font-label); font-weight: 500; font-size: 16px; line-height: 1.35; margin-top: var(--s-1); max-width: 24em; }
   .quiet { font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.4; }

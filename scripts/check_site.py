@@ -6,7 +6,7 @@ Serves dist/ with `npm run preview` (build first with `npm run build`), then run
 assertions of system/scripts/check.py over a list of routes at eight viewports. The routes come from
 --urls (one path per line) or, by default, from every page in dist/.
 The browser-side JavaScript lives in scripts/checks/*.js.
-Also checks: copy verbatim against the masters in content/pages, the forms' hooks and endpoints, the Functions byte-identical
+Also checks: the sticky menu row on every route (check_bar), the lever index and where a lever lands (check_lever_index), copy verbatim against the masters in content/pages, the forms' hooks and endpoints, the Functions byte-identical
 to main, the schema JSON-LD, the US-spelling gate, the lever gate (scripts/check_levers.mjs) and llms.txt against its master.
 Prints one PASS/FAIL line per assertion. Exit code 1 if any FAIL.
 """
@@ -53,6 +53,27 @@ def composition_done(route):
 
 results = []
 sys.stdout.reconfigure(encoding="utf-8")
+
+PAPER = "rgb(248, 247, 242)"
+# The menu row after a scroll: still at the top, sticky, on paper, no shadow, in front of the page, and html's
+# scroll-padding-top is at least as tall as everything that sticks (the row, and the lever index where there is one).
+BAR_JS = """() => { const b = document.querySelector('[data-site-bar]'); if (!b) return null;
+  const r = b.getBoundingClientRect(), cs = getComputedStyle(b), g = document.querySelector('.rh-ground');
+  const ix = document.querySelector('[data-lever-index]'); const ir = ix ? ix.getBoundingClientRect() : null;
+  const hit = document.elementFromPoint(Math.round(r.left + 40), Math.round(r.height / 2));
+  return { y: scrollY, top: r.top, h: r.height, pos: cs.position, shadow: cs.boxShadow,
+    ground: g ? [getComputedStyle(g).backgroundColor, g.getBoundingClientRect().top, getComputedStyle(g).position] : [cs.backgroundColor, r.top, cs.position],
+    front: !!(hit && hit.closest('[data-site-bar]')), pad: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0,
+    stuck: ir ? ir.bottom : r.bottom, idxTop: ir ? ir.top : null }; }"""
+
+
+def check_bar(pg, tag, vw):
+    pg.evaluate("window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * 0.6))"); pg.wait_for_timeout(150)
+    st = pg.evaluate(BAR_JS)
+    ok = bool(st) and st["top"] == 0 and st["pos"] == "sticky" and st["shadow"] == "none" and st["front"] and st["ground"][:2] == [PAPER, 0] and st["ground"][2] in ("sticky", "fixed") \
+        and 44 <= st["h"] <= (56 if vw < 760 else 80) and st["pad"] >= st["stuck"] and (st["idxTop"] is None or st["idxTop"] == st["h"])
+    record("menu", f"{tag} at {vw}: after a scroll the menu row is still at the top, on paper, with no shadow, and scroll-padding-top clears it", ok, str(st))
+
 
 
 def record(check, label, ok, detail=""):
@@ -125,6 +146,7 @@ def check_route(b, base, route):
         record("type", f"{tag} at {vw}: stretch matches size and only Archivo and Newsreader are used", not bad, "; ".join(bad))
         heavy = pg.evaluate(js("heavy.js"))
         record("rules", f"{tag} at {vw}: at most one 6px rule", heavy[0] <= 1, str(heavy))
+        check_bar(pg, tag, vw)
         pg.close()
     # fonts
     pg = b.new_page(viewport={"width": 1440, "height": 900})
@@ -269,7 +291,7 @@ def check_leverbar(b, base):
     pg = ctx.new_page(); pg.goto(url); pg.wait_for_timeout(2400)
     sw = pg.evaluate("document.documentElement.scrollWidth")
     record("leverbar", "at 390 there is no horizontal scroll", sw == 390, str(sw))
-    pg.evaluate("window.scrollTo(0, document.querySelector('.lb').getBoundingClientRect().top + scrollY - 20)"); pg.wait_for_timeout(200)
+    pg.evaluate("window.scrollTo(0, document.querySelector('.lb').getBoundingClientRect().top + scrollY - 80)"); pg.wait_for_timeout(200)  # clear of the sticky menu row
     pg.tap('.lb button[data-lever="5"]'); pg.wait_for_timeout(300)  # a lever in the same group, so the line is already under it
     y0 = pg.evaluate("scrollY"); h0 = pg.evaluate("document.documentElement.scrollHeight")
     pg.tap('.lb button[data-lever="4"]'); pg.wait_for_timeout(300)
@@ -876,6 +898,87 @@ console.log(bad.length ? 'not ok: ' + [...new Set(bad)].join('; ') : 'ok');
 """
 
 
+# Where a lever's title sits against the two sticky bars, and what the index says.
+LAND_JS = """(id) => { const d = document.getElementById(id); const h = d.querySelector('.nm').getBoundingClientRect(); const ix = document.querySelector('[data-lever-index]');
+  const i = ix.getBoundingClientRect(); const b = document.querySelector('[data-site-bar]').getBoundingClientRect(); const cur = ix.querySelector('a[aria-current]'); const c = cur ? cur.getBoundingClientRect() : null;
+  return { bar: [b.top, b.bottom], idx: [i.top, i.bottom], title: [h.top, h.bottom], vh: innerHeight, vw: innerWidth, open: d.open, hash: location.hash,
+    cur: cur ? cur.dataset.to : null, curIn: !!c && c.left >= 0 && c.right <= innerWidth }; }"""
+
+
+def landed(st, lever_id):
+    """The title is fully below the menu and the index and on the screen, the lever is open and the index marks it."""
+    return (st["bar"][0] == 0 and st["idx"][0] == st["bar"][1] and st["title"][0] >= st["idx"][1] and st["title"][0] <= st["idx"][1] + 60
+            and st["title"][1] <= st["vh"] and st["open"] and st["cur"] == lever_id and st["curIn"])
+
+
+def check_lever_index(b, base):
+    """The index of the ten on /growth-levers: on the first screen under the menu at 1440 and 390, sticky all the way down,
+    names from levers.ts, and every way of reaching a lever lands with its title below the two bars. No stock photos."""
+    for vw, vh in ((1440, 900), (390, 844)):
+        reqs = []
+        pg = b.new_page(viewport={"width": vw, "height": vh})
+        pg.on("request", lambda r: reqs.append(r.url))
+        pg.goto(base + "/growth-levers"); pg.wait_for_timeout(500)
+        st = pg.evaluate("""() => { const all = document.querySelectorAll('[data-lever-index]'); const ix = all[0]; const r = ix.getBoundingClientRect(); const b = document.querySelector('[data-site-bar]').getBoundingClientRect();
+            const row = ix.querySelector('[data-swipe]'); const t = (e) => e.textContent.trim().replace(/\\s+/g, ' '); const first = ix.querySelector('a').getBoundingClientRect(); const cs = getComputedStyle(ix);
+            return { n: all.length, old: document.querySelectorAll('.idx').length, y: scrollY, top: r.top, bottom: r.bottom, h: r.height, barBottom: b.bottom, vh: innerHeight, pos: cs.position, shadow: cs.boxShadow, radius: cs.borderRadius,
+              groups: [...ix.querySelectorAll('.grp')].map(g => [t(g.querySelector('.gn')), g.querySelectorAll('a').length]), links: [...ix.querySelectorAll('a')].map(a => [a.getAttribute('href'), t(a)]),
+              names: [...document.querySelectorAll('main details[data-lever-section]')].map(d => ['#' + d.id, t(d.querySelector('.nm'))]), marked: ix.querySelectorAll('a[aria-current]').length,
+              firstIn: first.left >= 0 && first.right <= innerWidth && first.top >= b.bottom && first.bottom <= innerHeight, swipes: row.scrollWidth > row.clientWidth, rows: new Set([...ix.querySelectorAll('a')].map(a => Math.round(a.getBoundingClientRect().top))).size,
+              sw: document.documentElement.scrollWidth, small: [...ix.querySelectorAll('a')].filter(a => a.getBoundingClientRect().height < 44).length }; }""")
+        record("levers-page", f"at {vw} the index of the ten is on the first screen, straight under the menu, before any scroll", st["n"] == 1 and st["y"] == 0 and st["top"] == st["barBottom"] and st["bottom"] <= st["vh"] / 4 and st["firstIn"] and st["pos"] == "sticky", str(st))
+        record("levers-page", f"at {vw} the index is the only one, and it lists the ten in three groups (3-5-2) with the names the page shows", st["old"] == 0 and st["groups"] == [["Deepen", 3], ["Widen", 5], ["Transform", 2]] and len(st["links"]) == 10 and st["links"] == st["names"], str(st["groups"]) + str(st["links"][:3]))
+        record("levers-page", f"at {vw} the index has no shadow and no rounded corner, every link is 44px tall, and no lever is marked above the list", st["shadow"] == "none" and st["radius"] == "0px" and st["small"] == 0 and st["marked"] == 0, str(st))
+        if vw < 760:
+            record("levers-page", f"at {vw} the index is one row about 44px tall that a reader swipes, and the page does not scroll sideways", st["h"] <= 46 and st["rows"] == 1 and st["swipes"] and st["sw"] == vw, str(st))
+        else:
+            record("levers-page", f"at {vw} the index is a compact strip, 72px tall at most", st["h"] <= 72 and not st["swipes"], str(st["h"]))
+        ids = [h[1:] for h, _ in st["links"]]
+        # every lever from the index, starting at the top of the page (before the reader has reached the list)
+        bad = []
+        for lever_id in ids:
+            pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(80)
+            a = pg.locator(f'[data-lever-index] a[data-to="{lever_id}"]')
+            a.scroll_into_view_if_needed(); a.click(); pg.wait_for_timeout(300)
+            s = pg.evaluate(LAND_JS, lever_id)
+            if not (landed(s, lever_id) and s["hash"] == "#" + lever_id):
+                bad.append(f"{lever_id} {s}")
+        record("levers-page", f"at {vw} a click on each of the ten in the index opens the lever, writes its address and lands with its title fully below the menu and the index", not bad, " | ".join(bad[:2]))
+        # the index stays put all the way down
+        tops = []
+        for f in (0.3, 0.6, 0.97):
+            pg.evaluate("(f) => window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * f))", f); pg.wait_for_timeout(120)
+            tops.append(pg.evaluate("[document.querySelector('[data-site-bar]').getBoundingClientRect().top, document.querySelector('[data-lever-index]').getBoundingClientRect().top - document.querySelector('[data-site-bar]').getBoundingClientRect().bottom]"))
+        record("levers-page", f"at {vw} the index stays under the menu a third of the way, past the middle and at the foot of the page", tops == [[0, 0]] * 3, str(tops))
+        html = pg.content()
+        pics = pg.evaluate("[document.querySelectorAll('main .shot').length, [...document.querySelectorAll('main img')].map(i => i.getAttribute('src'))]")
+        record("levers-page", f"at {vw} the page has no stock photo: no /images/levers/ request or markup, and the portrait in the close is its only picture", not [u for u in reqs if "/images/levers/" in u] and "/images/levers/" not in html and pics == [0, ["/images/portrait-cutout.png"]], str(pics) + str([u for u in reqs if "/images/levers/" in u]))
+        pg.close()
+        # every lever from its own address
+        bad = []
+        for lever_id in ids:
+            pg = b.new_page(viewport={"width": vw, "height": vh})
+            pg.goto(f"{base}/growth-levers#{lever_id}"); pg.wait_for_timeout(700)
+            s = pg.evaluate(LAND_JS, lever_id)
+            if not landed(s, lever_id):
+                bad.append(f"{lever_id} {s}")
+            pg.close()
+        record("levers-page", f"at {vw} each of the ten addresses (/growth-levers#account-growth and the rest) loads with the lever open and its title below the two bars", not bad, " | ".join(bad[:2]))
+        # from Home's lever bar
+        pg = b.new_page(viewport={"width": vw, "height": vh})
+        pg.goto(base + "/"); pg.wait_for_timeout(2400)
+        more = pg.locator(".lb .lb-more"); more.scroll_into_view_if_needed(); more.click(); pg.wait_for_url("**/growth-levers#account-growth"); pg.wait_for_timeout(900)
+        s = pg.evaluate(LAND_JS, "account-growth")
+        record("levers-page", f"at {vw} Home's \"More on Account growth\" lands on the lever with its title below the two bars", landed(s, "account-growth"), str(s))
+        pg.close()
+    # without JavaScript the index is still there and its links still land below the bars (the CSS heights stand in)
+    ctx = b.new_context(java_script_enabled=False, viewport={"width": 1440, "height": 900})
+    pg = ctx.new_page(); pg.goto(base + "/growth-levers#in-person"); pg.wait_for_timeout(300)
+    s = pg.evaluate("""() => { const h = document.querySelector('#in-person .nm').getBoundingClientRect(); const i = document.querySelector('[data-lever-index]').getBoundingClientRect(); return [i.top, i.bottom, h.top, h.bottom, innerHeight]; }""")
+    record("levers-page", "with JavaScript off an address still lands with the lever's title below the menu and the index", s[2] >= s[1] and s[3] <= s[4], str(s))
+    ctx.close()
+
+
 def check_levers_page(b, base):
     """/growth-levers, second pass: the embedded calculator, the ten levers as details with their addresses, the asks, and the page without JavaScript."""
     pg = b.new_page(viewport={"width": 1440, "height": 900})
@@ -898,6 +1001,7 @@ def check_levers_page(b, base):
           step: [...document.querySelectorAll('#pricing-and-packaging .step a')].map(a => a.getAttribute('href')) }; }""")
     record("levers-page", "the page teaches: no sliders (they are on /tools), no kindness section (it is on About) and no list of the audit's depths (Work with me)", one["ranges"] == 0 and not one["kind"] and not one["depths"], str(one))
     record("levers-page", "a sticky index of the ten jumps to every lever", one["sticky"] == "sticky" and len(one["idx"]) == 10 and one["idx"][:2] == ["#account-growth", "#pricing-and-packaging"], str(one["idx"]) + one["sticky"])
+    record("levers-page", "the index is outside <main>, so it sticks for the whole page", pg.evaluate("!document.querySelector('main [data-lever-index]') && document.querySelector('[data-lever-index]').parentElement === document.body"))
     record("levers-page", "the four toggles sit two by two, so none wraps alone", one["wk"] == [4, 2, True, True], str(one["wk"]))
     record("levers-page", "the proof is a compact strip: three numbers, each with its kind of proof, and a link to the stories in full", one["kinds"] == ["A client’s result, anonymized", "Switch, my own firm", "A client, anonymized: meetings booked at one event"] and one["full"] and one["bodies"] == 0, str(one["kinds"]))
     record("levers-page", "an open lever ends with the previous lever, the next one and a link to itself", one["step"] == ["#account-growth", "#reactivation", "#pricing-and-packaging"], str(one["step"]))
@@ -909,7 +1013,7 @@ def check_levers_page(b, base):
     pg.hover("#referrals summary"); pg.wait_for_timeout(150)
     record("levers-page", "under the pointer a lever's name takes the yellow ground", pg.evaluate("getComputedStyle(document.querySelector('#referrals summary .nm')).backgroundColor") == YELLOW)
     pg.mouse.move(5, 5)
-    record("levers-page", "at most two photographs besides the portrait", st["imgs"] <= 2, str(st["imgs"]))
+    record("levers-page", "no photograph slots are left on the page", st["imgs"] == 0, str(st["imgs"]))
     pg.click('main .br a[href="#reactivation"]'); pg.wait_for_timeout(150)
     record("levers-page", "a link to a lever opens it", pg.evaluate("document.querySelector('#reactivation').open") is True)
     record("levers-page", "the embedded calculator opens on its labelled example", pg.evaluate("[document.querySelector('.calc [data-eg]').textContent.trim().startsWith('An example.'), document.querySelector('[data-fig]').textContent]") == [True, "7,300,000"])
@@ -1085,7 +1189,7 @@ def main():
                         check_leverbar_short_phone(b, base)
                     except Exception as e:
                         record("leverbar", "the 375x667 lever bar checks run to the end", False, repr(e)[:200])
-                    for fn in (check_copy, check_forms, check_schema, check_consent, check_tracking, check_banner_phone, check_tools, check_game, check_levers_page, check_one_job):
+                    for fn in (check_copy, check_forms, check_schema, check_consent, check_tracking, check_banner_phone, check_tools, check_game, check_levers_page, check_lever_index, check_one_job):
                         try:
                             fn(b, base)
                         except Exception as e:

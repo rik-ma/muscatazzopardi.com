@@ -16,6 +16,16 @@ shadows, rounded corners, gradients, icons or emoji. One 6px ink rule per page
 action. Archivo stretch follows size: 62% at 110px and above, 74% from 28px to
 109px, 100% below.
 
+**The sticky menu (28 Nov 2026).** The menu row (`SiteHeader.astro`, with `SiteNav`) stays at the top of every page
+while the reader scrolls: `position: sticky`, paper ground, a 1px `--line` at its base (the system allows 1px rules), no
+shadow, and never a second heavy rule. Its height is `--bar-h`, set in `BaseLayout.astro`: 72px, 56px on a phone, and the
+banner's own heights on Home. `html` sets `scroll-padding-top` to `--bar-h` plus `--idx-h` (the lever index, where a page
+has one), so nothing a reader jumps or tabs to lands under a bar. Anything else that sticks sits below the row:
+`top: calc(var(--bar-h) + ...)`, never `top: 0`. On Home the row lies over the yellow banner (`SiteHeader`'s `over` prop:
+a fixed paper layer under the banner and the sticky row above it, no script), so the banner scrolls away and the row
+stays on paper; while the banner passes under it the row is yellow (`html.scrolled` without `html.past-banner`, both set in BaseLayout's head script). The phone menu
+is the same overlay as before. `/cannabis` (bare) keeps its wordmark-only row, sticky too.
+
 **Styles.** Only `src/styles/tokens.css` is global (font faces, tokens, base,
 type roles, grid, grounds). Everything else is scoped inside the Astro
 component that owns it.
@@ -42,7 +52,7 @@ and italic). `scripts/generate-og.py` embeds Archivo from there; the old
 **Checking.** `npm run build`, then `py -I scripts/check_site.py` serves `dist/`
 with `npm run preview` and checks every route at eight viewports (fonts,
 overflow, one heavy rule, stretch by size, one filled button per screen,
-forbidden strings and client names, reduced motion, no-JS, sloplint). The
+forbidden strings and client names, the menu row still at the top after a scroll, reduced motion, no-JS, sloplint). The
 browser-side JavaScript is in `scripts/checks/`. Client names are read from
 `system/scripts/private-names.txt`, never copied here.
 
@@ -151,9 +161,8 @@ gets, name and title, one row of six squares), money on the table (six clients, 
 strip on ink (`components/ProofStrip.astro`) with the second ask as a text link, who has to say yes (`Distance.astro`:
 Reach, with the names in a key under it), the ten levers (`TenLevers.astro`: one `<details>` each, with its own address such as
 `#account-growth`; closed it shows "Start with" and "Wrong lever when", open it shows the line, the parts, the
-Brackwell example and links to the previous lever, the next one and itself; Account growth is open at the start; on a
-wide screen a sticky index of the ten stays at the top while the list is on screen, and `levers.ts` marks the lever a
-reader is on and writes an opened lever's address into the address bar), the four that cut across (four toggles, two by
+Brackwell example and links to the previous lever, the next one and itself; Account growth is open at the start, and
+`levers.ts` writes an opened lever's address into the address bar), the four that cut across (four toggles, two by
 two), the three numbers (drawn with Brackwell's figures; a reader counts their own on `/tools/owner-dependence`), how the
 work runs, what your numbers might mean and the close. Rules that hold the page together:
 - One color meaning in every drawing: ink is yours, yellow is money that isn't yours yet, grey is the owner's hand or a
@@ -168,12 +177,22 @@ work runs, what your numbers might mean and the close. Rules that hold the page 
   framework v2.2, section 11: parts, questions, the bridge and one worked example are public; how one lever is chosen
   over another, the weighting and the finance work are not. There is no "best when" column for that reason.
 - Brackwell Controls is a made-up firm and every line about it carries that label.
-- Two photos at most (`public/images/levers/`: the empty table and the files, both stand-ins; each slot's `data-alt`
-  describes the picture it is waiting for), plus the portrait in the close.
+- The index of the ten (`levers/LeverIndex.astro`, 28 Nov 2026) is on the first screen and stays under the menu the
+  whole way down, so a reader sees that the page goes on past the calculator. It is the page's only index and sits in
+  BaseLayout's `under-header` slot, outside `<main>`. The levers stand in their three groups, numbered, with names from
+  `levers.ts`: a strip of two lines from 1320px (where every name fits), one 44px row to swipe below that; no name wraps. `levers.ts` marks the lever a reader
+  is on (yellow behind ink, an ink line under it), brings it into view in the row, opens a lever a link points at, and
+  measures the index into `--idx-h`. A lever lands with its title below both bars from the index, from Home's "More on
+  <lever>" and from its own address: `html`'s `scroll-padding-top` holds the two heights and `.lv` adds 16px of air in
+  `scroll-margin-top`. Do not put the heights back into `scroll-margin-top` as numbers.
+- No stock photos (Richard, 28 Nov 2026: they made no sense in context). The portrait in the close is the page's only
+  picture. `public/images/levers/` holds a note and no images; do not add photo slots back.
 - Asks use wording from the masters only ("See how the audit works", "Write to me about the audit", "Write to me"). No
   prices. One filled button per screen: the top, after the calculator and the close; the ask after the proof is a text link.
 - Without JavaScript every lever still opens (native `<details>`), the calculator is replaced by its paper sum
-  (`tools/MoneySum.astro`) and the toggles stay hidden. `check_site.py` runs `check_levers_page` and `check_one_job`.
+  (`tools/MoneySum.astro`) and the toggles stay hidden. `check_site.py` runs `check_levers_page`, `check_lever_index`
+  (the index on the first screen at 1440 and 390, every lever's title below the bars after a click, from its address
+  and from Home, no `/images/levers/` request) and `check_one_job`.
 
 **Nav:** Home, Work with me, Growth Levers, Tools, Writing, About, Contact. Now
 and Playbooks live in the footer, and Tools is there too.

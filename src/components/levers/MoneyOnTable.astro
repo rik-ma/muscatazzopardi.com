@@ -4,7 +4,6 @@
 // calculator from /tools (components/tools/MoneyTable.astro, the same component), and the page asks for the first time.
 // The firm in the drawing is an illustration; its squares are invented (./table.ts).
 import Table from './Table.astro';
-import Shot from './Shot.astro';
 import Button from '../Button.astro';
 import MoneyTable from '../tools/MoneyTable.astro';
 import MoneySum from '../tools/MoneySum.astro';
@@ -20,7 +19,6 @@ const competitors = deepen[0].line.split('. ').slice(1).join('. ');
 <section class="money" aria-labelledby="money-h">
   <div class="wrap g all">
     <h2 id="money-h" class="h head sp" style="--a:1;--n:9">How much money are you leaving on the table?</h2>
-    <Shot class="sp tbl" style="--a:10;--n:4" name="1-table" ratio="16 / 9" pos="50% 70%" sizes="(max-width: 899px) 60vw, 30vw" ideal="A long meeting table after everyone has left, from above or from one end: chairs pushed back, cups, a few closed folders, daylight from one side. No people, no screens, no logos." />
     <div class="sp pic" style="--a:1;--n:5">
       <Table view="core" draw label={`Six rows of six squares, one row for each client. ${CORE_EMPTY} of the ${CORE_SQUARES} squares are outlined on yellow. Tag 1 marks the first row and tag 2 marks a row whose solid squares stand taller.`} />
     </div>
@@ -58,7 +56,6 @@ const competitors = deepen[0].line.split('. ').slice(1).join('. ');
         </div>
         <p class="act"><Button href="/contact" data-cta-location="growth-levers-table">Write to me about the audit</Button></p>
       </div>
-      <Shot class="sp rec" style="--a:8;--n:6" name="2-records" ratio="16 / 9" pos="50% 42%" ideal="A shelf or drawer of job files, or a hand-written order book open on a desk. The point is paper nobody has added up. Close crop, no legible names." />
     </div>
   </div>
 </section>
@@ -67,7 +64,6 @@ const competitors = deepen[0].line.split('. ').slice(1).join('. ');
   .money { padding-block: var(--s-12); }
   .head { font-size: clamp(44px, 6vw, 86px); max-width: 12em; }
   .all { align-items: center; row-gap: var(--s-10); }
-  .all :global(.tbl) { align-self: end; }
   .body { font-size: 22px; line-height: 1.5; }
   .body p + p { margin-top: var(--s-4); }
   /* the page's one loud number */
@@ -98,7 +94,7 @@ const competitors = deepen[0].line.split('. ').slice(1).join('. ');
   :global(html:not(.js)) .calc, :global(html:not(.js)) .js-only { display: none; }
   .nojs { margin-top: var(--s-7); }
   .nojs :global(.sum) { font-family: var(--font-label); font-weight: 600; font-size: 20px; line-height: 1.4; }
-  .ask { margin-top: var(--s-12); align-items: center; }
+  .ask { margin-top: var(--s-12); }
   .act { margin-top: var(--s-7); }
 
   @media (max-width: 1199px) {
@@ -110,8 +106,6 @@ const competitors = deepen[0].line.split('. ').slice(1).join('. ');
     .lead { margin-top: var(--s-5); }
     .all { row-gap: var(--s-9); }
     .pic { max-width: 520px; }
-    .all :global(.tbl) { display: none; }
-    .ask :global(.rec) { margin-top: var(--s-9); }
   }
   @media (max-width: 759px) {
     .money { padding-block: var(--s-10); }

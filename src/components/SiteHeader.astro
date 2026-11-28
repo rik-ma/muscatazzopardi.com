@@ -1,25 +1,46 @@
 ---
-// The running head for pages without a banner: the small tally on paper, the navigation to its right.
+// The menu row, on every page: it stays at the top of the screen while the reader scrolls (position: sticky, paper
+// ground, a 1px line at its base, no shadow). Its height is --bar-h (BaseLayout), which `html` also uses for
+// scroll-padding-top, so nothing a reader jumps or tabs to ends up under it.
+// Pages without a banner get the small tally on paper with the navigation to its right.
 // `bare` pages (landing pages) get the tally alone, plus whatever the page puts in slot "right".
+// `over` (Home): the row lies over the yellow banner with the R/M/A mark. Two layers do it without script: a fixed
+// paper ground under the banner and the sticky row above it, so the banner scrolls away and the row stays, on paper.
 import SiteNav from './SiteNav.astro';
-interface Props { bare?: boolean }
-const { bare = false } = Astro.props;
+interface Props { bare?: boolean; over?: boolean }
+const { bare = false, over = false } = Astro.props;
+const Row = over ? 'div' : 'header';
 ---
 
-<header class="rh on-paper">
+{over && <div class="rh-ground on-paper" aria-hidden="true"></div>}
+<Row class:list={['rh', over ? 'rh-over' : 'on-paper']} data-site-bar>
   <div class="wrap rh-row">
-    <a href="/" class="rh-mark" aria-label="Richard Muscat Azzopardi, home"><img src="/mark/tally-small.svg" width="98" height="32" alt="" /></a>
+    {over
+      ? <a href="/" class="rh-mark rh-logo" aria-label="R/M/A, home"><img src="/mark/rma.svg" width="96" height="45" alt="R/M/A" /></a>
+      : <a href="/" class="rh-mark" aria-label="Richard Muscat Azzopardi, home"><img src="/mark/tally-small.svg" width="98" height="32" alt="" /></a>}
     {bare ? <div class="rh-right"><slot name="right" /></div> : <SiteNav />}
   </div>
-</header>
+</Row>
 
 <style>
-  .rh-row { height: var(--s-12); display: flex; align-items: center; gap: var(--s-6); }
+  .rh, .rh-ground { top: 0; height: var(--bar-h); border-bottom: 1px solid var(--line); }
+  .rh { position: sticky; z-index: 40; }
+  .rh-ground { position: fixed; left: 0; right: 0; z-index: 30; }
+  /* over the banner: the row takes no room of its own and has no ground; the paper layer shows once the banner has gone */
+  .rh-over { border-bottom-color: transparent; }
+  /* while the banner passes under the row it takes the banner's yellow, so the menu never sits on the headline or the
+     portrait; past the banner it is clear again and the paper layer shows (both classes are set in BaseLayout) */
+  :global(html.scrolled:not(.past-banner)) .rh-over { background: var(--accent); }
+  .rh-row { height: 100%; display: flex; align-items: center; gap: var(--s-6); }
   .rh-mark { display: inline-flex; align-items: center; min-height: 44px; }
   .rh-mark img { width: 98px; height: 32px; flex: none; }
+  .rh-logo img { width: 96px; height: auto; }
   .rh-right { margin-left: auto; }
+  @media (max-width: 1059px) {
+    .rh-logo img { width: 72px; }
+  }
   @media (max-width: 759px) {
-    .rh-row { height: var(--s-10); gap: var(--s-4); }
-    .rh-mark img { width: 82px; height: 27px; }
+    .rh-row { gap: var(--s-4); }
+    .rh-mark:not(.rh-logo) img { width: 82px; height: 27px; }
   }
 </style>

@@ -6,6 +6,8 @@
 // Second pass (27 Nov 2026): the argument, the reader's own figure, the proof and the ask come first; the ten levers
 // follow as one list a reader can compare and open. The Table (components/levers/Table.astro) is the money, and the
 // same squares run through the calculator (components/tools/MoneyTable.astro), the plants and the three numbers.
+// The index of the ten (components/levers/LeverIndex.astro) sits under the menu from the first screen and stays there.
+// No stock photographs: the only picture is the portrait in the close.
 // One color meaning everywhere: ink is yours, yellow is money that isn't yours yet, grey is the owner's hand or a client who went quiet.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
@@ -15,6 +17,7 @@ import Reach from '../components/levers/Reach.astro';
 import MoneyOnTable from '../components/levers/MoneyOnTable.astro';
 import ProofStrip from '../components/ProofStrip.astro';
 import Distance from '../components/levers/Distance.astro';
+import LeverIndex from '../components/levers/LeverIndex.astro';
 import TenLevers from '../components/levers/TenLevers.astro';
 import CrossCutters from '../components/levers/CrossCutters.astro';
 import Foundation from '../components/levers/Foundation.astro';
@@ -29,6 +32,7 @@ const send = `mailto:?subject=${encodeURIComponent('Ten ways a B2B firm grows')}
   description="Marketing is one of ten ways a B2B firm grows, and rarely the quickest or the cheapest. Richard Muscat Azzopardi’s ten growth levers, the four things that cut across them, and the three numbers he counts with every owner."
   contained={false}
 >
+  <LeverIndex slot="under-header" />
   <main id="main">
     <header class="top">
       <div class="wrap g">
@@ -83,17 +87,18 @@ const send = `mailto:?subject=${encodeURIComponent('Ten ways a B2B firm grows')}
 </script>
 
 <style>
-  .top { padding-block: var(--s-10) var(--s-12); }
-  .top .g { align-items: start; row-gap: var(--s-9); }
-  h1 { font-size: clamp(44px, 7.2vw, 104px); line-height: 0.96; }
+  /* the menu and the index take the first 117 to 141px, so the top is set tight: the button stays on a 1280x800 screen */
+  .top { padding-block: var(--s-7) var(--s-12); }
+  .top .g { align-items: start; row-gap: var(--s-8); }
+  h1 { font-size: clamp(44px, 6.8vw, 104px); line-height: 0.96; }
   .intro .txt { font-size: 22px; line-height: 1.5; }
   .intro .txt p + p { margin-top: var(--s-4); }
-  .who { margin-top: var(--s-6); display: flex; align-items: center; gap: var(--s-4); --mark-stroke: 2px; }
+  .who { margin-top: var(--s-5); display: flex; align-items: center; gap: var(--s-4); --mark-stroke: 2px; }
   .who :global(.mark) { width: 64px; flex: none; }
   .by { font-family: var(--font-label); font-weight: 500; font-size: 18px; line-height: 1.35; }
   .by b { font-weight: 700; }
   .act { margin-top: var(--s-5); }
-  .one .six { margin-top: var(--s-6); font-size: clamp(30px, 3.4vw, 48px); }
+  .one .six { margin-top: var(--s-5); font-size: clamp(30px, 3.4vw, 48px); }
   .one .key { margin-top: var(--s-4); font-size: 20px; line-height: 1.5; }
 
   .close { padding-top: var(--s-12); overflow: hidden; }

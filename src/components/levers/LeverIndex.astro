@@ -1,0 +1,65 @@
+---
+// The index of the levers on /growth-levers: it sits under the menu from the first screen and stays there the whole way
+// down (sticky at --bar-h), so a reader sees at once that the page goes on past the calculator. The page puts it in
+// BaseLayout's "under-header" slot, outside <main>, so it sticks for the length of the page.
+// The levers stand in their groups, numbered, with their names from src/data/levers.ts.
+// From 1320px, where every name fits on one line: a strip of two lines, each group's name over its levers.
+// Below that: one row a reader swipes, 44px tall. No name ever wraps.
+// A click jumps to the lever; src/scripts/levers.ts opens it, marks the lever a reader is on (aria-current), keeps that
+// one in view in the row, and measures this bar into --idx-h, which `html` adds to its scroll-padding-top.
+// Without script the links still jump, and the heights below stand in for the measurement.
+import { leverGroups, LEVER_COUNT_WORD } from '../../data/levers';
+import { leverId } from '../../data/lever-details';
+---
+
+<nav class="lix on-paper" aria-label={`The ${LEVER_COUNT_WORD} levers`} data-lever-index>
+  <div class="sw" data-swipe>
+    {leverGroups.map((g) => (
+      <div class="grp">
+        <p class="gn">{g.name}</p>
+        <ol aria-label={g.name}>
+          {g.levers.map((l) => <li><a href={`#${leverId(l.n)}`} data-to={leverId(l.n)}><b>{l.n}</b> <span>{l.name}</span></a></li>)}
+        </ol>
+      </div>
+    ))}
+  </div>
+</nav>
+
+<style is:global>
+  /* the index's height before the script has measured it (and without script) */
+  :root { --idx-h: 45px; }
+  @media (min-width: 1320px) { :root { --idx-h: 69px; } }
+</style>
+
+<style>
+  .lix { position: sticky; top: var(--bar-h); z-index: 39; border-bottom: 1px solid var(--ink); font-family: var(--font-label); font-stretch: 100%; font-size: 14px; line-height: 18px; font-variant-numeric: tabular-nums lining-nums; }
+  .sw { position: relative; display: flex; }
+  .grp { display: flex; }
+  .gn { font-weight: 700; }
+  ol { display: flex; }
+  a { display: block; border-bottom: 3px solid transparent; font-weight: 500; text-decoration: none; white-space: nowrap; }
+  b { font-weight: 700; }
+  a:hover { border-bottom-color: var(--ink); }
+  a:focus-visible { outline-offset: -3px; }
+  /* the lever a reader is on: yellow behind ink, an ink line under it */
+  a[aria-current] { background: var(--accent); border-bottom-color: var(--ink); }
+
+  /* a wide screen: two lines, each group's name over its levers */
+  @media (min-width: 1320px) {
+    .sw { width: min(1280px, calc(100% - 2 * var(--m))); margin-inline: auto; justify-content: space-between; column-gap: var(--s-5); padding-top: var(--s-2); }
+    .grp { flex-direction: column; flex: 0 1 auto; min-width: 0; }
+    .gn { height: 16px; line-height: 16px; font-size: 13px; }
+    ol { margin-left: calc(-1 * var(--s-2)); }
+    li { flex: none; }
+    a { min-height: 44px; padding: 12px var(--s-2) 11px; }
+  }
+  /* narrower: one row to swipe, cut off at the right edge so it reads as longer than the screen */
+  @media (max-width: 1319px) {
+    .sw { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-behavior: smooth; padding-inline: calc(var(--m) - var(--s-2)); column-gap: var(--s-4); }
+    .sw::-webkit-scrollbar { display: none; }
+    .grp { flex: none; align-items: center; }
+    .gn { padding-inline: var(--s-2) var(--s-1); }
+    li { flex: none; }
+    a { height: 44px; padding: 13px var(--s-2) 10px; }
+  }
+</style>

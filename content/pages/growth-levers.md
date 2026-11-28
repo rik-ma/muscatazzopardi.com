@@ -19,8 +19,9 @@ meta-description: Marketing is one of ten ways a B2B firm grows, and rarely the 
 # One-job pass (28 Nov 2026): this page teaches. The proof is a compact strip that
 # links to Work with me, the kindness line is on About, the three numbers' sliders are
 # on /tools, and the audit's depths are on Work with me.
-# Furniture the page adds around the ten levers: a sticky index of the ten on a wide
-# screen (each number and name), and at the end of an open lever the links
+# Furniture the page adds around the ten levers: an index of the ten under the menu
+# from the first screen to the last (each group's name, each number and name), and at
+# the end of an open lever the links
 # "Previous: {n} {name}", "Next: {n} {name}" and "Link to this lever".
 # Brackwell Controls is a made-up firm; every figure is invented. Richard
 # approves every Brackwell line before the page goes live.
@@ -46,8 +47,6 @@ Button: See how the audit works → /work-with-me
 
 ## How much money are you leaving on the table?
 
-Photo: an empty meeting table.
-
 Drawing: six clients, six rows.
 
 19 of 36 squares are empty at this made-up firm with six clients.
@@ -71,8 +70,6 @@ You guessed the shares, so the figure is as good as your guesses. From these num
 In a Growth Levers Audit I go through your quotes and your billing with your finance lead, client by client, and we count it.
 
 Button: Write to me about the audit → /contact
-
-Photo: a drawer of files.
 
 ## What changed in three firms.
 
