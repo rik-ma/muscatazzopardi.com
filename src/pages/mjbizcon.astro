@@ -1,0 +1,154 @@
+---
+// UNLISTED survey for suppliers met at MJBizCon (Las Vegas). Richard hands over his phone, or shares the link.
+// Not in the nav, the sitemap or llms.txt; noindex here and an X-Robots-Tag in public/_headers. Bare layout, as /cannabis.
+// Copy master: content/pages/mjbizcon.md (edit then sync). The answer codes below match functions/api/survey.ts.
+// Posts to /api/survey (Turnstile action `survey`); src/scripts/survey.ts keeps answers on the phone when there is no network.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import TextLink from '../components/TextLink.astro';
+import { line } from '../components/levers/draw';
+
+const rule = (seed: number) => line(0, 6, 1000, 5, seed, 6, 1.6);
+
+const questions = [
+  {
+    id: 'q1',
+    text: 'Where did most of your new business come from this year?',
+    choices: [
+      ['existing', 'Existing customers buying more'],
+      ['referrals', 'Referrals and introductions'],
+      ['shows', 'Trade shows like this one'],
+      ['outreach', 'Our own outreach'],
+      ['marketing', 'Marketing and online'],
+      ['other', 'Something else'],
+    ],
+  },
+  {
+    id: 'q2',
+    text: 'After this show, how many times will your team follow up with a lead before moving on?',
+    choices: [
+      ['once', 'Once'],
+      ['twice', 'Twice'],
+      ['three', 'Three times'],
+      ['fourplus', 'Four times or more'],
+      ['noplan', 'We don’t have a plan yet'],
+    ],
+  },
+  {
+    id: 'q3',
+    text: 'Have you asked ChatGPT or another AI tool about your own company?',
+    choices: [
+      ['described', 'Yes, and it described us well'],
+      ['wrong', 'Yes, and it got us wrong or refused to answer'],
+      ['notyet', 'No, not yet'],
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Three questions for suppliers at MJBizCon | Richard Muscat Azzopardi"
+  description="Three questions for suppliers at MJBizCon."
+  noindex={true}
+  bare={true}
+  contained={false}
+>
+  <main id="main" class="survey">
+    <h1>Three questions for suppliers at MJBizCon.</h1>
+    <p class="txt intro">Tap an answer to each. It takes about twenty seconds. After the show I’ll publish what everyone said, with no names attached.</p>
+
+    <noscript><p class="txt nojs">You need JavaScript switched on to send this.</p></noscript>
+
+    <form id="surveyForm" method="post" action="/api/survey" novalidate>
+      {questions.map((q) => (
+        <fieldset class="q" id={`fs-${q.id}`}>
+          <legend>{q.text}</legend>
+          <div class="choices">
+            {q.choices.map(([code, label]) => (
+              <label class="choice">
+                <input type="radio" name={q.id} value={code} />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+
+      <div class="field">
+        <label for="sv-email">Your email, if you’d like the results (optional)</label>
+        <input id="sv-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" />
+        <svg class="ul" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true"><path d={rule(3301)} /></svg>
+        <p class="txt small">I’ll send you the results once, and use your email for nothing else.</p>
+      </div>
+
+      <div class="cf-check" id="surveyTurnstile"></div>
+      <div class="act"><Button type="submit" id="surveySubmit" data-cta-location="mjbizcon">Send my answers</Button></div>
+      <p class="status" id="surveyStatus" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="done" id="surveyDone" hidden>
+      <p class="thanks" id="surveyDoneMsg" role="status"></p>
+      <div class="links">
+        <TextLink href="/cannabis" id="surveyAi">See what I found when I asked AI tools about suppliers</TextLink>
+        <TextLink id="surveyNext">Next person</TextLink>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    import '../scripts/survey';
+  </script>
+</BaseLayout>
+
+<style>
+  .survey { width: min(640px, calc(100% - 2 * var(--m))); margin-inline: auto; padding: var(--s-9) 0 var(--s-15); }
+  h1 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(40px, 11vw, 68px); line-height: 0.95; letter-spacing: -0.005em; word-spacing: 0.06em; text-wrap: balance; overflow-wrap: break-word; }
+  .intro { margin-top: var(--s-5); font-size: 21px; line-height: 1.45; }
+  .nojs { margin-top: var(--s-7); font-size: 22px; }
+  /* Without JavaScript nothing can be sent, so the form is not shown (html.js is set in BaseLayout's head). */
+  :global(html:not(.js)) #surveyForm { display: none; }
+
+  #surveyForm { margin-top: var(--s-9); display: flex; flex-direction: column; gap: var(--s-9); }
+  .q { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .q legend { padding: 0; font-family: var(--font-label); font-stretch: 100%; font-weight: 700; font-size: 22px; line-height: 1.25; text-wrap: balance; }
+  .choices { margin-top: var(--s-4); display: flex; flex-direction: column; gap: var(--s-2); }
+
+  /* Each answer is a full-width row. The radio sits invisibly over the whole row, so the whole row is the tap target. */
+  .choice { position: relative; display: block; min-height: 56px; }
+  .choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .choice span {
+    display: flex; align-items: center; gap: var(--s-4); min-height: 56px; padding: var(--s-3) var(--s-4);
+    font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 19px; line-height: 1.25;
+    border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+  }
+  /* a square marker, so a chosen answer reads without the color */
+  .choice span::before { content: ''; flex: none; width: 18px; height: 18px; border: 2px solid var(--ink); background: transparent; }
+  .choice input:checked + span { background: var(--accent); }
+  .choice input:checked + span::before { background: var(--ink); }
+  .choice input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .q[data-missing] legend { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
+
+  .field { display: flex; flex-direction: column; }
+  .field label { font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 18px; line-height: 1.3; }
+  .field input {
+    font-family: var(--font-text); font-size: 22px; line-height: 1.4; color: var(--ink); background: transparent;
+    border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: var(--s-2) 0 var(--s-1); min-height: 56px;
+    clip-path: inset(0 0 3px 0);
+  }
+  .ul { display: block; width: 100%; height: 12px; margin-top: -4px; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 3px; stroke-linecap: round; }
+  .ul path { vector-effect: non-scaling-stroke; }
+  .field:focus-within .ul { stroke-width: 7px; }
+  .field input:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; padding-inline: var(--s-3); }
+  .small { margin-top: var(--s-3); font-size: 16px; line-height: 1.4; color: var(--soft); }
+
+  /* The Turnstile slot takes no room until Cloudflare needs the visitor and sets data-visible. */
+  .cf-check:not([data-visible]) { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+  .act :global(.btn) { width: 100%; min-height: 60px; }
+  .status { min-height: 1.4em; margin-top: calc(-1 * var(--s-4)); font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 17px; line-height: 1.3; }
+
+  .done { margin-top: var(--s-9); }
+  .thanks { font-family: var(--font-text); font-size: 30px; line-height: 1.25; text-wrap: balance; }
+  .links { margin-top: var(--s-7); display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); }
+  .links :global(.txtlink) { min-height: 48px; }
+  @media (min-width: 760px) { .survey { padding-top: var(--s-12); } }
+</style>

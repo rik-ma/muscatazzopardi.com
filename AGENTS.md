@@ -203,6 +203,17 @@ newsletter), noindex, left out of the sitemap, `_headers` and llms.txt. It
 sells the Growth Levers Audit; the one ask is a 30-minute call via a form that
 posts to /api/contact (Turnstile action `contact`).
 
+**/mjbizcon (added 28 Nov 2026):** unlisted three-question survey for suppliers Richard meets at MJBizCon (he hands over
+his phone or shares the link). Same bare layout, noindex, sitemap, `_headers` and llms.txt treatment as `/cannabis`.
+Answers are full-width radio rows (48px or taller, yellow behind ink when chosen) plus an optional email, one filled
+button, posted as JSON to `functions/api/survey.ts` (Turnstile action `survey`, answers checked against short codes,
+KV binding `SURVEYS`, key `mjbizcon-2026:<ISO ts>:<8 hex>`, no IP or user agent stored). `src/scripts/survey.ts` keeps
+answers in `localStorage` while there is no network and resends them (fresh token each) on `online` and at the next
+load; "Next person" resets the form; success pushes `survey_submit { survey }` with no answers. After the show,
+`node scripts/survey-export.mjs [dir]` writes `survey-mjbizcon-2026.csv` (holds emails, default
+`C:\Claude\RMA\Site\growth\research\mjbizcon-2026\`, git-ignored, never commit) and a totals-only JSON beside it. The
+QR code for the link lives in that same folder. Master: `content/pages/mjbizcon.md` (edit then sync).
+
 **Owner tools (`/tools`, added 27 Nov 2026):** five calculators for owners, each its own page under
 `src/pages/tools/` on the shared shell `src/components/tools/ToolPage.astro` (the no-JavaScript sum and the close; the
 fields, sliders, unit marks and the large figure are styled in `tools/kit.css`, for anything inside `.kit`). The

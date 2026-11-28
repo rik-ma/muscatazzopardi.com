@@ -39,7 +39,7 @@ const tableScrollPlugin = {
 export default defineConfig({
   site: 'https://muscatazzopardi.com',
   // Unlisted pages stay out of the sitemap (marked noindex).
-  integrations: [sitemap({ filter: (page) => !/\/cannabis\/?$/.test(new URL(page).pathname) })],
+  integrations: [sitemap({ filter: (page) => !/\/(cannabis|mjbizcon)\/?$/.test(new URL(page).pathname) })],
   markdown: {
     processor: satteri({ hastPlugins: [tableScrollPlugin] }),
   },

@@ -38,3 +38,6 @@ qa/
 
 # Hallmark cache
 .hallmark/
+
+# MJBizCon survey exports hold email addresses (never committed)
+survey-*.csv
