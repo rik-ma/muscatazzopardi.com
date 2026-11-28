@@ -86,3 +86,11 @@ Invitation (the closing sentence of About, reused): If any of that sounds like t
 Line above the next piece: Read this one next.
 Link under an essay: More essays
 Link under a playbook: More playbooks
+
+## The tool under an essay's byline (one link, before the text)
+
+For the essay on clients' spend: Count it for your own clients: [Money on the table](/tools/money-on-the-table)
+For an essay on being chosen on price: See what you give up when you discount: [Price rise and discount](/tools/price-rise-and-discount)
+For the feast-and-famine essay: Count the three numbers for your own firm: [How much does the firm depend on you?](/tools/owner-dependence)
+For any other essay: Do the sums for your own firm: [Five tools for owners](/tools)
+Also written, for essays to come: Check it for your own firm: [How much rides on your biggest clients?](/tools/client-concentration) and Estimate it for your own firm: [What's in the quotes nobody chased?](/tools/quotes-gone-quiet)

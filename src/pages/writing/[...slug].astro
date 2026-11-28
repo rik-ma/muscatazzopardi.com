@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleLayout from '../../components/ArticleLayout.astro';
 import ArticleClose from '../../components/ArticleClose.astro';
-import { related } from '../../data/related';
+import { related, toolFor } from '../../data/related';
 import { PERSON_ID } from '../../data/person';
 
 export async function getStaticPaths() {
@@ -39,7 +39,7 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
   contained={false}
 >
   <main id="main">
-    <ArticleLayout title={entry.data.title} author="Richard Muscat Azzopardi" date={isoDate} dateText={dateText} meta={`${minutes} min read`} rel={related(entry.data)}>
+    <ArticleLayout title={entry.data.title} author="Richard Muscat Azzopardi" date={isoDate} dateText={dateText} meta={`${minutes} min read`} rel={related(entry.data)} tool={toolFor(entry.data)}>
       <Content />
     </ArticleLayout>
 

@@ -3,11 +3,12 @@
 // column, and a margin column that stays with the reader. The margin carries the tally as a reading mark (a stroke turns
 // to ink for each tenth read; src/scripts/progress.ts) and the lever the piece is about, linked to its place on
 // /growth-levers (src/data/related.ts). On a phone the tally rides in a strip at the top and the lever follows the text.
+// An essay links to its matching owner tool once, under the byline, before the text (`tool`, from related.ts `toolFor`).
 // In the Markdown, a plain blockquote is a pull-quote; a blockquote that opens with bold ("In short.") is the short
 // answer, set between two 1px ink rules.
 import Tally from './Tally.astro';
 import RelatedMark from './RelatedMark.astro';
-import type { Related } from '../data/related';
+import type { Related, ToolLink } from '../data/related';
 
 interface Props {
   title: string;
@@ -19,8 +20,10 @@ interface Props {
   dateText?: string;
   /** What the piece is about, from its frontmatter. */
   rel?: Related | null;
+  /** The owner tool that goes with the piece (essays). */
+  tool?: ToolLink | null;
 }
-const { title, meta, author, date, dateText, rel } = Astro.props;
+const { title, meta, author, date, dateText, rel, tool } = Astro.props;
 const linked = rel && rel.href ? rel : null;
 ---
 
@@ -39,6 +42,7 @@ const linked = rel && rel.href ? rel : null;
             {meta}
           </p>
         )}
+        {tool && <p class="tool">{tool.lead} <a href={tool.href} data-cta-location="essay-tool">{tool.name}</a></p>}
       </header>
     </div>
     <section class="g cols">
@@ -68,6 +72,9 @@ const linked = rel && rel.href ? rel : null;
   .article > .wrap { padding-top: var(--s-12); }
   h1 { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(44px, 6.6vw, 96px); line-height: 0.94; letter-spacing: -0.005em; word-spacing: 0.06em; text-wrap: balance; }
   .meta { margin-top: var(--s-6); }
+  .tool { margin-top: var(--s-4); font-family: var(--font-label); font-weight: 500; font-size: 18px; line-height: 1.35; }
+  .tool a { display: inline-block; padding-block: var(--s-2); font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  .tool a:hover { text-decoration-thickness: 4px; }
 
   /* the reading mark: strokes not yet read are grey; without script every stroke stays ink */
   .pm { display: block; }
@@ -75,7 +82,7 @@ const linked = rel && rel.href ? rel : null;
   .pm.big :global(.tally) { width: 172px; }
   .strip { display: none; }
 
-  .cols { margin-top: var(--s-13); align-items: start; }
+  .cols { margin-top: var(--s-11); align-items: start; }
   .margin { align-self: stretch; }
   .stick { position: sticky; top: var(--s-9); }
   .about { margin-top: var(--s-13); }

@@ -13,6 +13,8 @@ const entrySchema = z.object({
   lever: z.number().int().min(1).max(10).optional(),
   /** For a piece that is not about one lever: all ten, the foundation, one of the four cross-cutters, or Switch's four-day week. See src/data/related.ts. */
   related: z.enum(['all', 'foundation', 'position-and-reputation', 'selling', 'delivery-capacity', 'retention', 'four-day-week']).optional(),
+  /** The owner tool an essay links to under its byline, when the match in src/data/related.ts (`toolFor`) is not the right one. */
+  tool: z.enum(['money-on-the-table', 'price-rise-and-discount', 'owner-dependence', 'client-concentration', 'quotes-gone-quiet']).optional(),
 });
 
 // Content lives in the top-level ./content folder so it's easy to edit

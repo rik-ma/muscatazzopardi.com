@@ -26,3 +26,27 @@ export function related(data: { lever?: number; related?: string }): Related | n
   if (i >= 0) return { kind: 'cutter', edge: EDGES[i], name: crossCutters[i].name, line: `${cutterSides[i]}. ${crossCutters[i].line}`, href: `/growth-levers#${slug(crossCutters[i].name)}` };
   return null;
 }
+
+// The tool that goes with an essay: one link under the byline, early and once (ArticleLayout's `tool`).
+// An essay about lever 1 gets the share-of-wallet sum, the feast-and-famine essay the three numbers, an essay about
+// being chosen on price the discount sum; any other essay gets the index of all five. A `tool:` line in the
+// frontmatter (a tool's slug) overrides the match.
+export interface ToolLink { href: string; name: string; lead: string }
+const TOOLS: Record<string, ToolLink> = {
+  'money-on-the-table': { href: '/tools/money-on-the-table', name: 'Money on the table', lead: 'Count it for your own clients:' },
+  'price-rise-and-discount': { href: '/tools/price-rise-and-discount', name: 'Price rise and discount', lead: 'See what you give up when you discount:' },
+  'owner-dependence': { href: '/tools/owner-dependence', name: 'How much does the firm depend on you?', lead: 'Count the three numbers for your own firm:' },
+  'client-concentration': { href: '/tools/client-concentration', name: 'How much rides on your biggest clients?', lead: 'Check it for your own firm:' },
+  'quotes-gone-quiet': { href: '/tools/quotes-gone-quiet', name: 'What’s in the quotes nobody chased?', lead: 'Estimate it for your own firm:' },
+};
+const ALL_TOOLS: ToolLink = { href: '/tools', name: 'Five tools for owners', lead: 'Do the sums for your own firm:' };
+
+export function toolFor(data: { lever?: number; related?: string; tool?: string }): ToolLink {
+  if (data.tool && TOOLS[data.tool]) return TOOLS[data.tool];
+  if (data.lever === 1) return TOOLS['money-on-the-table'];
+  if (data.lever === 2 || data.related === 'position-and-reputation') return TOOLS['price-rise-and-discount'];
+  if (data.lever === 3) return TOOLS['quotes-gone-quiet'];
+  if (data.related === 'foundation') return TOOLS['owner-dependence'];
+  if (data.related === 'retention') return TOOLS['client-concentration'];
+  return ALL_TOOLS;
+}
