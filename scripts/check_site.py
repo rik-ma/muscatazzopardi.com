@@ -409,6 +409,140 @@ def check_forms(b, base):
     record("forms", "turnstile.ts renders the widget in the light theme", "theme: 'light'" in src and "data-theme" not in src)
 
 
+SURVEY_Q = [
+    ("Where did most of your new business come from this year?", ["Existing customers buying more", "Referrals and introductions", "Trade shows like this one", "Our own outreach", "Marketing and online", "Something else"]),
+    ("After this show, how many times will your team follow up with a lead before moving on?", ["Once", "Twice", "Three times", "Four times or more", "We don't have a plan yet"]),
+    ("Have you asked ChatGPT or another AI tool about your own company?", ["Yes, and it described us well", "Yes, and it got us wrong or refused to answer", "No, not yet"]),
+]
+TURNSTILE_STUB = """(() => { let n = 0, tok, cb; window.turnstile = {
+  render: (el, o) => { cb = o.callback; setTimeout(() => { tok = 't' + (++n); cb(tok); }, 20); return 'w1'; },
+  reset: () => { tok = undefined; setTimeout(() => { tok = 't' + (++n); cb(tok); }, 50); },
+  getResponse: () => tok }; })();"""
+CONTROLS_JS = """() => [...document.querySelectorAll('main input, main button, main a')].filter((e) => {
+  const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).display !== 'none' && !e.closest('[hidden]'); })
+  .map((e) => [e.tagName + (e.name ? '[' + e.name + ']' : '') + (e.textContent || '').trim().slice(0, 18), Math.round(e.getBoundingClientRect().height * 10) / 10])"""
+
+
+def check_mjbizcon(b, base):
+    """/mjbizcon: the survey page, its form, its offline queue and its Functions and docs hooks."""
+    url = base + "/mjbizcon"
+    pg = b.new_page(viewport={"width": 390, "height": 844})
+    pg.goto(url); pg.wait_for_timeout(250)
+    robots = pg.evaluate("document.querySelector('meta[name=robots]')?.content || ''")
+    headers = (ROOT / "public" / "_headers").read_text(encoding="utf-8")
+    sitemap = (DIST / "sitemap-0.xml").read_text(encoding="utf-8")
+    llms = (ROOT / "public" / "llms.txt").read_text(encoding="utf-8")
+    record("mjbizcon", "/mjbizcon is noindex, in _headers, and out of the sitemap and llms.txt",
+           "noindex" in robots and "/mjbizcon" in headers and "mjbizcon" not in sitemap and "mjbizcon" not in llms, robots)
+    record("mjbizcon", "/mjbizcon is the bare layout (wordmark only: no nav, no newsletter)", pg.evaluate("!document.querySelector('#primaryNav') && !document.querySelector('#newsletter-form')"))
+    text = norm(pg.evaluate("document.body.innerText"))
+    for need in ("Three questions for suppliers at MJBizCon.", "Tap an answer to each. It takes about twenty seconds. After the show I'll publish what everyone said, with no names attached.",
+                 "Your email, if you'd like the results (optional)", "I'll send you the results once, and use your email for nothing else.", "Send my answers"):
+        record("mjbizcon", f"/mjbizcon shows \"{need[:48]}\"", norm(need) in text, need)
+    got = pg.evaluate("""() => [...document.querySelectorAll('#surveyForm fieldset')].map((f) => [f.querySelector('legend').textContent.trim(), [...f.querySelectorAll('label.choice span')].map((s) => s.textContent.trim())])""")
+    want = [[norm(q), [norm(a) for a in answers]] for q, answers in SURVEY_Q]
+    record("mjbizcon", "/mjbizcon shows all three questions with their answers, in order", [[norm(q), [norm(a) for a in an]] for q, an in got] == want, str(got)[:200])
+    shape = pg.evaluate("""() => { const e = document.querySelector('#sv-email'); return [e.required, e.type, document.querySelectorAll('#surveyForm input[type=radio]').length]; }""")
+    record("mjbizcon", "the email field is optional (type email, not required)", shape[0] is False and shape[1] == "email", str(shape))
+    record("mjbizcon", "the answers are 14 radio inputs", shape[2] == 14, str(shape))
+    filled = pg.evaluate("document.querySelectorAll('.btn:not(.alt), button[type=submit]:not(.txtlink)').length")
+    record("mjbizcon", "/mjbizcon has one filled button", filled == 1, str(filled))
+    pg.close()
+    # every control is at least 48px tall, and nothing overflows from 320 to 1440
+    for vw, vh in VIEWPORTS:
+        pg = b.new_page(viewport={"width": vw, "height": vh})
+        pg.goto(url); pg.wait_for_timeout(200)
+        small = [c for c in pg.evaluate(CONTROLS_JS) if c[1] < 47.5]
+        record("mjbizcon", f"at {vw}: every control is at least 48px tall", not small, str(small))
+        record("mjbizcon", f"at {vw}: no horizontal overflow", pg.evaluate("document.documentElement.scrollWidth") == vw)
+        pg.close()
+    # no JavaScript: the line shows, the form does not
+    ctx = b.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844})
+    pg = ctx.new_page(); pg.goto(url)
+    nojs = norm(pg.evaluate("document.body.innerText"))
+    record("mjbizcon", "without JavaScript the page says \"You need JavaScript switched on to send this.\" and shows no form",
+           "You need JavaScript switched on to send this." in nojs and not pg.evaluate("document.querySelector('#surveyForm').getBoundingClientRect().height > 0"))
+    ctx.close()
+    # behaviour with the Turnstile script and the endpoint stubbed
+    ctx = b.new_context(viewport={"width": 390, "height": 844})
+    posts = []
+
+    net = {"down": False}
+
+    def api(route):
+        if net["down"]:
+            route.abort("internetdisconnected")
+            return
+        posts.append(route.request.post_data_json)
+        route.fulfill(status=200, content_type="application/json", body='{"ok":true}')
+    ctx.route("**/challenges.cloudflare.com/**", lambda r: r.fulfill(status=200, content_type="text/javascript", body=TURNSTILE_STUB))
+    ctx.route("**/api/survey", api)
+    pg = ctx.new_page(); pg.goto(url); pg.wait_for_timeout(250)
+    pg.click("#surveySubmit"); pg.wait_for_timeout(200)
+    record("mjbizcon", "sending with a question unanswered posts nothing and says so", not posts and "no answer yet" in pg.inner_text("#surveyStatus"), str(posts))
+    for q, v in (("q1", "referrals"), ("q2", "fourplus"), ("q3", "wrong")):
+        pg.click(f'label.choice:has(input[name={q}][value={v}])')
+    sel = pg.evaluate("""() => [...document.querySelectorAll('.choice input:checked + span')].map((s) => getComputedStyle(s).backgroundColor)""")
+    record("mjbizcon", "a chosen answer sits on yellow, one per question", sel == [YELLOW] * 3, str(sel))
+    pg.evaluate("() => { window.dataLayer.length = 0; }")
+    pg.click("#surveySubmit"); pg.wait_for_timeout(500)
+    ev = pg.evaluate("() => dataLayer.filter((e) => e.event === 'survey_submit').map(({event, survey, ...rest}) => ({event, survey, extra: Object.keys(rest).filter((k) => !k.startsWith('gtm.'))}))")
+    done = norm(pg.inner_text("#surveyDone"))
+    p0 = posts[0] if posts else {}
+    record("mjbizcon", "a send posts the three codes, no email and a token, and thanks the person",
+           len(posts) == 1 and p0.get("q1") == "referrals" and p0.get("q2") == "fourplus" and p0.get("q3") == "wrong" and p0.get("email") is None and bool(p0.get("token")) and "Thank you. That's everyone's answers in one place soon." in done, str(posts))
+    record("mjbizcon", "survey_submit reaches dataLayer with the survey name and no answers", ev == [{"event": "survey_submit", "survey": "mjbizcon-2026", "extra": []}], str(ev))
+    link = pg.evaluate("document.querySelector('#surveyAi').getAttribute('href')")
+    record("mjbizcon", "after a send the /cannabis text link and \"Next person\" show", link == "/cannabis" and "See what I found when I asked AI tools about suppliers" in done and "Next person" in done, done)
+    small = [c for c in pg.evaluate(CONTROLS_JS) if c[1] < 47.5]
+    record("mjbizcon", "after a send every control is at least 48px tall", not small, str(small))
+    record("mjbizcon", "after a send nothing overflows at 390", pg.evaluate("document.documentElement.scrollWidth") == 390)
+    pg.click("#surveyNext"); pg.wait_for_timeout(100)
+    reset = pg.evaluate("[document.querySelectorAll('#surveyForm input:checked').length, !document.querySelector('#surveyForm').hidden, document.querySelector('#surveyDone').hidden]")
+    record("mjbizcon", "\"Next person\" clears the answers and shows the form again", reset == [0, True, True], str(reset))
+    # email: a bad one is stopped, a good one goes out
+    for q, v in (("q1", "shows"), ("q2", "once"), ("q3", "notyet")):
+        pg.click(f'label.choice:has(input[name={q}][value={v}])')
+    pg.fill("#sv-email", "not-an-email")
+    n = len(posts)
+    pg.click("#surveySubmit"); pg.wait_for_timeout(200)
+    record("mjbizcon", "a badly shaped email posts nothing", len(posts) == n)
+    pg.fill("#sv-email", "buyer@example.com")
+    pg.click("#surveySubmit"); pg.wait_for_timeout(500)
+    record("mjbizcon", "a good email goes out with the answers", len(posts) == n + 1 and posts[-1].get("email") == "buyer@example.com", str(posts[-1:]))
+    pg.click("#surveyNext")
+    # offline: the answers wait in localStorage and go out on the online event, each with a fresh token
+    for q, v in (("q1", "outreach"), ("q2", "twice"), ("q3", "described")):
+        pg.click(f'label.choice:has(input[name={q}][value={v}])')
+    pg.wait_for_timeout(200)
+    ctx.set_offline(True)
+    net["down"] = True
+    n = len(posts)
+    pg.click("#surveySubmit"); pg.wait_for_timeout(600)
+    saved = pg.evaluate("JSON.parse(localStorage.getItem('mjbizcon-2026-queue') || '[]')")
+    msg = norm(pg.inner_text("#surveyDone"))
+    record("mjbizcon", "offline: the answers are kept in localStorage and the page says so",
+           len(saved) == 1 and saved[0]["q1"] == "outreach" and len(posts) == n and "Saved on this phone. It'll send when you're back online." in msg, f"{saved} {msg}")
+    record("mjbizcon", "offline: \"Next person\" shows and the page does not overflow", "Next person" in msg and pg.evaluate("document.documentElement.scrollWidth") == 390)
+    ctx.set_offline(False)
+    net["down"] = False
+    pg.evaluate("window.dispatchEvent(new Event('online'))"); pg.wait_for_timeout(900)
+    left = pg.evaluate("JSON.parse(localStorage.getItem('mjbizcon-2026-queue') || '[]').length")
+    record("mjbizcon", "back online: the queued answers are sent with a token and the queue empties",
+           left == 0 and len(posts) == n + 1 and posts[-1].get("q1") == "outreach" and bool(posts[-1].get("token")), str(posts[-1:]))
+    pg.close(); ctx.close()
+    # source and config hooks
+    fsrc = (ROOT / "functions" / "api" / "survey.ts").read_text(encoding="utf-8")
+    record("mjbizcon", "survey.ts verifies Turnstile (action survey) before it validates or writes, and stores no IP and no user agent",
+           "verifyTurnstile(body.token, 'survey'" in fsrc and fsrc.index("verifyTurnstile(body") < fsrc.index("invalid_answer") < fsrc.index("`${SURVEY}:")
+           and "User-Agent" not in fsrc.split("export const onRequestPost")[1])
+    wr = (ROOT / "wrangler.toml").read_text(encoding="utf-8")
+    record("mjbizcon", "wrangler.toml binds SURVEYS to its namespace", 'binding = "SURVEYS"' in wr and "053c24075c774c9eacdb928ddbed93d8" in wr)
+    record("mjbizcon", ".gitignore blocks the survey CSV", "survey-*.csv" in (ROOT / ".gitignore").read_text(encoding="utf-8"))
+    ssrc = (ROOT / "src" / "scripts" / "survey.ts").read_text(encoding="utf-8")
+    record("mjbizcon", "survey.ts pushes survey_submit without answers", "event: 'survey_submit', survey: SURVEY" in ssrc)
+
+
 def check_functions_bytes():
     r = subprocess.run(["git", "diff", "--quiet", "main", "--"] + list(FUNCTION_FILES), cwd=ROOT)
     record("bytes", "functions/api/subscribe.ts, contact.ts and lib/turnstile.ts are byte-identical to main", r.returncode == 0)
@@ -1130,6 +1264,11 @@ def sloplint(base, routes):
         fails = [ln for ln in mine if re.match(r"FAIL\s", ln)]
         reflex = [ln for ln in mine if re.match(r"REFLEX\s", ln)]
         rejected = [ln for ln in mine if "REJECTED" in ln]
+        if route == "/mjbizcon":
+            # Accepted by ruling: the survey is fourteen tap rows (a hand-held form, not a landing page), so its one button sits
+            # below the 1280x800 fold on purpose (44b) and it has no hero to center (REFLEX 79).
+            fails = [ln for ln in fails if not re.match(r"FAIL\s+44b\b", ln)]
+            reflex = [ln for ln in reflex if not re.match(r"REFLEX\s+79\b", ln)]
         pending = not composition_done(route)
         # Gate 58 (word density) is accepted on text-heavy routes and on pages still to be rewritten.
         gate58 = [ln for ln in fails if re.match(r"FAIL\s+58\b", ln)] if (pending or (route.startswith(GATE58_ACCEPTED) or route in GATE58_ACCEPTED_EXACT)) else []
@@ -1189,7 +1328,7 @@ def main():
                         check_leverbar_short_phone(b, base)
                     except Exception as e:
                         record("leverbar", "the 375x667 lever bar checks run to the end", False, repr(e)[:200])
-                    for fn in (check_copy, check_forms, check_schema, check_consent, check_tracking, check_banner_phone, check_tools, check_game, check_levers_page, check_lever_index, check_one_job):
+                    for fn in (check_copy, check_forms, check_mjbizcon, check_schema, check_consent, check_tracking, check_banner_phone, check_tools, check_game, check_levers_page, check_lever_index, check_one_job):
                         try:
                             fn(b, base)
                         except Exception as e:

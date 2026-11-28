@@ -7,6 +7,11 @@ pages_build_output_dir = "./dist"
 binding = "SUBSCRIBERS"
 id = "3c458d182b9448de93fcfc9e194d1179"
 
+# MJBizCon 2026 supplier survey (Pages Function: functions/api/survey.ts; export: scripts/survey-export.mjs)
+[[kv_namespaces]]
+binding = "SURVEYS"
+id = "053c24075c774c9eacdb928ddbed93d8"
+
 # Contact form config (Pages Function: functions/api/contact.ts)
 # RESEND_API_KEY is set separately as an encrypted secret, never here.
 [vars]
