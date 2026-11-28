@@ -3,7 +3,8 @@
 // words (chosen, won, delivered, kept) are the framework's own. Copy master: content/pages/growth-levers.md.
 // Every square in the Table takes four strokes, one for each of the four. With script, a reader takes one away
 // (src/scripts/levers.ts sets data-weak on the section) and every square opens on that side. The four controls sit
-// directly above the two drawings they change, on every screen.
+// directly above the two drawings they change, on every screen, two by two (in one row the fourth, Retention, used to
+// wrap onto a line of its own).
 // The four are sides and the ten are places: nobody adds them together.
 import Table from './Table.astro';
 import { block, square } from './draw';
@@ -59,7 +60,7 @@ const alt = `One large square drawn in four strokes. ${cutterList.map((c) => `${
 </section>
 
 <style>
-  .cross { padding-block: var(--s-12) var(--s-13); }
+  .cross { padding-block: var(--s-12); }
   .cross > .g { align-items: center; }
   .head { font-size: clamp(36px, 4.4vw, 64px); max-width: 10em; }
   .intro { margin-top: var(--s-5); font-size: 24px; line-height: 1.45; }
@@ -74,8 +75,9 @@ const alt = `One large square drawn in four strokes. ${cutterList.map((c) => `${
   .weak { display: none; margin-bottom: var(--s-6); }
   :global(.js) .weak { display: block; }
   .wl { font-family: var(--font-label); font-weight: 600; font-size: 18px; line-height: 1.3; }
-  .wb { margin-top: var(--s-3); display: flex; flex-wrap: wrap; gap: var(--s-2); }
-  .wk { appearance: none; border: 2px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); min-height: 44px; padding: 0 var(--s-3); font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 16px; line-height: 1.2; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .wb { margin-top: var(--s-3); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+  .wk:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  .wk { text-align: left; appearance: none; border: 2px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); min-height: 44px; padding: 0 var(--s-3); font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 16px; line-height: 1.2; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .wk[aria-pressed="true"] { background: var(--accent); }
   .pics { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); column-gap: var(--s-6); align-items: center; }
   .one { display: block; width: 100%; height: auto; overflow: visible; }
@@ -91,14 +93,16 @@ const alt = `One large square drawn in four strokes. ${cutterList.map((c) => `${
     .cross > .g > .sp { grid-column: 1 / -1; }
     .play { margin-top: var(--s-10); max-width: 600px; }
   }
+  @media (max-width: 419px) { .wb { grid-template-columns: 1fr; } }
   @media (max-width: 759px) {
-    .cross { padding-block: var(--s-11) var(--s-12); }
+    .cross { padding-block: var(--s-10); }
     .intro { font-size: 21px; }
     .lead { font-size: 20px; }
     .list { grid-template-columns: 1fr; row-gap: var(--s-6); margin-top: var(--s-7); }
     .nm { font-size: 30px; }
     .play { margin-top: var(--s-9); }
     .pics { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: var(--s-3); }
+    .wk { font-size: 15px; padding: 0 var(--s-2); }
     .w { font-size: 24px; }
   }
 </style>

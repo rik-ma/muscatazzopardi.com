@@ -1,16 +1,17 @@
 ---
 // Home: the owner's problem. Copy master: content/pages/home.md, "Section: the problem".
 // The drawing is the section's second paragraph as one bar: what a client spends on work like yours, the part
-// that comes to you in ink and the rest on yellow, running off the page. Its three labels are the master's own
+// that comes to you in ink and the rest on yellow. The bar starts and ends on the page's margins, closed at both ends
+// (it used to run off the right edge, which read as a clipped drawing). Its three labels are the master's own
 // words (the bracket's line is lever 1 in src/data/levers.ts). The split carries no figure: nobody has measured it.
 import { line, stroke, block } from './hand';
 
 const YOU = 30; // the ink part's share of the drawing's width, in percent; an illustration, never a statistic
 const you = block(6, 994, 8, 92, 11, 3.2);
-const themTop = line(-4, 9, 1010, 8, 23, 6, 2.6);
-const themBottom = line(-4, 91, 1010, 92, 31, 6, 2.6);
-const span = line(4, 22, 1010, 20, 47, 6, 2.5);
+const them = block(3, 997, 9, 91, 23, 1.6);
+const span = line(4, 22, 996, 20, 47, 6, 2.5);
 const tick = stroke(5, 4, 3, 44, 53, 1.5);
+const tickEnd = stroke(996, 4, 997, 44, 59, 1.5);
 ---
 
 <section class="problem" aria-labelledby="problem-h">
@@ -24,7 +25,7 @@ const tick = stroke(5, 4, 3, 44, 53, 1.5);
   <div class="draw" data-draw role="img" aria-label="One bar for what your current clients spend on work like yours. A short part of it comes to you. The longer part goes to your competitors." style={`--you:${YOU}%`}>
     <div class="all" aria-hidden="true">
       <p class="what">What your current clients spend on work like yours</p>
-      <svg class="span" viewBox="0 0 1000 48" preserveAspectRatio="none"><path d={tick} /><path d={span} /></svg>
+      <svg class="span" viewBox="0 0 1000 48" preserveAspectRatio="none"><path d={tick} /><path d={span} /><path d={tickEnd} /></svg>
     </div>
     <div class="bar" aria-hidden="true">
       <div class="part you">
@@ -32,7 +33,7 @@ const tick = stroke(5, 4, 3, 44, 53, 1.5);
         <span class="lbl">Comes to you</span>
       </div>
       <div class="part them">
-        <svg viewBox="0 0 1000 100" preserveAspectRatio="none"><rect class="fill" x="-10" y="9" width="1030" height="82" /><path d={themTop} /><path d={themBottom} /></svg>
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path class="fill" d={them} /></svg>
         <span class="lbl">Goes to your competitors</span>
       </div>
     </div>
@@ -46,17 +47,16 @@ const tick = stroke(5, 4, 3, 44, 53, 1.5);
 </section>
 
 <style>
-  /* double air above: the question opens the page's second act */
-  .problem { padding-block: 200px var(--s-16); overflow-x: clip; }
+  .problem { padding-block: var(--s-14) var(--s-12); overflow-x: clip; }
   .head { font-size: clamp(64px, 7.5vw, 108px); line-height: 0.94; max-width: 12em; }
   .first { margin-top: var(--s-10); font-size: 22px; line-height: 1.5; }
-  .second { margin-top: var(--s-12); font-family: var(--font-text); font-size: 34px; line-height: 1.28; letter-spacing: -0.005em; text-wrap: pretty; }
+  .second { margin-top: var(--s-9); font-family: var(--font-text); font-size: 34px; line-height: 1.28; letter-spacing: -0.005em; text-wrap: pretty; }
 
-  /* the one break in the grid: the drawing starts on the left margin and runs off the right edge of the page */
-  .draw { margin-top: var(--s-14); padding-left: max(var(--m), calc((100% - 1280px) / 2)); }
+  /* the drawing runs the full width of the page's content, margin to margin */
+  .draw { margin-top: var(--s-10); padding-inline: max(var(--m), calc((100% - 1280px) / 2)); }
   .draw svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
   .draw svg path, .draw svg rect { vector-effect: non-scaling-stroke; }
-  .what { font-family: var(--font-label); font-weight: 600; font-size: 19px; line-height: 1.25; padding-right: var(--m); }
+  .what { font-family: var(--font-label); font-weight: 600; font-size: 19px; line-height: 1.25; }
   .span { height: 40px; margin-top: var(--s-2); }
   .bar { display: flex; height: 168px; margin-top: var(--s-2); }
   .part { position: relative; min-width: 0; display: flex; align-items: center; }
@@ -64,7 +64,7 @@ const tick = stroke(5, 4, 3, 44, 53, 1.5);
   .you { flex: 0 0 var(--you); color: var(--paper); }
   .them { flex: 1; }
   .ink { fill: var(--ink); }
-  .fill { fill: var(--accent); stroke: none; }
+  .fill { fill: var(--accent); }
   .lbl { position: relative; font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 44px; line-height: 0.98; letter-spacing: -0.005em; word-spacing: 0.06em; padding-inline: var(--s-7); }
 
   /* drawn once when the bar scrolls into view; src/scripts/draw.ts marks it .pre, then swaps that for .in; without script the bar is there from the start */
@@ -84,15 +84,15 @@ const tick = stroke(5, 4, 3, 44, 53, 1.5);
     .lbl { font-size: 34px; padding-inline: var(--s-5); }
   }
   @media (max-width: 759px) {
-    .problem { padding-block: var(--s-15) var(--s-13); }
+    .problem { padding-block: var(--s-11) var(--s-10); }
     .head { font-size: clamp(46px, 13.4vw, 64px); }
     .first { font-size: 20px; }
-    .draw { margin-top: var(--s-11); --you: 34% !important; }
+    .draw { margin-top: var(--s-9); --you: 34% !important; }
     .what { font-size: 17px; max-width: 17em; }
     .span { height: 32px; }
     .bar { height: 148px; }
     .draw svg { stroke-width: 4; }
     .lbl { font-stretch: 100%; font-weight: 700; font-size: 19px; line-height: 1.15; letter-spacing: 0; word-spacing: 0; padding-inline: var(--s-4) var(--s-3); }
-    .second { margin-top: var(--s-10); font-size: 24px; line-height: 1.3; }
+    .second { margin-top: var(--s-8); font-size: 24px; line-height: 1.3; }
   }
 </style>

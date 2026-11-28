@@ -1,13 +1,16 @@
 ---
-// About: Richard's path, drawn. One stroke for each thing he does, starting at its year on one scale and running off
-// the right edge of the page while it is still going. Stanford's program is a square: it has an end.
+// About: Richard's path, drawn. One stroke for each thing he does, starting at its year on one scale and running to
+// today at the right end of the drawing. The scale is drawn along the top: a line with a tick and a label every two
+// years, and "Today" at its end. Stanford's program is a square: it has an end.
 // Every fact is already on the site: the dates for Vistage, Stanford, Northeastern and ICOM are in the About master
 // (content/pages/about.md); 2016 (the two agencies became Switch) is in content/essays/four-day-week.md and 2019
 // (the four-day week) in content/essays/kindness.md. ICOM has no year in the master, so its stroke starts in dots.
 import { line, block } from '../levers/draw';
 
-const FROM = 2016, TO = 2027; // the scale: the left edge of the drawing to the right edge of the page
+const FROM = 2016, TO = 2026.92; // the scale: the left edge of the drawing to today (late November 2026) at its right edge
 const at = (y: number) => ((y - FROM) / (TO - FROM)) * 100;
+const ticks = [2016, 2018, 2020, 2022, 2024, 2026].map((y, i) => ({ y, at: at(y), minor: i % 2 === 1 }));
+const axis = line(0, 10, 1000, 11, 1790, 7, 1.4);
 const rows = [
   { year: 2016, what: 'Switch, with my brother Ed', also: { year: 2019, what: 'The four-day week' } },
   { year: 2018, what: 'Vistage member' },
@@ -16,10 +19,15 @@ const rows = [
   { year: 2023, what: 'Vistage Chair' },
   { year: null, what: 'ICOM, Strategic Committee' },
 ].map((r, i) => ({ ...r, d: line(0, 10, 1000, 11, 1800 + i * 9, 7, 2), sq: block(2, 30, 2, 30, 1860 + i, 1.4) }));
-const alt = 'A timeline from 2016. Switch runs from 2016 and its four-day week from 2019. Vistage member from 2018. Guest lecturer at Northeastern University from 2020. Stanford Graduate School of Business Executive Leadership Program, 2022. Vistage Chair from 2023. The ICOM Strategic Committee has no start year. Every line except Stanford runs on to today.';
+const alt = 'A timeline from 2016 to today, with every second year marked along the top. Switch runs from 2016 and its four-day week from 2019. Vistage member from 2018. Guest lecturer at Northeastern University from 2020. Stanford Graduate School of Business Executive Leadership Program, 2022. Vistage Chair from 2023. The ICOM Strategic Committee has no start year. Every line except Stanford runs on to today.';
 ---
 
 <div class="path" data-draw role="img" aria-label={alt}>
+  <div class="axis" aria-hidden="true">
+    <svg class="ax" viewBox="0 0 1000 20" preserveAspectRatio="none"><path d={axis} /></svg>
+    {ticks.map((t) => <span class:list={['tick', { minor: t.minor, first: t.at === 0 }]} style={`--at:${t.at}%`}><b>{t.y}</b></span>)}
+    <span class="tick end" style="--at:100%"><b>Today</b></span>
+  </div>
   <ol aria-hidden="true">
     {rows.map((r, i) => (
       <li style={`--at:${r.year ? at(r.year) : at(2024)}%;--o:${i}`} class:list={{ open: !r.year }}>
@@ -38,10 +46,18 @@ const alt = 'A timeline from 2016. Switch runs from 2016 and its four-day week f
 </div>
 
 <style>
-  /* the strokes start on the page's left margin scale and run off its right edge */
-  .path { overflow-x: clip; padding-left: max(var(--m), calc((100% - 1280px) / 2)); }
-  li + li { margin-top: var(--s-8); }
-  .what { font-family: var(--font-label); font-weight: 600; font-size: 20px; line-height: 1.25; display: flex; align-items: baseline; gap: var(--s-4); padding-right: var(--m); }
+  /* the drawing runs the width of the page's content: its left edge is 2016 and its right edge is today */
+  .path { padding-inline: max(var(--m), calc((100% - 1280px) / 2)); }
+  .axis { position: relative; height: 54px; margin-bottom: var(--s-8); }
+  .ax { position: absolute; left: 0; top: 0; width: 100%; height: 20px; display: block; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 3px; stroke-linecap: square; }
+  .ax path { vector-effect: non-scaling-stroke; }
+  .tick { position: absolute; left: var(--at); top: 2px; width: 3px; height: 18px; background: var(--ink); }
+  .tick b { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); font-family: var(--font-label); font-weight: 600; font-size: 16px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+  .tick.first b { left: 0; transform: none; }
+  .tick.end { margin-left: -3px; }
+  .tick.end b { left: auto; right: 0; transform: none; }
+  li + li { margin-top: var(--s-7); }
+  .what { font-family: var(--font-label); font-weight: 600; font-size: 20px; line-height: 1.25; display: flex; align-items: baseline; gap: var(--s-4); }
   .yr { font-size: 44px; line-height: 0.9; flex: none; min-width: 2.1em; }
   .run { position: relative; margin-top: var(--s-3); height: 28px; }
   .ln { position: absolute; left: var(--at); right: 0; top: 4px; width: calc(100% - var(--at)); height: 20px; display: block; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 7px; stroke-linecap: square; }
@@ -60,6 +76,9 @@ const alt = 'A timeline from 2016. Switch runs from 2016 and its four-day week f
   }
 
   @media (max-width: 759px) {
+    .axis { margin-bottom: var(--s-7); }
+    .tick.minor b { display: none; }
+    .tick b { font-size: 15px; }
     li + li { margin-top: var(--s-7); }
     .what { font-size: 17px; gap: var(--s-3); }
     .yr { font-size: 32px; }

@@ -31,3 +31,5 @@ Every growth lever needs someone to say yes, and the levers you can keep pulling
 I live in Gozo with my wife Sarah, an amazingly talented artist across many mediums who focuses on embroidery with [The Secret Rose](https://www.instagram.com/the_secret_rose/). We're slowly (oh so slowly) rebuilding and renovating a 400-year-old farmhouse. I write, I hike, I run (very slow marathons included; I train for them regularly, with mixed grace), and I shoot street and architecture photography. I read a lot of philosophy, with a soft spot for the existentialists and the Stoics, though I'll make the case for the Epicureans and even the hedonists over a glass of wine.
 
 If any of that sounds like the start of a conversation, [I'd like to hear from you](/contact).
+
+[The path drawing: a line along the top with the years 2016, 2018, 2020, 2022, 2024 and 2026 and, at its end, the word Today. Every stroke starts at its year and ends at Today.]
