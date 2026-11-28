@@ -54,21 +54,21 @@ when I reworded the same questions without it
 
 Asked to compare two named suppliers, Gemini refused 6 times in 12.
 
-## Section: What the person checking your quote reads (on paper)
+## Section: When your buyer asks an AI tool to check you, this is what comes back (on paper)
 
-Heading: What the person checking your quote reads
+Heading: When your buyer asks an AI tool to check you, this is what comes back
 
-**I Love Growing Marijuana. Humboldt Seed Company. This Is Why I'm High.**
-Perplexity cited all three in both of its answers on commercial LED lighting. A buyer fitting out a licensed facility got advice written for a grow tent in a spare bedroom.
+**Advice written for home growers.**
+I asked Perplexity about commercial LED lighting. Both times, it built its answer on three home-grow blogs. A buyer fitting out a licensed facility would get advice written for a grow tent in a spare bedroom.
 
-**Your rival's website, five times.**
-Asked to compare two dehumidification manufacturers by name, Perplexity cited one's site five times and the other's not at all. In both runs it also found room for a third manufacturer nobody had asked about.
+**Your rival's website, and not yours.**
+I asked Perplexity to compare two dehumidifier makers by name. It quoted one maker's own website five times and the other's not once, and both times it added a third maker I hadn't asked about.
 
-**The firm that writes the guide gets the citation.**
-Distru publishes "best dispensary POS" guides, and its site was cited in 10 of the 24 answers about cannabis software. Canix, which publishes its own comparison of seed-to-sale platforms, was cited in 9.
+**The tools quote the firm that writes the buying guide.**
+Distru publishes guides to the best dispensary point-of-sale systems, and the AI tools quoted its site in 10 of 24 answers about cannabis software. Canix publishes its own comparison of seed-to-sale platforms, and the tools quoted it in 9.
 
-**Most of it can't be bought.**
-The tools also cited G2, Cannabis Business Times, Metrc, state regulators, MJBizDaily's buyer's guide and the MJBiz directory. A supplier can get onto every one of them. What counts is what your entry says when the tool reads it.
+**You can get onto most of the sources, free.**
+The tools also drew on G2, Cannabis Business Times, Metrc, state regulators, MJBizDaily's buyer's guide and the MJBiz directory. You can list your company on every one of them, and the tools repeat whatever your listing says.
 
 ## Section: Who gets named in your category (on paper)
 
