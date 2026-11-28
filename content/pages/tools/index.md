@@ -2,7 +2,7 @@
 page: tools
 url: /tools
 browser-title: Tools for owners of B2B firms | Richard Muscat Azzopardi
-meta-description: Five short calculators for owners of B2B firms: the money your clients spend with competitors, what a discount or a price rise does to gross profit, how much the firm depends on you, how much rides on your biggest clients, and what is in the quotes nobody chased.
+meta-description: Five short calculators for owners of B2B firms: the money your clients spend with competitors, what a discount or a price rise does to gross profit, how much the firm depends on you, how much rides on your biggest clients, and what is in the quotes nobody chased. And one game: a year of growth levers at a made-up firm.
 og-title: Five sums for the owner of a B2B firm.
 # EDIT-THEN-SYNC. Prose master for src/pages/tools/index.astro.
 # The tools are in the main menu (after Growth Levers) and in the footer.
@@ -12,7 +12,7 @@ og-title: Five sums for the owner of a B2B firm.
 
 # Tools
 
-Five sums you can do on your phone, with figures you already know. I don't ask for your email, and your figures stay in your browser.
+Five sums you can do on your phone, with figures you already know, and one game. I don't ask for your email, and your figures stay in your browser.
 
 ## Money on the table
 
@@ -33,3 +33,7 @@ Your three biggest clients as a share of your revenue, and what losing the bigge
 ## What's in the quotes nobody chased?
 
 The proposals you sent in the last 18 months and never followed up: an estimate of the work sitting with buyers who already know your firm.
+
+## Pull one lever
+
+A game. You run a made-up B2B firm for four quarters, pull one growth lever a quarter, and see what your choices do to its revenue, its gross profit and how much it depends on you.
