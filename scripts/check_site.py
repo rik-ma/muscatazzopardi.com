@@ -372,7 +372,7 @@ def check_copy(b, base):
                 missing.append(norm(u)[:70])
         record("copy", f"{route}: every paragraph and heading of {master} appears verbatim", not missing, "; ".join(missing[:4]))
         if route == "/cannabis":
-            for label in ("Your name", "Work email", "Your company", "What growth are you after? (optional)", "Ask for a call", "Ask for a 30-minute call", "For suppliers to the cannabis industry, after MJBizCon."):
+            for label in ("Your name", "Work email", "Your company", "What growth are you after? (optional)", "Ask for a call", "Ask for a 30-minute call", "For suppliers to the cannabis industry.", "Find out if AI tools name your company"):
                 record("copy", f"/cannabis shows \"{label}\"", norm(label) in text, label)
     # site.md: 404, newsletter, footer
     pg.goto(base + "/missing-page-for-the-404-check"); pg.wait_for_timeout(250)

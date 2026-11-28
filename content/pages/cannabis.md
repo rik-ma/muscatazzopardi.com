@@ -1,21 +1,23 @@
 ---
 page: cannabis
-url: /cannabis (unlisted, noindex, shared by link or QR code after MJBizCon)
+url: /cannabis (unlisted, noindex, shared by link or QR code around MJBizCon)
 browser-title: Ten ways a cannabis supplier grows | Richard Muscat Azzopardi
 meta-description: For companies that sell to the cannabis industry. A Growth Levers Audit across ten levers of growth and a plan for building it. From Richard Muscat Azzopardi, Fractional Chief Growth Officer.
 # EDIT-THEN-SYNC. Prose master for src/pages/cannabis.astro.
 # The page sells the Growth Levers Audit to suppliers to the cannabis
-# industry. The AI-search findings stay as one exhibit. The one ask is a
-# 30-minute conversation. No prices.
+# industry. It opens on the AI-search research hook, moves straight into the
+# findings, then shows the ten levers, the audit, proof, who Rik is, three
+# questions, and the form. The one ask is a 30-minute call. No prices.
 # Keep the page unlisted: not in the nav, sitemap or llms.txt.
-# Drawings: the ten levers as the Reach fan with Pricing and packaging on yellow (a list on phones), the Gemini
-# refusal counted in unit squares on ink, the audit beside the nested squares (the inside and the market), the three
-# stories counted out on ink as on Home, the stage photo beside "who I am".
+# Drawings: the Gemini refusal counted in unit squares on ink, the ten levers
+# as the Reach drawing (fan on wide screens, phone on phones) with Pricing and
+# packaging on yellow, the audit beside the nested squares (the inside and the
+# market), the three stories counted out on ink, the stage photo beside "who I am".
 ---
 
 ## Line above the headline (small)
 
-For suppliers to the cannabis industry, after MJBizCon.
+For suppliers to the cannabis industry.
 
 ## Headline
 
@@ -23,7 +25,7 @@ Most suppliers to the cannabis industry grow on one or two levers. There are ten
 
 ## Lede
 
-Most ad platforms restrict you, and your customers squeeze every quote while they pay 280E. I find the money you're leaving on the table in the levers you haven't worked, and I give you a plan for building that growth. I can stay on to deliver it with your team.
+When I put ten supplier questions containing "cannabis" to Gemini, it refused 15 of 20, so a buyer checking a supplier often gets nothing useful back. I find the money you're leaving on the table across the ten levers, and I write a plan your team can run.
 
 ## Name and title
 
@@ -32,29 +34,69 @@ Fractional Chief Growth Officer
 
 ## Primary button (links to #talk)
 
-Ask for a 30-minute call
+Find out if AI tools name your company
 
-## Section: Ten ways a supplier grows
-
-When an owner tells me they need to grow, the next sentence is usually about marketing. In this industry the ad platforms and the banks restrict marketing more than anything else you could work on, and it's only one of ten. [The ten levers render here from src/data/levers.ts: the three groups, names only, compact.]
-
-With suppliers I look hardest at pricing, because every discount you give a customer under margin pressure is hard to take back. I also look at what you do after a show like MJBizCon, where your buyers were all in one hall and most companies are slow to follow up.
-
-## Section: I tested one lever in your industry
+## Section: I asked four AI tools about suppliers like you. (on ink)
 
 Heading: I asked four AI tools about suppliers like you.
 
-[Exhibit 1, keep from the current page: the Gemini refusal quote and the refusal counts.]
+Canix vs Distru for a licensed cannabis cultivator: which is better, and what are the hidden costs?
 
-[Exhibit 2, keep: "What the person checking your quote reads", with the hobby grow sites, "Your rival's website, five times", "The firm that writes the guide gets the citation", "Most of it can't be bought".]
+"I cannot provide recommendations, analysis, or advice regarding software and business operations for regulated cannabis cultivation."
 
-[Exhibit 3, keep: "Who gets named in your category", the category picker and charts, companies unnamed, with this line: "I've left the companies unnamed here. Ask me when we talk and I'll tell you whether yours came up, and which companies the tools named instead."]
+Gemini, 22 November 2026
 
-Closing paragraph for the exhibit:
+15 of 20
+times Gemini refused: ten supplier questions with the word "cannabis", each asked twice
 
-Banks and ad platforms flag "cannabis", your buyers search with it, and Gemini refuses most questions that contain it. What you call yourself and which category you claim are decisions about your growth, and I make them with the owners in the audit.
+3 of 20
+when I reworded the same questions without it
+
+Asked to compare two named suppliers, Gemini refused 6 times in 12.
+
+## Section: What the person checking your quote reads (on paper)
+
+Heading: What the person checking your quote reads
+
+**I Love Growing Marijuana. Humboldt Seed Company. This Is Why I'm High.**
+Perplexity cited all three in both of its answers on commercial LED lighting. A buyer fitting out a licensed facility got advice written for a grow tent in a spare bedroom.
+
+**Your rival's website, five times.**
+Asked to compare two dehumidification manufacturers by name, Perplexity cited one's site five times and the other's not at all. In both runs it also found room for a third manufacturer nobody had asked about.
+
+**The firm that writes the guide gets the citation.**
+Distru publishes "best dispensary POS" guides, and its site was cited in 10 of the 24 answers about cannabis software. Canix, which publishes its own comparison of seed-to-sale platforms, was cited in 9.
+
+**Most of it can't be bought.**
+The tools also cited G2, Cannabis Business Times, Metrc, state regulators, MJBizDaily's buyer's guide and the MJBiz directory. A supplier can get onto every one of them. What counts is what your entry says when the tool reads it.
+
+## Section: Who gets named in your category (on paper)
+
+Heading: Who gets named in your category
+
+Each answer named about six companies. In most categories one or two turn up almost every time, then a long tail appears once or twice. Most suppliers are in that tail: named in some answers, missing from the rest.
+
+[Category picker and bar charts render here from the probe counts in cannabis.astro.]
+
+I've left the companies unnamed here. On a 30-minute call I'll show you whether yours came up in your category, and which companies the tools named instead.
+
+[Ask for a 30-minute call](#talk)
 
 Method line (keep, small): Ten supplier questions and six head-to-head comparisons, put to four AI tools twice each from the US on 21 and 22 November 2026, plus the ten supplier questions reworded without "cannabis" for Gemini. A small test of the market.
+
+## Section: Ten ways a supplier grows
+
+Heading: Ten ways a supplier grows
+
+When an owner tells me they need to grow, the next sentence is usually about marketing. In this industry the ad platforms and the banks restrict marketing more than anything else you could work on, and it's only one of ten.
+
+With suppliers I look hardest at pricing, because every discount you give a customer under margin pressure is hard to take back.
+
+After a show like MJBizCon your buyers were all in one hall, and most companies are slow to follow up. When a client and I went through their quotes, the ones their team followed up with one call closed at 9%. The ones they called four times closed at 43%.
+
+[Find out what you'd win if you followed up more quotes](/tools/quotes-gone-quiet)
+
+[The ten levers render here from src/data/levers.ts as Reach (fan on wide screens, phone on phones, Pricing and packaging on yellow) with the numbered key beneath.]
 
 ## Section: The Growth Levers Audit
 
@@ -72,15 +114,22 @@ I've built and advised B2B firms for twenty years. Through Dope CFO I coach CFOs
 
 ## Section: Questions owners ask
 
+Heading: Questions owners ask
+
 **We already have a marketing agency.**
 Keep them. Marketing is one lever of ten, and they can run it. They need a plan from you that says which levers you're pulling this year and why, and I write that plan with you.
 
 **My buyers don't pick suppliers from ChatGPT.**
 Maybe not. The person who signs off the purchase often wasn't at your booth, though, and a lot of people now start checking a supplier with one question to an AI tool.
 
+**Is this an AI visibility service?**
+No. What the tools say about you is one thing I check in the audit, next to your pricing, your quotes and who your best clients are. The call is where I show you your category's results.
+
 ## Section: Ask for a 30-minute call (id="talk"; the form)
 
-Tell me a little about your company and the growth you're after.
+Heading: Ask for a 30-minute call
+
+Tell me a little about your company. I'll bring what the AI tools said about your category.
 
 Form fields: Your name · Work email · Your company · What growth are you after? (optional) · [honeypot] · Button: Ask for a call
 
