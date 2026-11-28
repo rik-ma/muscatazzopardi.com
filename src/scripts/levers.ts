@@ -1,11 +1,12 @@
-// src/scripts/levers.ts: the Growth Levers page's three small behaviors. The page is complete without this file:
+// src/scripts/levers.ts: the Growth Levers page's small behaviors. The page is complete without this file:
 // every drawing is finished in the HTML, every lever has its own address and opens by hand, and the controls below
 // stay hidden. (The calculator has its own script, in components/tools/MoneyTable.astro.)
 //
 // 1. A lever opens when something points at it (TenLevers.astro): the address the page was opened with, or any link
 //    on the page to #account-growth and the rest.
+//    A lever a reader opens by hand writes its address into the address bar (no scroll, no history entry), "Previous"
+//    and "Next" close the lever they are in, and the index at the top of the list marks the lever on screen.
 // 2. Take one of the four away (CrossCutters.astro): sets data-weak on the section, and every square opens on that side.
-// 3. The three numbers (Foundation.astro): a slider moves each row of ten squares. Nothing is stored or sent.
 
 // 1. open the lever an address points at
 const openAt = (hash: string, scroll: boolean) => {
@@ -27,6 +28,36 @@ document.addEventListener('click', (ev) => {
   if (a) openAt(a.getAttribute('href')!, false);
 });
 
+// previous and next close the lever a reader is leaving, so the list stays one lever long
+document.addEventListener('click', (ev) => {
+  const a = ev.target instanceof Element ? ev.target.closest<HTMLAnchorElement>('a[data-step]') : null;
+  a?.closest('details')?.removeAttribute('open');
+}, true);
+// an opened lever's address goes into the address bar, for sharing
+for (const lever of document.querySelectorAll<HTMLDetailsElement>('details[data-lever-section]')) {
+  lever.querySelector('summary')?.addEventListener('click', () => {
+    setTimeout(() => { if (lever.open) history.replaceState(null, '', `#${lever.id}`); }, 0);
+  });
+}
+// the index marks the lever on screen: the last one whose top has passed under the index
+const index = document.querySelector<HTMLElement>('[data-lever-index]');
+if (index) {
+  const links = [...index.querySelectorAll<HTMLAnchorElement>('a[data-to]')];
+  const levers = links.map((a) => document.getElementById(a.dataset.to!));
+  let frame = 0;
+  const mark = () => {
+    frame = 0;
+    const line = index.getBoundingClientRect().bottom + 48;
+    let on = -1;
+    levers.forEach((el, i) => { if (el && el.getBoundingClientRect().top <= line) on = i; });
+    const last = levers[levers.length - 1];
+    if (last && last.getBoundingClientRect().bottom < 0) on = -1;
+    links.forEach((a, i) => { if (i === on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  };
+  addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(mark); }, { passive: true });
+  mark();
+}
+
 // 2. take one away
 const weaken = document.querySelector<HTMLElement>('[data-weaken]');
 if (weaken) {
@@ -39,21 +70,6 @@ if (weaken) {
       else weaken.removeAttribute('data-weak');
     });
   }
-}
-
-// 3. the three numbers
-for (const input of document.querySelectorAll<HTMLInputElement>('[data-three-input]')) {
-  const meter = input.closest('.meter');
-  const out = meter?.querySelector<HTMLElement>('[data-three-out]');
-  const units = [...(meter?.querySelectorAll<SVGGElement>('[data-u]') ?? [])];
-  const paint = () => {
-    const n = Number(input.value);
-    units.forEach((u, i) => u.classList.toggle('on', i < n));
-    if (out) out.textContent = String(n);
-    input.setAttribute('aria-valuetext', `${n} in 10`);
-  };
-  input.addEventListener('input', paint);
-  paint();
 }
 
 export {};

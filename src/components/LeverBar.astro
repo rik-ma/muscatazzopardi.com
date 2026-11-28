@@ -2,8 +2,11 @@
 // The lever bar: the ten levers from src/data/levers.ts (never a copy), grouped 3-5-2 under Deepen, Widen and Transform.
 // Without script it is a plain list with every lever's line under its name. src/scripts/leverbar.ts (loaded once, below)
 // turns each name into a toggle, shows one line at a time in the live region, and lights the matching banner stroke.
+// Account growth is selected when the page opens, so the bar never sits empty. Under the line a reader steps to the
+// previous or the next lever, or follows the lever to its own address on /growth-levers (#account-growth and the rest).
 // Wording of the prompt and the sentence under the bar is the copy master's (content/pages/home.md, "Lever bar").
 import { leverGroups, LEVER_COUNT } from '../data/levers';
+import { slug } from '../data/lever-details';
 ---
 
 <section class="wrap levers-band lb" aria-label={`The ${LEVER_COUNT} levers`}>
@@ -15,7 +18,7 @@ import { leverGroups, LEVER_COUNT } from '../data/levers';
         <ol>
           {g.levers.map((l) => (
             <li>
-              <button type="button" class="lv" data-lever={l.n} aria-pressed="false"><span class="n">{l.n}</span><span class="nm">{l.name}</span></button>
+              <button type="button" class="lv" data-lever={l.n} data-id={slug(l.name)} aria-pressed="false"><span class="n">{l.n}</span><span class="nm">{l.name}</span></button>
               <p class="lv-line">{l.line}</p>
             </li>
           ))}
@@ -23,7 +26,14 @@ import { leverGroups, LEVER_COUNT } from '../data/levers';
       </div>
     ))}
   </div>
-  <p class="lb-live" aria-live="polite" aria-atomic="true">Pick a lever to read what it means.</p>
+  <div class="lb-out">
+    <p class="lb-live" aria-live="polite" aria-atomic="true">Pick a lever to read what it means.</p>
+    <p class="lb-nav">
+      <button type="button" class="lb-step" data-step="-1">Previous lever</button>
+      <button type="button" class="lb-step" data-step="1">Next lever</button>
+      <a class="lb-more" href="/growth-levers">More on this lever</a>
+    </p>
+  </div>
   <p class="lb-all">Read <a href="/growth-levers">all ten on one page</a>.</p>
 </section>
 
@@ -43,11 +53,21 @@ import { leverGroups, LEVER_COUNT } from '../data/levers';
   .grp h2 { font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 15px; line-height: 1.3; padding-bottom: var(--s-2); border-bottom: 1px solid var(--ink); }
   .sum { font-family: var(--font-label); font-weight: 400; font-size: 14px; line-height: 1.3; color: var(--soft); margin-top: var(--s-2); }
   .lv { appearance: none; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; width: 100%; min-height: 44px; padding: var(--s-2); margin: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: var(--s-1); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  .lv[aria-pressed="true"] { background: var(--accent); }
+  .lv { border-bottom: 3px solid transparent; }
+  .lv[aria-pressed="true"] { background: var(--accent); border-bottom-color: var(--ink); }
+  .lv:focus-visible { outline-offset: -3px; }
   .n { font-family: var(--font-label); font-weight: 600; font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
   .nm { font-family: var(--font-label); font-weight: 500; font-size: 14px; line-height: 1.2; min-width: 0; }
   .lv-line { font-family: var(--font-text); font-size: 17px; line-height: 1.45; max-width: 62ch; padding: 0 var(--s-2) var(--s-3); }
-  .lb-live { display: none; font-family: var(--font-text); font-size: 20px; line-height: 1.4; max-width: 62ch; margin-top: var(--s-5); }
+  .lb-out { margin-top: var(--s-5); }
+  .lb-live { display: none; font-family: var(--font-text); font-size: 20px; line-height: 1.4; max-width: 62ch; }
+  /* previous, next and the lever's own address: there with script, and kept in place (unseen) while no lever is selected */
+  .lb-nav { display: none; flex-wrap: wrap; align-items: center; column-gap: var(--s-6); font-family: var(--font-label); font-weight: 500; font-size: 16px; line-height: 1.2; }
+  :global(.js) .lb-nav { display: flex; }
+  .lb-nav:global(.off) { visibility: hidden; }
+  .lb-step, .lb-more { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; border-radius: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+  .lb-step:hover, .lb-more:hover { text-decoration-thickness: 4px; }
+  .lb-more { font-weight: 700; }
   .lb-live :global(strong) { font-weight: 600; }
   .lb-live[data-empty] { color: var(--soft); }
   .lb-all { font-family: var(--font-text); font-size: 17px; line-height: 1.4; margin-top: var(--s-3); }
@@ -73,8 +93,10 @@ import { leverGroups, LEVER_COUNT } from '../data/levers';
   @media (prefers-reduced-motion: no-preference) {
     .lv { transition: background-color 120ms linear; }
   }
+  /* hover: an ink line under the cell and the name underlined, so a reader sees the cell is a control */
   @media (hover: hover) {
-    .lv:hover .nm { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+    .lv:hover { border-bottom-color: var(--ink); }
+    .lv:hover .nm { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 2px; }
   }
 
   /* below 1400 the names need more room than columns of numbers give them: one row per lever, two groups per row */
@@ -91,6 +113,10 @@ import { leverGroups, LEVER_COUNT } from '../data/levers';
     :global(.js) .lv { min-height: 48px; align-items: center; height: 100%; }
     .nm { font-size: 15px; }
     .lb-live { font-size: 19px; }
+    .lb-out { margin-top: var(--s-3); }
+    .lb-nav { column-gap: var(--s-5); font-size: 15px; }
+    /* the link to the lever always takes its own line, so the row is the same height for a short name and a long one */
+    .lb-more { flex-basis: 100%; }
   }
   @media (max-width: 359px) {
     :global(.js) .grp ol { grid-template-columns: 1fr; }

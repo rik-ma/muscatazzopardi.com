@@ -32,9 +32,10 @@ Most owners work one or two of the ten, usually the ones they enjoy. I find the 
 
 Button: Write to me → /contact
 
-## Lever bar (ten levers in three groups, 3-5-2; names and lines from levers.ts; no lever selected at rest)
+## Lever bar (ten levers in three groups, 3-5-2; names and lines from levers.ts; Account growth is selected when the page opens)
 
-Line before anyone picks a lever: Pick a lever to read what it means.
+Line when a reader has cleared the selection: Pick a lever to read what it means.
+Under a selected lever's line: Previous lever · Next lever · More on {the lever's name} → /growth-levers#{the lever}
 Group 1: Deepen. People who already know your firm.
 Group 2: Widen. New buyers for what you already sell.
 Group 3: Transform. Something new.
@@ -48,13 +49,17 @@ You've done well without touching most of these levers. Owners tell me the list 
 
 The quickest money is usually with the clients you already have. Whatever they spend on work like yours that doesn't come to you goes to your competitors.
 
-## Section: proof (the three short stories from stories.md)
+## Section: proof (a compact strip; the stories are told in full on Work with me)
 
 Heading: What changed in three firms.
 
-- **Over 80%** of their 29 proposals to existing clients converted. Their leaders couldn't say why a client should choose them. Now four advisory areas have owners, and the partners are aiming to almost double their proposals to existing clients.
-- **4×.** Switch, the consultancy I run with my brother Ed, was a generic agency chosen on price. Our retainers now regularly run at four times the old monthly fee.
-- **6 of 12.** A development agency that was hard to tell apart from hundreds of others now has two sharp markets. After one short session I set up at an event, 6 of the 12 buyers there booked meetings.
+For each story from stories.md: its number, the line under the number, and its kind of proof.
+
+- **Over 80%** of the 29 proposals they made to existing clients in nine months converted. A client's result, anonymized
+- **4×** the monthly retainer we now regularly charge, against what clients paid before we started. Average client spend is up 61%. Switch, my own firm
+- **6 of 12** buyers in one of their markets who booked a meeting after a short session I set up for them at an event. A client, anonymized: meetings booked at one event
+
+Link: Read the three stories in full → /work-with-me#stories
 
 ## Section: the audit
 

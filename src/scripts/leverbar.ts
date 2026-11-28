@@ -2,6 +2,9 @@
 //
 // One lever at a time. A click, tap, Enter or Space selects it (cell gets the yellow ground via aria-pressed, the
 // matching banner stroke gets its block, the line shows in the live region); selecting it again, or Escape, clears it.
+// The page opens with Account growth selected (or the lever the address names: /#reactivation), and that first
+// selection is not reported as a lever_select. Under the line, Previous and Next step through the ten in order and
+// wrap round, and one link goes to the selected lever's own address on /growth-levers.
 // Arrow keys move focus and selection (left and right in reading order, up and down by rows). Nothing here scrolls
 // the page: clicks never call focus(), and the live region keeps a height that fits the longest line.
 
@@ -10,13 +13,17 @@ const bar = document.querySelector<HTMLElement>('.lb');
 if (bar) {
   const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button.lv')];
   const live = bar.querySelector<HTMLElement>('.lb-live');
+  const out = bar.querySelector<HTMLElement>('.lb-out');
+  const nav = bar.querySelector<HTMLElement>('.lb-nav');
+  const more = bar.querySelector<HTMLAnchorElement>('.lb-more');
   const blocks = [...document.querySelectorAll<SVGElement>('.tally--interactive .blk')];
 
-  if (live && buttons.length) {
+  if (live && out && nav && more && buttons.length) {
     const prompt = live.textContent ?? '';
     const entries = buttons.map((b) => ({
       b,
       n: Number(b.dataset.lever),
+      id: b.dataset.id ?? '',
       name: b.querySelector('.nm')?.textContent?.trim() ?? '',
       line: b.closest('li')?.querySelector('.lv-line')?.textContent?.trim() ?? '',
       group: b.closest('.grp'),
@@ -28,12 +35,15 @@ if (bar) {
     const paintLive = () => {
       const e = entries.find((x) => x.n === current);
       live.textContent = '';
+      nav.classList.toggle('off', !e);
       if (!e) {
         live.textContent = prompt;
         live.setAttribute('data-empty', '');
         return;
       }
       live.removeAttribute('data-empty');
+      more.textContent = `More on ${e.name}`;
+      more.href = `/growth-levers#${e.id}`;
       const strong = document.createElement('strong');
       strong.textContent = `${e.name}.`;
       live.append(strong, ` ${e.line}`);
@@ -53,25 +63,25 @@ if (bar) {
       paintTally();
     };
 
-    // On a phone the three groups stack, so the one live region moves to sit directly under the group that holds the
-    // selected lever (and back to the foot of the bar at rest). It is moved, never copied: there is always one aria-live.
-    const home = live.parentElement as HTMLElement;
-    const homeNext = live.nextElementSibling;
+    // On a phone the three groups stack, so the one live region (with its row of links) moves to sit directly under the
+    // group that holds the selected lever (and back to the foot of the bar at rest). It is moved, never copied: there is always one aria-live.
+    const home = out.parentElement as HTMLElement;
+    const homeNext = out.nextElementSibling;
     const phone = window.matchMedia('(max-width: 759px)');
     const place = () => {
       const e = entries.find((x) => x.n === current);
       if (phone.matches && e?.group) {
-        if (live.parentElement !== e.group) e.group.appendChild(live);
-      } else if (live.parentElement !== home) {
-        home.insertBefore(live, homeNext);
+        if (out.parentElement !== e.group) e.group.appendChild(out);
+      } else if (out.parentElement !== home) {
+        home.insertBefore(out, homeNext);
       }
     };
     phone.addEventListener('change', () => { place(); reserve(); });
 
-    const select = (n: number | null) => {
+    const select = (n: number | null, report = true) => {
       current = n;
       const picked = entries.find((x) => x.n === n);
-      if (picked) {
+      if (picked && report) {
         (window.dataLayer = window.dataLayer || []).push({ event: 'lever_select', lever_number: picked.n, lever_name: picked.name });
       }
       place();
@@ -90,6 +100,14 @@ if (bar) {
 
     for (const e of entries) {
       e.b.addEventListener('click', () => select(current === e.n ? null : e.n));
+    }
+    // previous and next, in the order of the ten, wrapping round; with nothing selected both start at the first lever
+    for (const step of nav.querySelectorAll<HTMLButtonElement>('.lb-step')) {
+      step.addEventListener('click', () => {
+        const i = entries.findIndex((x) => x.n === current);
+        const to = i < 0 ? 0 : (i + Number(step.dataset.step) + entries.length) % entries.length;
+        select(entries[to].n);
+      });
     }
 
     const vertical = (from: (typeof entries)[number], dir: 1 | -1) => {
@@ -160,7 +178,9 @@ if (bar) {
       live.style.minHeight = `${tallest}px`;
     };
 
-    paint();
+    // the default: the lever the address names, or Account growth
+    const named = entries.find((x) => x.id && `#${x.id}` === location.hash);
+    select((named ?? entries[0]).n, false);
     reserve();
     let frame = 0;
     window.addEventListener('resize', () => {

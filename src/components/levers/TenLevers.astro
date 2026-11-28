@@ -4,12 +4,17 @@
 // src/data/lever-details.ts. Every lever is a <details> with its own address (/growth-levers#account-growth).
 // Closed, a lever shows what a reader compares: where to start, and when it is the wrong lever. Open, it shows the
 // lever's own line, its parts and the Brackwell example. Account growth opens the list and keeps its full depth.
-// src/scripts/levers.ts opens a lever when a link on the page, or the address, points at it.
+// src/scripts/levers.ts opens a lever when a link on the page, or the address, points at it, and writes an opened
+// lever's address into the address bar so a reader can share it.
+// On a wide screen an index of the ten stays at the top of the screen while the list is on it (.idx): each number and
+// name jumps to its lever, and the script marks the lever a reader is on. Every open lever ends with the previous and
+// the next lever and a link to itself. A row shows it is a control: the name takes the yellow ground under the pointer.
 import Units from './Units.astro';
 import { leverGroups } from '../../data/levers';
 import { leverList, BRACKWELL_LABEL, BRACKWELL_INTRO, BRACKWELL_PLANTS } from '../../data/lever-details';
 
 const P = BRACKWELL_PLANTS;
+const at = (i: number) => (i >= 0 && i < leverList.length ? leverList[i] : null);
 const plants = `${P.all} squares, one for each plant. ${P.agreement} are solid: plants with the service agreement. ${P.all - P.agreement} are outlined on yellow.`;
 ---
 
@@ -23,6 +28,12 @@ const plants = `${P.all} squares, one for each plant. ${P.agreement} are solid: 
       </div>
     </div>
 
+    <nav class="idx" aria-label="Jump to a lever" data-lever-index>
+      <ol>
+        {leverList.map((l) => <li><a href={`#${l.id}`} data-to={l.id}><b>{l.n}</b> <span>{l.name}</span></a></li>)}
+      </ol>
+    </nav>
+
     <div class="g cols" aria-hidden="true">
       <p class="sp" style="--a:5;--n:5">Start with</p>
       <p class="sp" style="--a:10;--n:4">Wrong lever when</p>
@@ -31,7 +42,7 @@ const plants = `${P.all} squares, one for each plant. ${P.agreement} are solid: 
     {leverGroups.map((g) => (
       <div class="grp">
         <h3 class="gh"><span class="h">{g.name}</span> <span class="gs">{g.summary}</span></h3>
-        {leverList.filter((l) => l.group === g.name).map((l) => (
+        {leverList.filter((l) => l.group === g.name).map((l) => ({ ...l, prev: at(l.n - 2), next: at(l.n) })).map((l) => (
           <details class="lv" id={l.id} open={l.n === 1} data-lever-section={l.n}>
             <summary class="g">
               <h4 class="h nm sp" style="--a:1;--n:4"><span class="n">{l.n}</span> {l.name}</h4>
@@ -56,6 +67,11 @@ const plants = `${P.all} squares, one for each plant. ${P.agreement} are solid: 
                   <p class="cap">Brackwell’s {P.all} plants. The {P.agreement} in ink have its service agreement.</p>
                 </div>
               )}
+              <p class="sp step" style="--a:5;--n:9">
+                {l.prev && <a href={`#${l.prev.id}`} data-step>Previous: <b>{l.prev.n}</b> {l.prev.name}</a>}
+                {l.next && <a href={`#${l.next.id}`} data-step>Next: <b>{l.next.n}</b> {l.next.name}</a>}
+                <a href={`#${l.id}`}>Link to this lever</a>
+              </p>
             </div>
           </details>
         ))}
@@ -65,7 +81,7 @@ const plants = `${P.all} squares, one for each plant. ${P.agreement} are solid: 
 </section>
 
 <style>
-  .ten { padding-block: var(--s-11) var(--s-13); }
+  .ten { padding-block: var(--s-11) var(--s-12); }
   .intro { align-items: start; }
   .head { font-size: clamp(36px, 4.4vw, 64px); }
   .body { font-size: 20px; line-height: 1.5; padding-top: var(--s-2); }
@@ -79,6 +95,21 @@ const plants = `${P.all} squares, one for each plant. ${P.agreement} are solid: 
   .gh .h { font-size: 44px; }
   .gs { font-family: var(--font-label); font-weight: 500; font-size: 20px; line-height: 1.3; color: var(--soft); margin-left: var(--s-3); }
 
+  /* the index of the ten: in the flow on a narrow screen it is left out; on a wide one it stays at the top of the screen */
+  .idx { display: none; }
+  @media (min-width: 1060px) {
+    .idx { display: block; position: sticky; top: 0; z-index: 4; margin-top: var(--s-8); background: var(--paper); border-bottom: 1px solid var(--ink); }
+    .idx ol { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); column-gap: var(--s-2); }
+    .idx a { display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 100%; min-height: 60px; padding: var(--s-2); border-bottom: 3px solid transparent; font-family: var(--font-label); font-weight: 500; font-size: 13px; line-height: 1.2; text-decoration: none; }
+    .idx b { font-weight: 700; font-size: 16px; line-height: 1; font-variant-numeric: tabular-nums; }
+    .idx a:hover { border-bottom-color: var(--ink); }
+    .idx a:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+    .idx a:focus-visible { outline-offset: -3px; }
+    .idx a[aria-current] { background: var(--accent); border-bottom-color: var(--ink); }
+    .cols { margin-top: var(--s-7); }
+    .lv { scroll-margin-top: 84px; }
+  }
+
   .lv { margin-top: var(--s-6); scroll-margin-top: var(--s-6); }
   summary { list-style: none; cursor: pointer; align-items: start; }
   summary::-webkit-details-marker { display: none; }
@@ -87,7 +118,14 @@ const plants = `${P.all} squares, one for each plant. ${P.agreement} are solid: 
   .tgl { grid-row: 2; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-label); font-weight: 500; font-size: 16px; line-height: 1.2; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
   .c, .lv[open] .o { display: none; }
   .lv[open] .c { display: inline; }
-  @media (hover: hover) { summary:hover .tgl { text-decoration-thickness: 4px; } }
+  /* a row is a control: under the pointer its name takes the yellow ground, and an open lever keeps it on its number */
+  .nm { justify-self: start; padding: 2px 6px 2px 0; }
+  .lv[open] .n { background: var(--accent); padding-inline: 6px; margin-right: 2px; }
+  @media (hover: hover) {
+    summary:hover .tgl { text-decoration-thickness: 4px; }
+    summary:hover .nm { background: var(--accent); padding-left: 6px; margin-left: -6px; }
+  }
+  summary:focus-visible { outline-offset: 6px; }
   .q { grid-row: 1 / span 2; font-family: var(--font-text); font-size: 20px; line-height: 1.45; }
   .k { font-family: var(--font-label); font-weight: 600; font-size: 0.9em; }
 
@@ -103,6 +141,11 @@ const plants = `${P.all} squares, one for each plant. ${P.agreement} are solid: 
   .bw { margin-top: var(--s-5); font-size: 20px; line-height: 1.5; font-style: italic; }
   .bw b { font-family: var(--font-label); font-style: normal; font-weight: 600; font-size: 0.9em; }
   .plants, .tx, .pt { grid-row: 1; }
+  /* previous, next, and the lever's own address */
+  .step { display: flex; flex-wrap: wrap; column-gap: var(--s-8); font-family: var(--font-label); font-weight: 500; font-size: 16px; line-height: 1.2; }
+  .step a { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+  .step a:hover { text-decoration-thickness: 4px; }
+  .step b { font-weight: 700; }
   .cap { margin-top: var(--s-3); font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.3; }
 
   @media (min-width: 1060px) {
@@ -125,7 +168,7 @@ const plants = `${P.all} squares, one for each plant. ${P.agreement} are solid: 
     .more { margin-top: var(--s-4); }
   }
   @media (max-width: 759px) {
-    .ten { padding-block: var(--s-10) var(--s-12); }
+    .ten { padding-block: var(--s-10); }
     .gh .h { font-size: 38px; }
     .gs { display: block; margin: var(--s-2) 0 0; font-size: 18px; }
     .nm { font-size: 30px; }
