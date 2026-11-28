@@ -226,7 +226,7 @@ biggest does to gross profit and to the months of overhead paid, a row of twelve
 quotes nobody chased, one square a proposal: ink won, yellow nobody chased, outline chased and lost; it adds a second
 close link to `/growth-levers#reactivation` through `ToolPage`'s `extra` prop). Both new tools read money through
 `parseMoney` in `marks.ts` (250k, 1.2m). Rules: the whole result shows at once and no tool asks for an email; nothing an owner
-types leaves the browser; no currency sign (the price check runs on these routes); never show how the audit scores or
+types leaves the browser, with one opt-in exception (below); no currency sign (the price check runs on these routes); never show how the audit scores or
 weighs anything; every tool ends with what the numbers can't see and a text link to `/work-with-me`
 (`data-cta-location="tool-<slug>"`); no filled button. Each pushes `tool_use` `{tool, step}` (`start`, `complete`, and `share` on money on the table) from
 `src/scripts/tools/marks.ts`, which also draws the squares in the tally's hand. The tools are in the main nav (after Growth
@@ -237,6 +237,23 @@ example reports no `tool_use` until the owner types. Under every result `tools/A
 `contact.astro` then starts the message with one line that names the tool. The link never carries a figure. Money on the
 table also keeps a running total row by row and says how it counts ("How I count it."). OG cards: `scripts/generate-og.py` reads each master's `og-title` line and writes
 `public/og/tools/<slug>-v2.png`. `check_site.py` runs `check_tools` on all five.
+
+**The opt-in benchmark (added 28 Nov 2026; study 3 in `C:/Claude/RMA/Site/growth/research-plan/RESEARCH-PLAN.md`).** The
+rule "nothing an owner types leaves the browser" has one exception, on `owner-dependence` and `quotes-gone-quiet` only
+(`<Actions benchmark />`): after the owner has typed their own figures (never on the example), a third text link, "Add my
+result to the benchmark", opens an inline panel with no modal. The panel lists, as plain text, exactly what goes out, and
+its one filled button, "Send it", sends it. Nothing leaves before that click. What goes: the tool slug, the result in
+bands (owner dependence: each of the three numbers, which are already tenths; quotes: the share of lost quotes nobody
+chased to the nearest 10% and the win rate to the nearest 5%), a revenue band the owner picks (`lt5`, `5-10`, `10-25`,
+`25-50`, `gt50`, `na`) and, added by the server from `request.cf`, the country. Never a raw figure, a money amount, a name,
+an email, the IP or the user agent. Client: `src/scripts/tools/benchmark.ts` (Turnstile action `benchmark`; `tool_use` step
+`benchmark`, no figures). Server: `functions/api/benchmark.ts`, which verifies Turnstile first, checks every field against an
+allow-list (400), stores one row per send in D1 (binding `tool_benchmarks`, database `tool-benchmarks`, schema in
+`migrations/0001_benchmarks.sql`, applied with `npx wrangler d1 migrations apply tool-benchmarks --remote`) and answers 501
+without the binding. POST returns `{ok, n}`; `GET /api/benchmark?tool=<slug>` returns `{n}` below 50 and `{n, bands}` from
+50 (counts per band, never rows), and the page fetches it only when n is 50 or more, then draws "You against {n} owners" as
+unit squares (one column per tenth, ink for the owner's band). The one-button rule holds: "Send it" is on screen only while
+the panel is open, and a tool has no other filled button. `check_tools` stubs `/api/benchmark` and checks all of this.
 
 ## How to add an essay
 

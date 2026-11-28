@@ -45,7 +45,7 @@ export interface TurnstileHandle {
   reset: () => void;
 }
 
-export function attachTurnstile(form: HTMLFormElement, container: HTMLElement, action: string): TurnstileHandle {
+export function attachTurnstile(form: HTMLElement, container: HTMLElement, action: string): TurnstileHandle {
   let widgetId: string | undefined;
   let waiters: Array<(token: string) => void> = [];
 

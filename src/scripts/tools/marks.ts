@@ -52,9 +52,9 @@ export function niceCeil(x: number): number {
   return 10 * p;
 }
 
-/** tool_use reaches dataLayer once for each step of each tool (start, complete, and share where a tool has it). GTM listens for the name. */
+/** tool_use reaches dataLayer once for each step of each tool (start, complete, and share, copy or benchmark where a tool has it). GTM listens for the name. */
 const sent = new Set<string>();
-export function toolUse(tool: string, step: 'start' | 'complete' | 'share' | 'copy') {
+export function toolUse(tool: string, step: 'start' | 'complete' | 'share' | 'copy' | 'benchmark') {
   const key = `${tool}:${step}`;
   if (sent.has(key)) return;
   sent.add(key);

@@ -781,7 +781,7 @@ def check_tools(b, base):
         pg.goto(f"{base}/tools/{slug}"); pg.wait_for_timeout(250)
         st = pg.evaluate("""() => { const m = document.querySelector('main'); const a = [...m.querySelectorAll('a[href="/work-with-me"]')];
             const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => { try { return JSON.parse(s.textContent)['@type']; } catch (e) { return 'bad'; } });
-            return { h2: [...m.querySelectorAll('h2')].map(h => h.innerText.trim()).pop(), links: a.length, filled: m.querySelectorAll('.btn').length, forms: m.querySelectorAll('form, input[type=email]').length, ld,
+            return { h2: [...m.querySelectorAll('h2')].map(h => h.innerText.trim()).pop(), links: a.length, filled: [...m.querySelectorAll('.btn')].filter(e => !e.closest('[data-bench]')).length, forms: m.querySelectorAll('form, input[type=email]').length, ld,
               small: [...m.querySelectorAll('input, button, a.txtlink, a.more')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).length, labels: [...m.querySelectorAll('input')].filter(i => !i.labels || !i.labels.length).length,
               discuss: [...m.querySelectorAll('[data-acts] a')].map(a => [a.getAttribute('href'), a.textContent.trim(), a.dataset.ctaLocation, !!a.offsetParent]), copy: [...m.querySelectorAll('[data-acts] [data-copy]')].map(k => [k.textContent.trim(), !!k.offsetParent]) }; }""")
         record("tools", f"/tools/{slug} offers Copy a summary and Discuss these numbers, which links to /contact?from={slug}", st["discuss"] == [[f"/contact?from={slug}", "Discuss these numbers", f"tool-{slug}-discuss", True]] and st["copy"] == [["Copy a summary", True]], str(st["discuss"]) + str(st["copy"]))
@@ -820,6 +820,122 @@ def check_tools(b, base):
     record("tools", "the sitemap lists /tools and the five tools", all(f"/tools/{s}" in sm for s in ("", "money-on-the-table/", "price-rise-and-discount/", "owner-dependence/", "client-concentration/", "quotes-gone-quiet/")))
     live = (ROOT / "public" / "llms.txt").read_text(encoding="utf-8")
     record("tools", "llms.txt lists /tools and the five tools", all(f"https://muscatazzopardi.com/tools/{s}" in live for s in ("", "money-on-the-table/", "price-rise-and-discount/", "owner-dependence/", "client-concentration/", "quotes-gone-quiet/")))
+
+
+def check_benchmark(b, base):
+    """The opt-in benchmark on owner dependence and quotes gone quiet, with /api/benchmark stubbed as /api/survey is: the link, the panel that
+    shows the payload before anything is sent, bands only in the payload, the thank-you with n, and the comparison only from 50 owners."""
+    import json as _json
+    state = {"n": 12, "posts": [], "gets": 0}
+    BANDS = {"owner-dependence": {"start": {"0": 2, "20": 5, "40": 20, "60": 13, "100": 10}, "close": {"10": 8, "20": 22, "50": 20}, "call": {"30": 10, "60": 30, "90": 10}},
+             "quotes-gone-quiet": {"unchased": {"30": 10, "60": 25, "90": 15}, "win": {"15": 10, "25": 25, "35": 15}}}
+
+    def api(route):
+        req = route.request
+        if req.method == "POST":
+            state["posts"].append(req.post_data_json)
+            route.fulfill(status=200, content_type="application/json", body=_json.dumps({"ok": True, "n": state["n"]}))
+        else:
+            state["gets"] += 1
+            tool = req.url.split("tool=")[-1]
+            route.fulfill(status=200, content_type="application/json", body=_json.dumps({"n": state["n"], "bands": BANDS[tool]}))
+
+    def text(pg, sel):
+        return norm(pg.evaluate("(s) => { const e = document.querySelector(s); return e && !e.closest('[hidden]') ? e.innerText : ''; }", sel))
+
+    def set_range(pg, sel, v):
+        pg.evaluate("([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", [sel, v])
+
+    def fill_od(pg):
+        set_range(pg, "#od-start", "40"); set_range(pg, "#od-close", "20"); set_range(pg, "#od-call", "60"); pg.wait_for_timeout(100)
+
+    def fill_qq(pg):
+        pg.fill("#qq-n", "43"); pg.fill("#qq-w", "27"); pg.fill("#qq-d", "21500"); pg.fill("#qq-q", "63"); pg.wait_for_timeout(100)
+
+    def visible_filled(pg):
+        return pg.evaluate("[...document.querySelectorAll('main .btn')].filter(e => e.getBoundingClientRect().width > 0 && !e.closest('[hidden]')).length")
+
+    cases = (("owner-dependence", fill_od, {"start": 40, "close": 20, "call": 60}, [("Someone else starts the conversation: 40% (rounded to the nearest 10%)")], set()),
+             ("quotes-gone-quiet", fill_qq, {"unchased": 60, "win": 25}, ["Lost quotes nobody chased: 60% (rounded to the nearest 10%)", "Win rate: 25% (rounded to the nearest 5%)"], {43, 27, 63, 21500}))
+    ctx = b.new_context(viewport={"width": 390, "height": 844})
+    ctx.route("**/challenges.cloudflare.com/**", lambda r: r.fulfill(status=200, content_type="text/javascript", body=TURNSTILE_STUB))
+    ctx.route(re.compile(r".*/api/benchmark(\?.*)?$"), api)
+    pg = ctx.new_page()
+    for slug, fill, want_bands, want_lines, raw in cases:
+        state.update(n=12, posts=[], gets=0)
+        pg.goto(f"{base}/tools/{slug}"); pg.wait_for_timeout(300)
+        link = pg.locator("[data-bench-open]")
+        record("benchmark", f"/tools/{slug}: the example shows no benchmark link, since it is a made-up firm's result", not link.is_visible())
+        fill(pg)
+        shown = pg.evaluate("(() => { const a = document.querySelector('[data-bench-open]'); return [a && !a.hidden && a.getBoundingClientRect().width > 0, a && a.textContent.trim(), [...document.querySelectorAll('[data-acts] > *')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.textContent.trim())]; })()")
+        record("benchmark", f"/tools/{slug} has the text link \"Add my result to the benchmark\" beside Copy a summary and Discuss these numbers",
+               shown[0] and shown[1] == "Add my result to the benchmark" and shown[2][:3] == ["Copy a summary", "Discuss these numbers", "Add my result to the benchmark"], str(shown))
+        record("benchmark", f"/tools/{slug}: the panel is closed and nothing is sent until the owner asks", text(pg, "[data-bench]") == "" and not state["posts"] and visible_filled(pg) == 0)
+        link.click(); pg.wait_for_timeout(150)
+        panel = text(pg, "[data-bench-what]")
+        record("benchmark", f"/tools/{slug}: the panel opens inline and lists the tool, the bands and the revenue band as plain text before anything is sent",
+               f"Tool: {slug}" in panel and all(l in panel for l in want_lines) and "Revenue band: Rather not say" in panel and "Country:" in panel and not state["posts"], panel)
+        small = text(pg, "[data-bench]")
+        record("benchmark", f"/tools/{slug}: the panel says in small type that I keep bands, not figures, and show them back at 50 owners, and it has Send it",
+               "I keep these bands, not your figures, and show them back once 50 owners have added theirs." in small and "Send it" in small and "I receive these lines and nothing else." in small, small)
+        st = pg.evaluate("(() => { const p = document.querySelector('[data-bench]'); const bad = [...p.querySelectorAll('*')].filter(e => { const c = getComputedStyle(e); return (c.boxShadow !== 'none') || (e.tagName !== 'INPUT' && parseFloat(c.borderTopLeftRadius) > 0) || e.tagName === 'svg' || e.tagName === 'FORM'; }).length; return [bad, document.documentElement.scrollWidth, [...p.querySelectorAll('button, select')].filter(e => e.getBoundingClientRect().height < 44).length]; })()")
+        record("benchmark", f"/tools/{slug}: with the panel open there is one filled button, no shadow or rounded corner, nothing overflows at 390 and every control is 44px tall",
+               visible_filled(pg) == 1 and st == [0, 390, 0], str(st) + str(visible_filled(pg)))
+        pg.select_option("[data-bench-rev]", "5-10"); pg.wait_for_timeout(100)
+        record("benchmark", f"/tools/{slug}: picking a revenue band changes the lines before anything is sent", "Revenue band: 5 to 10 million" in text(pg, "[data-bench-what]") and not state["posts"])
+        pg.evaluate("() => { window.dataLayer.length = 0; }")
+        pg.click("[data-bench-send]"); pg.wait_for_timeout(600)
+        p0 = state["posts"][0] if state["posts"] else {}
+        flat = _json.dumps(p0)
+        vals = set(p0.get("bands", {}).values())
+        record("benchmark", f"/tools/{slug}: a send posts the tool, the bands, the revenue band and a token, and nothing else",
+               len(state["posts"]) == 1 and sorted(p0) == ["bands", "revenue", "token", "tool"] and p0["tool"] == slug and p0["bands"] == want_bands and p0["revenue"] == "5-10" and bool(p0["token"]), flat)
+        record("benchmark", f"/tools/{slug}: the payload holds bands only, with no raw figure that the owner typed",
+               not (vals & raw) and not any(r in re.findall(r"\d+", flat.replace(p0.get("token", ""), "")) for r in map(str, raw)) and "21,500" not in flat, flat)
+        thanks = text(pg, "[data-bench-thanks]")
+        record("benchmark", f"/tools/{slug}: the thank-you shows n and nothing else follows below 50 owners",
+               thanks == "Thank you. You're one of 12 owners in this benchmark so far." and text(pg, "[data-bench-cmp]") == "" and state["gets"] == 0 and visible_filled(pg) == 0 and not pg.locator("[data-bench-open]").is_visible(), thanks + str(state["gets"]))
+        ev = pg.evaluate("() => dataLayer.filter((e) => e.event === 'tool_use' && e.step === 'benchmark').map(({event, tool, step, ...rest}) => [tool, Object.keys(rest).filter((k) => !k.startsWith('gtm.'))])")
+        record("benchmark", f"/tools/{slug}: tool_use step benchmark reaches dataLayer with no figures", ev == [[slug, []]], str(ev))
+        # from 50 owners: the comparison is fetched and drawn
+        state.update(n=50, posts=[], gets=0)
+        pg.goto(f"{base}/tools/{slug}"); pg.wait_for_timeout(300)
+        fill(pg)
+        pg.locator("[data-bench-open]").click(); pg.click("[data-bench-send]"); pg.wait_for_timeout(700)
+        cmp_text = text(pg, "[data-bench-cmp]")
+        d = pg.evaluate("(() => { const c = document.querySelector('[data-bench-cmp]'); return [c.querySelectorAll('.bfield').length, [...c.querySelectorAll('.bfield')].map(f => f.querySelectorAll('.sq-ink').length), c.querySelectorAll('.bgrid').length && [...c.querySelectorAll('.bgrid')].map(g => g.children.length), document.documentElement.scrollWidth]; })()")
+        record("benchmark", f"/tools/{slug}: at 50 owners the thank-you stays and \"You against 50 owners\" shows, fetched once, one row of eleven tenth-columns per number",
+               state["gets"] == 1 and cmp_text.startswith("You against 50 owners") and d[0] == len(want_bands) and all(x == 11 for x in d[2]) and "one thank" not in cmp_text and text(pg, "[data-bench-thanks]") == "Thank you. You're one of 50 owners in this benchmark so far.", cmp_text[:80] + str(d) + str(state["gets"]))
+        record("benchmark", f"/tools/{slug}: the owner's band is drawn in ink, one band per number, in the same squares as the tool, and nothing overflows",
+               all(x >= 1 for x in d[1]) and d[3] == 390 and pg.evaluate("document.querySelectorAll('[data-bench-cmp] .sq-empty').length") > 0, str(d))
+        pg.wait_for_timeout(100)
+    pg.close(); ctx.close()
+    # a refused send keeps the result and says so
+    ctx = b.new_context(viewport={"width": 390, "height": 844})
+    ctx.route("**/challenges.cloudflare.com/**", lambda r: r.fulfill(status=200, content_type="text/javascript", body=TURNSTILE_STUB))
+    ctx.route(re.compile(r".*/api/benchmark(\?.*)?$"), lambda r: r.fulfill(status=403, content_type="application/json", body='{"error":"verification_failed"}'))
+    pg = ctx.new_page(); pg.goto(base + "/tools/owner-dependence"); pg.wait_for_timeout(300)
+    fill_od(pg); pg.locator("[data-bench-open]").click(); pg.click("[data-bench-send]"); pg.wait_for_timeout(500)
+    record("benchmark", "a refused send says so, keeps the panel open and lets the owner try again", "Try again in a minute." in text(pg, "[data-bench-status]") and text(pg, "[data-bench-thanks]") == "" and pg.evaluate("!document.querySelector('[data-bench-send]').disabled"), text(pg, "[data-bench-status]"))
+    pg.close(); ctx.close()
+    # the other three tools do not carry it
+    pg = b.new_page(viewport={"width": 390, "height": 844})
+    others = []
+    for slug in ("money-on-the-table", "price-rise-and-discount", "client-concentration"):
+        pg.goto(f"{base}/tools/{slug}"); pg.wait_for_timeout(200)
+        others.append(pg.evaluate("document.querySelectorAll('[data-bench], [data-bench-open]').length"))
+    record("benchmark", "money on the table, price rise and client concentration carry no benchmark", others == [0, 0, 0], str(others))
+    pg.close()
+    # source and config
+    fsrc = (ROOT / "functions" / "api" / "benchmark.ts").read_text(encoding="utf-8")
+    record("benchmark", "benchmark.ts verifies Turnstile (action benchmark) before it validates or writes, returns 400 and 501, and stores no IP and no user agent",
+           "verifyTurnstile(body.token, 'benchmark'" in fsrc and fsrc.index("verifyTurnstile(body") < fsrc.index("invalid_tool") < fsrc.index("INSERT INTO results") and "status: 400" not in fsrc and "400)" in fsrc and "501)" in fsrc
+           and "User-Agent" not in fsrc and "user-agent" not in fsrc.lower().replace("no user agent", "") and "CF-Connecting-IP')" in fsrc and fsrc.count("CF-Connecting-IP") == 1)
+    record("benchmark", "GET returns {n} alone below 50 and bands from 50, never rows", "n < MIN_N ? json({ n }" in fsrc and "MIN_N = 50" in fsrc and "SELECT band_json, COUNT(*)" in fsrc)
+    toml = (ROOT / "wrangler.toml").read_text(encoding="utf-8")
+    mig = (ROOT / "migrations" / "0001_benchmarks.sql").read_text(encoding="utf-8")
+    record("benchmark", "wrangler.toml binds D1 tool_benchmarks to tool-benchmarks, and the migration makes one table, results",
+           'binding = "tool_benchmarks"' in toml and 'database_name = "tool-benchmarks"' in toml and "6b7f2fdf-dbf4-4b20-aa3c-4ea3a1b76c28" in toml and mig.count("CREATE TABLE") == 1 and "results" in mig)
 
 
 def check_game(b, base):
@@ -1328,7 +1444,7 @@ def main():
                         check_leverbar_short_phone(b, base)
                     except Exception as e:
                         record("leverbar", "the 375x667 lever bar checks run to the end", False, repr(e)[:200])
-                    for fn in (check_copy, check_forms, check_mjbizcon, check_schema, check_consent, check_tracking, check_banner_phone, check_tools, check_game, check_levers_page, check_lever_index, check_one_job):
+                    for fn in (check_copy, check_forms, check_mjbizcon, check_schema, check_consent, check_tracking, check_banner_phone, check_tools, check_benchmark, check_game, check_levers_page, check_lever_index, check_one_job):
                         try:
                             fn(b, base)
                         except Exception as e:

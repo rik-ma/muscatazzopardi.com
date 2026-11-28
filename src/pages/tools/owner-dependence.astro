@@ -57,7 +57,7 @@ const frame = tally.big;
 
   <div class="verdict" aria-live="polite">
     <p class="say" data-say>Move all three sliders to your best guess.</p>
-    <Actions slug="owner-dependence" />
+    <Actions slug="owner-dependence" benchmark />
   </div>
 
   <Fragment slot="nojs">
@@ -115,6 +115,7 @@ const frame = tally.big;
 
 <script>
   import { toolUse, onClear, summary } from '../../scripts/tools/marks';
+  import { benchmark } from '../../scripts/tools/benchmark';
 
   const TOOL = 'owner-dependence';
   const app = document.querySelector<HTMLElement>(`[data-tool="${TOOL}"]`);
@@ -141,6 +142,8 @@ const frame = tally.big;
     }));
     let own = false; // the owner has moved a slider: until then the numbers are the example's, and nothing is reported
     const setSummary = summary(app, TOOL);
+    const setBench = benchmark(app, TOOL);
+    const benchNames: Record<string, string> = { start: 'Someone else starts the conversation', close: 'Someone else closes', call: 'Largest clients’ first call goes to someone else' };
     const short: Record<string, string> = { start: 'New revenue someone other than me started', close: 'New revenue someone other than me closed', call: 'Revenue from our twenty largest clients whose first call goes to someone other than me' };
 
     const update = () => {
@@ -161,7 +164,7 @@ const frame = tally.big;
         r.cap.textContent = n === 0 ? none : n === 10 ? all : some(n);
         r.svg.setAttribute('aria-label', `Ten tally strokes: ${n} in ink for someone else in your firm, ${10 - n} in grey for you.`);
       }
-      if (rows.some((r) => !r.touched)) { say.textContent = EMPTY_SAY; setSummary(''); return; }
+      if (rows.some((r) => !r.touched)) { say.textContent = EMPTY_SAY; setSummary(''); setBench(null); return; }
       const vals = rows.map((r) => +r.input.value);
       const low = Math.min(...vals);
       const lowest = rows.filter((r) => +r.input.value === low).map((r) => names[r.id]);
@@ -171,6 +174,7 @@ const frame = tally.big;
         : `By your count, the firm depends on you most for ${lowest.join(' and ')}.`;
       setSummary(['How much the firm depends on me, by my own estimates', ...rows.map((r) => `${short[r.id]}: ${r.input.value}%`), say.textContent,
         'I counted it here: https://muscatazzopardi.com/tools/owner-dependence/'].join('\n'));
+      setBench(own ? rows.map((r) => ({ key: r.id, label: benchNames[r.id], value: +r.input.value, step: 10 as const })) : null);
       if (own) toolUse(TOOL, 'complete');
     };
 

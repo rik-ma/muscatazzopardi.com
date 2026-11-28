@@ -2,12 +2,40 @@
 // What an owner can do with a result: copy it as plain text, or write to Richard about it. The copy stays on the
 // owner's clipboard and the link carries the tool's name only, never a figure (src/pages/contact.astro reads `from`
 // and starts the message with one line). Shown once a tool has a result (src/scripts/tools/marks.ts, `summary`).
-interface Props { slug: string }
-const { slug } = Astro.props;
+//
+// Two tools (owner dependence, quotes gone quiet) add a third text link, "Add my result to the benchmark" (the `benchmark`
+// prop; src/scripts/tools/benchmark.ts). It opens an inline panel that lists exactly what goes out, with one filled
+// button, "Send it", which exists on screen only while the panel is open. That is the one place a tool sends anything.
+import Button from '../Button.astro';
+interface Props { slug: string; benchmark?: boolean }
+const { slug, benchmark = false } = Astro.props;
+const revenue = [['lt5', 'Under 5 million'], ['5-10', '5 to 10 million'], ['10-25', '10 to 25 million'], ['25-50', '25 to 50 million'], ['gt50', 'Over 50 million'], ['na', 'Rather not say']];
 ---
 
 <p class="acts" data-acts hidden>
   <button type="button" class="more" data-copy>Copy a summary</button>
   <a class="more" href={`/contact?from=${slug}`} data-cta-location={`tool-${slug}-discuss`}>Discuss these numbers</a>
+  {benchmark && <button type="button" class="more" data-bench-open aria-expanded="false" aria-controls={`bench-${slug}`} hidden>Add my result to the benchmark</button>}
   <span class="copied" data-copied role="status"></span>
 </p>
+
+{benchmark && (
+  <div class="bench" id={`bench-${slug}`} data-bench hidden>
+    <div data-bench-ask>
+      <p class="bhead">I receive these lines and nothing else.</p>
+      <p class="bwhat" data-bench-what></p>
+      <div class="field">
+        <label for={`bench-rev-${slug}`}>Your firm’s revenue, if you want to say</label>
+        <select id={`bench-rev-${slug}`} data-bench-rev>
+          {revenue.map(([v, t]) => <option value={v} selected={v === 'na'}>{t}</option>)}
+        </select>
+      </div>
+      <p class="bsmall">I keep these bands, not your figures, and show them back once 50 owners have added theirs.</p>
+      <div class="bact"><Button type="button" size="sm" data-bench-send>Send it</Button></div>
+      <p class="bstatus" data-bench-status role="status" aria-live="polite"></p>
+      <div class="cf-check" data-bench-cf></div>
+    </div>
+    <p class="bthanks" data-bench-thanks role="status" hidden></p>
+  </div>
+  <div class="bcmp" data-bench-cmp hidden></div>
+)}

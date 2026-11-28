@@ -2,7 +2,8 @@
 // One owner tool: the title and lead, the tool itself (default slot), the same sum for a visitor without JavaScript
 // (slot "nojs"), and the close: what the numbers can't see (slot "cant") and a plain link to Work with me.
 // Copy masters: content/pages/tools/<slug>.md. The tools show their whole result at once, ask for no email and send
-// nothing anywhere: every figure stays in the browser. They never show how the audit scores or weighs anything.
+// nothing anywhere: every figure stays in the browser, unless the owner opens the benchmark panel on owner dependence or
+// quotes gone quiet and clicks Send it (only bands go; tools/Actions.astro). They never show how the audit scores or weighs anything.
 // The fields, sliders, unit marks and the large figure are styled in ./kit.css for all tools, under .kit.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TextLink from '../TextLink.astro';

@@ -64,7 +64,7 @@ import { square } from '../../scripts/tools/marks';
         <li><Fragment set:html={square('empty', 7)} />Chased and lost</li>
         <li data-unit></li>
       </ul>
-      <Actions slug="quotes-gone-quiet" />
+      <Actions slug="quotes-gone-quiet" benchmark />
     </div>
   </div>
 
@@ -112,6 +112,7 @@ import { square } from '../../scripts/tools/marks';
 
 <script>
   import { squares, num, money, parseMoney, toolUse, onClear, summary } from '../../scripts/tools/marks';
+  import { benchmark } from '../../scripts/tools/benchmark';
 
   const TOOL = 'quotes-gone-quiet';
   const MAX_SQUARES = 40;
@@ -125,6 +126,7 @@ import { square } from '../../scripts/tools/marks';
     const EMPTY_SAY = say.textContent ?? '';
     let own = false; // the owner has typed something: until then the figures are the example's, and nothing is reported
     const setSummary = summary(app, TOOL);
+    const setBench = benchmark(app, TOOL);
 
     const read = (el: HTMLInputElement, lo: number, hi: number, whole: boolean) => {
       const raw = el.value.trim();
@@ -149,6 +151,7 @@ import { square } from '../../scripts/tools/marks';
         fig.hidden = rest.hidden = marks.hidden = key.hidden = true;
         say.textContent = EMPTY_SAY;
         setSummary('');
+        setBench(null);
         return;
       }
 
@@ -158,6 +161,7 @@ import { square } from '../../scripts/tools/marks';
       const work = quiet * D;
       const back = work * win;
       if (own) toolUse(TOOL, 'complete');
+      setBench(own ? [{ key: 'unchased', label: 'Lost quotes nobody chased', value: q, step: 10 }, { key: 'win', label: 'Win rate', value: w, step: 5 }] : null);
       const head = [`The quotes nobody chased, by my own estimates`, `${num(N)} proposals in 18 months, ${num(w)}% won, an average deal of ${money(D)}, and nobody followed up ${num(q)}% of the ones we didn’t win.`];
       const foot = 'I worked it out here: https://muscatazzopardi.com/tools/quotes-gone-quiet/';
 

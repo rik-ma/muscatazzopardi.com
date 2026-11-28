@@ -50,6 +50,26 @@ Key: Won / Nobody chased / Chased and lost / One square is one proposal
 
 When nothing is quiet: By your count you won every proposal, so nothing is sitting quiet. / By your count somebody followed up on every quote you didn't win, so none of them has gone quiet. / By your count, fewer than one quote has gone quiet.
 
+## The benchmark (opt-in)
+
+Link beside the others, after the owner has typed (never on the example): Add my result to the benchmark
+The owner clicks it and a small panel opens under the result, with no box. The owner sends nothing until they click Send it.
+Panel, first line: I receive these lines and nothing else.
+The panel lists these lines in plain text, the same lines the owner sends:
+Tool: quotes-gone-quiet / Lost quotes nobody chased: {60}% (rounded to the nearest 10%) / Win rate: {25}% (rounded to the nearest 5%) / Revenue band: {Rather not say} / Country: my server reads it from your connection
+Revenue question: Your firm's revenue, if you want to say
+Revenue choices: Under 5 million / 5 to 10 million / 10 to 25 million / 25 to 50 million / Over 50 million / Rather not say
+Small type: I keep these bands, not your figures, and show them back once 50 owners have added theirs.
+Button (the only filled button, and only while the panel is open): Send it
+Once the owner clicks: Sending…
+If it fails: That didn't go through. Your result stays here. Try again in a minute.
+If the owner's browser stops the Cloudflare check: This form uses a quick Cloudflare check that didn't load. If you block scripts from challenges.cloudflare.com, allow it and try again.
+After the owner sends: Thank you. You're one of {n} owners in this benchmark so far.
+From 50 owners on, under the result: You against {n} owners
+Two rows of eleven columns, 0% to 100%, labelled: Lost quotes nobody chased: you are at {60}% / Win rate: you are at {20}% (I group the win rate in tens for the drawing).
+Under the squares: One square is about 1 owner in 10. The ink squares are your band.
+The owner never sends a raw figure, a money amount, a name or an email, and my server adds the country.
+
 ## Without JavaScript
 
 You need JavaScript switched on to use this estimate. You can do the sums on paper, with the figures from your quote log.

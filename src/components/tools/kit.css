@@ -49,10 +49,29 @@
 .kit .more:hover { text-decoration-thickness: 4px; }
 .kit .eg { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-6); margin-bottom: var(--s-8); font-family: var(--font-label); font-weight: 500; font-size: 18px; line-height: 1.35; }
 .kit .eg b { font-weight: 700; background: var(--accent); padding: 2px 6px; margin-right: var(--s-1); }
-.kit .eg[hidden], .kit .acts[hidden] { display: none; }
+.kit .eg[hidden], .kit .acts[hidden], .kit .more[hidden] { display: none; }
 .kit .acts { margin-top: var(--s-6); display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-7); }
 .kit .acts .more:first-child { font-weight: 700; }
 .kit .copied { flex-basis: 100%; font-family: var(--font-label); font-weight: 600; font-size: 17px; line-height: 1.35; white-space: pre-line; }
 .kit .copied:empty { display: none; }
 @media (max-width: 759px) { .kit .eg { font-size: 17px; margin-bottom: var(--s-7); } }
 @media (max-width: 359px) { .kit .more { font-size: 14px; } }
+
+/* the opt-in benchmark (Actions.astro with `benchmark`, src/scripts/tools/benchmark.ts): an inline panel with no box; one filled button inside it */
+.kit .bench { margin-top: var(--s-5); max-width: 36em; }
+.kit .bench[hidden], .kit .bench [hidden], .kit .bcmp[hidden] { display: none; }
+.kit .bhead { font-family: var(--font-label); font-stretch: 100%; font-weight: 700; font-size: 20px; line-height: 1.3; }
+.kit .bwhat { margin-top: var(--s-3); font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 17px; line-height: 1.5; white-space: pre-line; }
+.kit .bench .field { margin-top: var(--s-5); }
+.kit select { font-family: var(--font-label); font-weight: 600; font-size: 20px; line-height: 1.2; color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: var(--s-2) 0; min-height: 48px; width: 100%; }
+.kit .bsmall { margin-top: var(--s-4); font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 15px; line-height: 1.45; }
+.kit .bact { margin-top: var(--s-5); }
+.kit .bstatus { margin-top: var(--s-3); min-height: 1.4em; font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 16px; line-height: 1.35; }
+.kit .bthanks { font-family: var(--font-label); font-stretch: 100%; font-weight: 700; font-size: 20px; line-height: 1.35; }
+.kit .cf-check:not([data-visible]) { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.kit .bcmp { margin-top: var(--s-9); max-width: 36em; }
+.kit .bfield { margin-top: var(--s-6); }
+.kit .blabel { font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 17px; line-height: 1.3; }
+.kit .bgrid { margin-top: var(--s-3); display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; align-items: end; min-height: 34px; }
+.kit .bcol { display: flex; flex-direction: column-reverse; gap: 4px; }
+.kit .bax { margin-top: var(--s-1); display: flex; justify-content: space-between; font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 15px; }

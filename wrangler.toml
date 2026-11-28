@@ -20,3 +20,9 @@ CONTACT_FROM = "Richard Muscat Azzopardi <richard@muscatazzopardi.com>"
 # Newsletter bot check: siteverify must report one of these hostnames.
 # Production only; never add localhost here. TURNSTILE_SECRET is a Pages secret.
 TURNSTILE_HOSTNAMES = "muscatazzopardi.com"
+
+# Opt-in tool benchmark: bands only, never raw figures (Pages Function: functions/api/benchmark.ts; schema: migrations/)
+[[d1_databases]]
+binding = "tool_benchmarks"
+database_name = "tool-benchmarks"
+database_id = "6b7f2fdf-dbf4-4b20-aa3c-4ea3a1b76c28"
