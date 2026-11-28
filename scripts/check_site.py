@@ -667,7 +667,7 @@ def check_tools(b, base):
 
 
 def check_game(b, base):
-    """/tools/pull-one-lever: a whole year by keyboard, tool_use, the year's page, the link that carries a result, no-JS and reduced motion."""
+    """/tools/pull-one-lever: a whole year by keyboard, tool_use, the year's page, the challenge link that carries the same year, the result card, the replay, no-JS and reduced motion."""
     url = base + "/tools/pull-one-lever"
     def events(pg, name="tool_use"):
         return pg.evaluate("(n) => (window.dataLayer || []).filter(e => e && e.event === n).map(e => e.step || e.cta_location)", name)
@@ -675,56 +675,114 @@ def check_game(b, base):
         return norm(pg.evaluate("(s) => { const e = document.querySelector(s); return e && !e.closest('[hidden]') ? e.innerText : ''; }", sel))
     def filled(pg):
         return pg.evaluate("[...document.querySelectorAll('main .btn')].filter(e => e.getBoundingClientRect().width > 0).length")
-    ctx = b.new_context(viewport={"width": 390, "height": 844}, permissions=["clipboard-read", "clipboard-write"])
+    def play(pg, levers):
+        seen = []
+        for n in levers:
+            pg.click(f'[data-lever="{n}"] .lv-b'); pg.click(f'[data-pull="{n}"]'); pg.wait_for_timeout(60)
+            seen.append(pg.evaluate("document.querySelector('[data-event]:not([hidden])').dataset.event"))
+            pg.locator("[data-event]:not([hidden]) [data-option]:not([disabled])").last.click(); pg.click("[data-next]"); pg.wait_for_timeout(80)
+        return seen
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, permissions=["clipboard-read", "clipboard-write"], accept_downloads=True)
     pg = ctx.new_page(); pg.goto(url); pg.wait_for_timeout(300)
     st = pg.evaluate("""() => ({ start: document.querySelector('[data-start]').disabled, goals: document.querySelectorAll('input[name="pol-goal"]').length,
-        play: document.querySelector('[data-screen="play"]').hidden, end: document.querySelector('[data-screen="end"]').hidden })""")
-    record("game", "the game opens on the firm and the four choices, with Start off until one is chosen and nothing sent", st == {"start": True, "goals": 4, "play": True, "end": True} and events(pg) == [] and "made-up firm" in text(pg, "main"), str(st))
+        play: document.querySelector('[data-screen="play"]').hidden, end: document.querySelector('[data-screen="end"]').hidden, dare: document.querySelector('[data-dare]').hidden })""")
+    record("game", "the game opens on the firm and the four choices, with Start off until one is chosen and nothing sent", st == {"start": True, "goals": 4, "play": True, "end": True, "dare": True} and events(pg) == [] and "made-up firm" in text(pg, "main"), str(st))
+    bars = pg.evaluate("[...document.querySelectorAll('.ch-bar')].map(e => e.innerText.trim())")
+    record("game", "every choice shows its target on the first screen", len(bars) == 4 and all(x.startswith("To win,") for x in bars) and "1.5 million of revenue" in bars[1] and "27.5%" in bars[2], str(bars)[:160])
     # the whole year by keyboard: a choice, then for each quarter open the first lever, pull it, answer the event, go on
     pg.focus('input[name="pol-goal"]'); pg.keyboard.press("ArrowDown"); pg.keyboard.press("Tab"); pg.keyboard.press("Enter"); pg.wait_for_timeout(150)
     record("game", "a choice and Start by keyboard open quarter 1 with ten levers and no filled button until one is open", text(pg, "[data-qn]") == "Quarter 1 of 4" and pg.evaluate("document.querySelectorAll('[data-lever]').length") == 10 and filled(pg) == 0 and events(pg) == ["start"] and text(pg, "[data-goal]") == "A bigger firm", text(pg, "[data-qn]") + str(events(pg)))
+    record("game", "the dashboard shows the target and how far the owner is", text(pg, "[data-target]") == "+1.5 million of revenue a year. So far: +0." and "for each extra one" in text(pg, ".over"), text(pg, "[data-target]"))
     record("game", "focus moves to the quarter's heading", pg.evaluate("document.activeElement === document.querySelector('[data-qn]')"))
     seen_events, one_button = [], True
     for q in range(1, 5):
         pg.keyboard.press("Tab"); pg.keyboard.press("Enter"); pg.wait_for_timeout(80)   # open the first lever
         one_button = one_button and filled(pg) == 1
+        if q == 2:
+            record("game", "a second pull of a lever costs half the hours and says the team runs more of it", text(pg, '[data-lever="1"] [data-cost]').startswith("15 hours") and "your team runs more of it" in text(pg, '[data-lever="1"] [data-warn]') and text(pg, '[data-lever="3"] [data-cost]').startswith("35 hours"), text(pg, '[data-lever="1"] [data-warn]'))
         pg.keyboard.press("Tab"); pg.keyboard.press("Enter"); pg.wait_for_timeout(80)   # pull it
-        seen_events.append(pg.evaluate("(document.querySelector('[data-event]:not([hidden])') || {dataset: {}}).dataset.event"))
+        ev = pg.evaluate("(document.querySelector('[data-event]:not([hidden])') || {dataset: {}}).dataset.event")
+        seen_events.append(ev)
+        if ev == "retention":
+            record("game", "the retention event says whether the account leads have plans", "Account plans: your account leads" in text(pg, '[data-event="retention"] [data-ev-state]'), text(pg, '[data-event="retention"] [data-ev-state]'))
         one_button = one_button and filled(pg) == 0
         pg.keyboard.press("Tab"); pg.keyboard.press("Enter"); pg.wait_for_timeout(80)   # the first answer
         if q == 1:
-            record("game", "after the lever and the event the quarter says what happened", text(pg, "[data-report-h]") == "What happened in quarter 1" and "You pulled Account growth." in text(pg, "[data-said]") and "gross profit is running at" in text(pg, "[data-said]"), text(pg, "[data-said]")[:120])
+            said, why, bar = text(pg, "[data-said]"), text(pg, "[data-why-h]") + " " + text(pg, "[data-why]"), text(pg, "[data-bar]")
+            record("game", "after the lever and the event the quarter says what happened and gives each change its cause", text(pg, "[data-report-h]") == "What happened in quarter 1" and "You pulled Account growth." in said and "What moved it:" in why and "Account growth, pulled in quarter 1: +140,000." in why, why[:160])
+            record("game", "the recap keeps quarter 1 in the heading and reports the figure the owner chose", text(pg, "[data-qn]") == "Quarter 1 of 4" and "of revenue a year. Your target is to add 1.5 million." in bar and "gross profit" not in bar, text(pg, "[data-qn]") + " | " + bar)
         one_button = one_button and filled(pg) == 1
         pg.keyboard.press("Tab"); pg.keyboard.press("Enter"); pg.wait_for_timeout(120)  # go on
-    record("game", "the four events are the four cross-cutters, one a quarter", sorted(seen_events) == ["delivery", "position", "retention", "selling"], str(seen_events))
+    record("game", "the four events are the four cross-cutters, one a quarter, and neither a hire nor a rebrand comes in quarter four", sorted(seen_events) == ["delivery", "position", "retention", "selling"] and seen_events[3] in ("retention", "selling"), str(seen_events))
     record("game", "never more than one filled button on a screen of the game", one_button)
     record("game", "tool_use is sent for start, each quarter and complete, once each and in order", events(pg) == ["start", "quarter-1", "quarter-2", "quarter-3", "quarter-4", "complete"], str(events(pg)))
-    st = pg.evaluate("""() => { const e = document.querySelector('[data-screen="end"]'); return { shown: !e.hidden, fig: e.querySelector('[data-fig]').innerText.trim(), rows: e.querySelectorAll('[data-bridge] .rowm').length,
-        strokes: e.querySelectorAll('.strokes path').length, conc: e.querySelectorAll('[data-conc-marks] .sq').length, h3: [...e.querySelectorAll('h3')].map(h => h.innerText.trim()),
+    st = pg.evaluate("""() => { const e = document.querySelector('[data-screen="end"]'); const vis = (x) => x.offsetParent !== null;
+        const pc = (t) => +t.trim().match(/(\d+)%(?:, as before)?$/)[1];
+        return { shown: !e.hidden, fig: e.querySelector('[data-fig]').innerText.trim(), rows: e.querySelectorAll('[data-bridge] .rowm').length,
+        strokes: e.querySelectorAll('.strokes path').length, dep: [0, 1, 2].map(i => [pc(e.querySelector(`[data-dep-n="${i}"]`).innerText), e.querySelectorAll(`[data-dep="${i}"] path.on`).length]),
+        conc: e.querySelectorAll('[data-conc-marks] .sq').length, concInk: e.querySelectorAll('[data-conc-marks] .sq-ink').length, concText: e.querySelector('[data-conc]').innerText,
+        h3: [...e.querySelectorAll('h3')].filter(vis).map(h => h.innerText.trim()), style: e.querySelector('[data-style]').innerText.trim(), bridge: e.querySelector('[data-bridge]').innerText,
         small: [...document.querySelectorAll('main button, main a.txtlink, main a.btn')].filter(x => x.offsetParent && x.getBoundingClientRect().height < 44).length }; }""")
-    record("game", "the year shows the figure, the bridge, gross profit, the three numbers as thirty strokes and the biggest client as twenty squares", st["shown"] and bool(re.match(r"^[+−]", st["fig"])) and st["rows"] >= 1 and st["strokes"] == 30 and st["conc"] == 20 and st["h3"] == ["The revenue bridge", "Gross profit", "How much the firm depends on you", "Your biggest client"] and st["small"] == 0, str(st))
+    record("game", "the year shows the figure, the bridge, gross profit, the three numbers as sixty strokes and the biggest client as a hundred squares", st["shown"] and bool(re.match(r"^[+−]", st["fig"])) and st["rows"] >= 1 and st["strokes"] == 60 and st["conc"] == 100 and st["h3"] == ["The same year with one lever", "The revenue bridge", "Gross profit", "How much the firm depends on you", "Your biggest client"] and st["small"] == 0, str(st)[:300])
+    record("game", "each of the three numbers draws one ink stroke for every 5%, so no two percentages look alike", all(on == round(v / 5) for v, on in st["dep"]) and len({on for _, on in st["dep"]}) == len({v for v, _ in st["dep"]}), str(st["dep"]))
+    conc_to = float(re.search(r"to ([\d.]+)%", st["concText"]).group(1))
+    record("game", "the biggest client's squares follow its share, one square for 1%", st["concInk"] == int(conc_to + 0.5) and st["concInk"] != 30, f"{st['concText']} {st['concInk']}")
+    record("game", "the bridge names the quarters of each lever and the cause of lost revenue", "Account growth, quarters 1, 2, 3 and 4:" in norm(st["bridge"]) and "The 3% you took off for your biggest client" in norm(st["bridge"]) and "left or bought less" not in st["bridge"], norm(st["bridge"])[:200])
+    record("game", "the year gives the owner a dry label for how they played", st["style"] == "You pulled one lever and saw it through.", st["style"])
     verdict = text(pg, "[data-verdict]")
     record("game", "the verdict is against the choice the owner made", verdict.startswith('You chose "A bigger firm".') and "Account growth, then Account growth" in text(pg, "[data-pattern]"), verdict)
     main_text = norm(pg.evaluate("document.querySelector('main').innerText"))
     record("game", "the page says it is a game with invented numbers, and shows no score and no currency sign", "It's a game." in main_text and "I made up every number." in main_text and not re.search(r"\bscore|[€$£]", main_text, re.I))
-    # copy and challenge: the result goes to the clipboard, with a link that carries it
+    # the replay: the same events and answers with one plain lever the owner left alone
+    offer = text(pg, "[data-ghost-line]")
+    pg.click("[data-replay]"); pg.wait_for_timeout(120)
+    ghost = text(pg, "[data-ghost-fig]") + " | " + text(pg, "[data-ghost-say]")
+    record("game", "one click replays the year with a plain lever the owner never pulled and says how far apart the two years finish", offer.startswith("You never pulled ") and " with only " in ghost and "of revenue a year." in ghost and ("the year you played" in ghost or "where you did" in ghost) and bool(re.search(r"You spent \d+\.", ghost)) and events(pg)[-1] == "replay" and filled(pg) == 1, ghost[:200])
+    # copy, the result card and the challenge: nothing leaves but what the owner sends
     pg.click("[data-copy]"); pg.wait_for_timeout(150)
     clip = pg.evaluate("navigator.clipboard.readText()")
-    record("game", "Copy my result puts the year and its link on the clipboard", clip.startswith("Pull one lever: Tarrow & Finch") and "Levers: Account growth" in clip and "#r=1" in clip and text(pg, "[data-done]").startswith("Copied."), clip[:80])
-    pg.evaluate("navigator.share = undefined"); pg.click("[data-share]"); pg.wait_for_timeout(150)
+    r_link = re.search(r"(/tools/pull-one-lever/?#r=[0-9a-l]{7})$", clip)
+    record("game", "Copy my result puts the year and its link on the clipboard", clip.startswith("Pull one lever: my year at Tarrow & Finch") and "Levers: Account growth" in clip and bool(r_link) and text(pg, "[data-done]").startswith("Copied."), clip[:80])
+    pg.evaluate("navigator.share = undefined; navigator.canShare = undefined;")
+    with pg.expect_download() as dl:
+        pg.click("[data-image]")
+    px = pg.evaluate("""() => { const c = document.querySelector('[data-card]'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let ink = 0, yellow = 0;
+        for (let i = 0; i < d.length; i += 4) { if (d[i] < 40 && d[i + 1] < 40 && d[i + 2] < 50) ink++; else if (d[i] > 240 && d[i + 1] > 200 && d[i + 2] < 90) yellow++; }
+        return [c.width, c.height, ink, yellow]; }""")
+    record("game", "Save my result as an image draws the card on a canvas (ink, and yellow behind the label) and hands it over as a PNG", dl.value.suggested_filename == "pull-one-lever.png" and px[:2] == [1080, 1080] and px[2] > 20000 and 5000 < px[3] < 0.05 * 1080 * 1080 and events(pg)[-1] == "share", str(px))
+    pg.click("[data-share]"); pg.wait_for_timeout(150)
     clip = pg.evaluate("navigator.clipboard.readText()")
-    m = re.search(r"(/tools/pull-one-lever/?#r=[0-9a-x]{7})$", clip)
-    record("game", "Challenge another owner copies a message that ends with the link", bool(m) and "Can you beat it?" in clip and "made-up" in clip and events(pg)[-1] == "share", clip[-70:])
+    m = re.search(r"(/tools/pull-one-lever/?#c=[0-9a-z]{5})$", clip)
+    record("game", "Challenge another owner copies a message that names the game, hides the levers and ends with the link to the same year", bool(m) and "Can you beat it?" in clip and "in Pull one lever" in clip and "made-up" not in clip and "Account growth" not in clip and events(pg).count("share") == 1, clip[-90:])
     fig = st["fig"]
-    # the link opens on the same year, told about someone else, and counts nothing
-    pg2 = ctx.new_page(); pg2.goto(base + (m.group(1) if m else "/tools/pull-one-lever#r=x")); pg2.wait_for_timeout(300)
+    net = []
+    # the challenge link: the same choice and the same events, the first owner's levers out of sight until the end
+    pg2 = ctx.new_page(); pg2.on("request", lambda r: net.append(r.url) if r.method != "GET" else None)
+    pg2.goto(base + (m.group(1) if m else "/tools/pull-one-lever#c=x")); pg2.wait_for_timeout(300)
+    st2 = pg2.evaluate("""() => ({ setup: !document.querySelector('[data-screen="setup"]').hidden, dare: !document.querySelector('[data-dare]').hidden,
+        goals: [...document.querySelectorAll('input[name="pol-goal"]')].map(r => [r.checked, r.disabled]), start: document.querySelector('[data-start]').disabled })""")
+    dare = text(pg2, "[data-dare]")
+    record("game", "a challenge link opens on the choice, locked to the challenger's, and shows their figure and none of their levers", st2 == {"setup": True, "dare": True, "goals": [[False, True], [True, False], [False, True], [False, True]], "start": False} and 'They chose "A bigger firm"' in dare and fig.lstrip("+") in dare and "Account growth" not in dare and events(pg2) == [] and filled(pg2) == 1, str(st2) + dare[:120])
+    pg2.click("[data-start]"); pg2.wait_for_timeout(120)
+    seen2 = play(pg2, (1, 1, 3, 4))
+    record("game", "the challenged owner gets the same four events in the same order", seen2 == seen_events, f"{seen2} {seen_events}")
+    vs = pg2.evaluate("""() => { const v = document.querySelector('[data-versus]'); return { shown: !v.hidden, rows: [...v.querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.innerText.trim())), line: v.querySelector('[data-vs-line]').innerText.trim(), btn: document.querySelector('[data-share]').innerText.trim() }; }""")
+    rows = {r[0]: r[1:] for r in vs["rows"]}
+    record("game", "when they finish, the two years show side by side with both owners' levers", vs["shown"] and len(vs["rows"]) == 8 and rows.get("Revenue added", ["", ""])[1] == fig and rows.get("Quarter 4") == ["Referrals", "Account growth"] and bool(re.match(r"^(You beat them by|They beat you by|You finished level)", vs["line"])) and vs["btn"] == "Challenge them back" and filled(pg2) == 1, str(vs)[:260])
+    record("game", "a lever pulled in quarter four stays in the bridge with what is on its way", bool(re.search(r"Referrals, quarter 4: \+0 this year, \+[\d,.]+( million)? on its way", text(pg2, "[data-bridge]"))), text(pg2, "[data-bridge]")[:200])
+    record("game", "the challenged owner's year sends tool_use like any other, and no request leaves the page", events(pg2) == ["start", "quarter-1", "quarter-2", "quarter-3", "quarter-4", "complete"] and net == [], str(events(pg2)) + str(net))
+    pg2.click("[data-again]"); pg2.wait_for_timeout(150)
+    record("game", "Play again after a challenge frees the choice and clears the link", pg2.evaluate("[!document.querySelector('[data-screen=\"setup\"]').hidden, location.hash, document.querySelector('[data-start]').disabled, document.querySelector('[data-dare]').hidden, [...document.querySelectorAll('input[name=\"pol-goal\"]')].some(r => r.disabled || r.checked)]") == [True, "", True, True, False])
+    # a link with a result opens on the same year, told about someone else, and counts nothing
+    pg2.goto(base + "/tools/"); pg2.goto(base + (r_link.group(1) if r_link else "/tools/pull-one-lever#r=x")); pg2.wait_for_timeout(300)
     st2 = pg2.evaluate("""() => { const e = document.querySelector('[data-screen="end"]'); return [!e.hidden, e.querySelector('[data-fig]').innerText.trim(), document.querySelector('[data-screen="setup"]').hidden,
-        [...document.querySelectorAll('[data-own]')].every(x => x.hidden), !document.querySelector('[data-theirs]').hidden]; }""")
-    record("game", "a link with a result opens on that year, with Play it yourself in place of the owner's own buttons", st2 == [True, fig, True, True, True] and text(pg2, "[data-verdict]").startswith('They chose "A bigger firm".') and "Another owner sent you" in text(pg2, "[data-shared]") and events(pg2) == [] and filled(pg2) == 1, str(st2) + text(pg2, "[data-verdict]"))
+        [...document.querySelectorAll('[data-own]')].every(x => x.hidden), !document.querySelector('[data-theirs]').hidden, document.querySelector('[data-ghost]').hidden, document.querySelector('[data-versus]').hidden]; }""")
+    record("game", "a link with a result opens on that year, with Play it yourself in place of the owner's own buttons", st2 == [True, fig, True, True, True, True, True] and text(pg2, "[data-verdict]").startswith('They chose "A bigger firm".') and text(pg2, "[data-style]") == "They pulled one lever and saw it through." and "Another owner sent you" in text(pg2, "[data-shared]") and events(pg2) == [] and filled(pg2) == 1, str(st2) + text(pg2, "[data-verdict]"))
     pg2.click("[data-again-shared]"); pg2.wait_for_timeout(150)
     record("game", "Play it yourself goes back to the choice and clears the link", pg2.evaluate("[!document.querySelector('[data-screen=\"setup\"]').hidden, location.hash, document.querySelector('[data-start]').disabled]") == [True, "", True])
-    pg2.goto(base + "/tools/pull-one-lever#r=9zzzzzz"); pg2.wait_for_timeout(250)
-    record("game", "a link that is no game opens on the choice", pg2.evaluate("[!document.querySelector('[data-screen=\"setup\"]').hidden, document.querySelector('[data-screen=\"end\"]').hidden]") == [True, True])
+    for bad in ("#r=9zzzzzz", "#c=zzzzz", "#c=12"):
+        pg2.goto(base + "/tools/"); pg2.goto(base + "/tools/pull-one-lever" + bad); pg2.wait_for_timeout(250)
+        record("game", f"a link that is no game ({bad}) opens on the free choice", pg2.evaluate("[!document.querySelector('[data-screen=\"setup\"]').hidden, document.querySelector('[data-screen=\"end\"]').hidden, document.querySelector('[data-dare]').hidden, document.querySelector('[data-start]').disabled]") == [True, True, True, True])
     pg2.close()
     pg.click("[data-again]"); pg.wait_for_timeout(150)
     record("game", "Play again goes back to the choice", pg.evaluate("[!document.querySelector('[data-screen=\"setup\"]').hidden, document.querySelector('[data-start]').disabled]") == [True, True])
@@ -740,11 +798,12 @@ def check_game(b, base):
     ctx = b.new_context(viewport={"width": 1440, "height": 900})
     pg = ctx.new_page(); pg.goto(url); pg.wait_for_timeout(250)
     pg.locator('input[name="pol-goal"]').first.check(force=True); pg.click("[data-start]")
-    for q in range(2):
-        pg.click('[data-lever="10"] .lv-b'); pg.click('[data-pull="10"]')
-        pg.locator("[data-event]:not([hidden]) [data-option]:not([disabled])").last.click(); pg.click("[data-next]"); pg.wait_for_timeout(80)
+    play(pg, (10, 10))
     pg.click('[data-lever="10"] .lv-b'); pg.wait_for_timeout(80)
     record("game", "a lever the cash doesn't cover says so and can't be pulled", pg.evaluate("document.querySelector('[data-pull=\"10\"]').disabled") and "this lever costs 180,000" in text(pg, '[data-lever="10"] [data-warn]'), text(pg, '[data-lever="10"] [data-warn]'))
+    pg.click('[data-lever="7"] .lv-b'); pg.wait_for_timeout(80)
+    warn = text(pg, '[data-lever="7"] [data-warn]')
+    record("game", "a lever the hours don't cover says what the overtime costs before the owner pulls it", bool(re.search(r"You're \d+ hours short\. You'd take them from running the firm, and you'd lose [\d,.]+( million)? of revenue a year\.", warn)) and "15 of the 105 hours to start it" in warn, warn)
     pg.focus('[data-lever="1"] .lv-b'); pg.keyboard.press("ArrowDown")
     record("game", "the arrow keys walk the list of levers", pg.evaluate("document.activeElement.closest('[data-lever]').dataset.lever") == "2")
     ctx.close()
@@ -765,22 +824,55 @@ def check_game(b, base):
     live = (ROOT / "public" / "llms.txt").read_text(encoding="utf-8")
     record("game", "the sitemap, llms.txt and the /tools index list the game", "/tools/pull-one-lever/" in sm and "https://muscatazzopardi.com/tools/pull-one-lever/" in live and 'href="/tools/pull-one-lever"' in (DIST / "tools" / "index.html").read_text(encoding="utf-8"))
     r = subprocess.run(["node", "--input-type=module", "-e", GAME_SUMS], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
-    record("game", "the sums: a code plays back to the same year, a broken code plays nothing, and marketing every quarter tops no choice", r.stdout.strip() == "ok", (r.stdout + r.stderr)[:200])
+    record("game", "the sums: a code plays back to the same year, the bridge adds up, a seed opens to its code, no hire or rebrand comes in quarter four, a second pull costs half, the replay keeps the events, and marketing every quarter tops no choice", r.stdout.strip() == "ok", (r.stdout + r.stderr)[:200])
 
 
 # Node reads the game's TypeScript as it is (Node 23.6 or later).
 GAME_SUMS = """
 import * as G from './src/scripts/tools/lever-game.ts';
+const bad = [];
+const need = (ok, what) => { if (!ok) bad.push(what); };
 const a = G.result(G.replay('11834a2')), b = G.result(G.replay('11834a2'));
-let ok = a && b && a.code === '11834a2' && a.rev === b.rev && a.levers.join() === '1,8,3,4';
-ok = ok && G.replay('1183') === null && G.replay('40000a0') === null && G.replay('10000a0') === null;
-const start = G.START_REV * 4;
-ok = ok && Math.abs(a.bridge.reduce((s, x) => s + x.v, start) - a.rev) < 5;
-for (let goal = 0; goal < 4; goal++) for (let o = 0; o < G.ORDER_COUNT; o++) for (let x = 0; x < 16; x++) {
-  const g = G.replay(`${goal}6666${String.fromCharCode(97 + o)}${x.toString(16)}`);
-  if (g && G.result(g).tier === 2) ok = false;
+need(a && b && a.code === '11834a2' && a.rev === b.rev && a.levers.join() === '1,8,3,4', 'a code plays back');
+need(G.replay('1183') === null && G.replay('40000a0') === null && G.replay('11834m2') === null, 'a broken code');
+// the bridge: last year, every lever, the pitches and every loss add up to this year
+for (const code of ['11834a2', '02244c5', '39710bf', '26655f3', '11134a0']) {
+  const r = G.result(G.replay(code));
+  need(r && Math.abs(r.bridge.reduce((s, x) => s + x.v, G.START_REV * 4) + r.losses.reduce((s, x) => s + x.v, 0) - r.rev) < 5, 'the bridge of ' + code);
 }
-console.log(ok ? 'ok' : 'not ok');
+// a lever pulled in quarter four stays in the bridge with what is on its way
+const late = G.result(G.replay('11134a0')).bridge.find((x) => x.n === 4);
+need(late && late.v < 1 && late.way > 100 && late.qs.join() === '4', 'the quarter-four lever');
+// the challenge seed
+need(G.ORDER_COUNT === 12, 'twelve orders');
+for (const code of ['11834a2', '39710b0', '00000l0', '31111af']) need(G.unseal(G.seal(code)) === (G.replay(code) ? code : null) && !G.seal(code).includes(code.slice(1, 5)), 'the seed of ' + code);
+need(G.unseal('zzzzz') === null && G.unseal('abc') === null, 'a broken seed');
+// fair events: neither the hire nor the rebrand in quarter four
+for (let o = 0; o < G.ORDER_COUNT; o++) { const e = G.newGame(0, o).events; need(e[3] === 'retention' || e[3] === 'selling', 'order ' + o); }
+// one lever at a time: a second pull costs half the hours and hands a number to the team; a new lever costs the switch
+const g = G.newGame(1, 0);
+need(G.leverCost(g, 1).hours === 30, 'first pull');
+G.pull(g, 1); G.choose(g, 1);
+need(G.leverCost(g, 1).hours === 15 && G.leverCost(g, 3).hours === 20 + G.SWITCH, 'second pull and switch');
+const call = g.dep.call; G.pull(g, 1); G.choose(g, 1);
+need(g.dep.call >= call + 15, 'the team takes the first call');
+// a price rise reaches a quarter of the clients a quarter, from the quarter after the notice
+const p = G.newGame(0, 0); G.pull(p, 2); const q1 = G.choose(p, 1); G.pull(p, 2); const q2 = G.choose(p, 1);
+const price = (q) => q.parts.filter((x) => x.n === 2).reduce((s, x) => s + x.v, 0);
+need(price(q1) === 0 && price(q2) > 0 && price(q2) < G.START.oth * 0.04 * 0.3, 'the price rise at renewal');
+// the replay: the same choice, events and answers, one plain lever all year
+for (const code of ['17906a2', '11834a2', '12340b3', '21111c9']) {
+  const game = G.replay(code), gh = G.ghost(game);
+  need(gh && G.PLAIN.includes(gh.lever) && gh.result.code === code[0] + String(gh.lever).repeat(4) + code.slice(5) && gh.result.events.join() === G.result(game).events.join(), 'the replay of ' + code);
+}
+need(!G.result(G.replay('17906a2')).levers.includes(G.ghost(G.replay('17906a2')).lever), 'the replay pulls a lever the owner left alone');
+// the Safer bar is a real cut: at least two and a half points
+need(G.BARS[2][0] >= 2.5, 'the Safer bar');
+for (let goal = 0; goal < 4; goal++) for (let o = 0; o < G.ORDER_COUNT; o++) for (let x = 0; x < 16; x++) {
+  const m = G.replay(`${goal}6666${String.fromCharCode(97 + o)}${x.toString(16)}`);
+  if (m && G.result(m).tier === 2) bad.push('marketing every quarter wins');
+}
+console.log(bad.length ? 'not ok: ' + [...new Set(bad)].join('; ') : 'ok');
 """
 
 

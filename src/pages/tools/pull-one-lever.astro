@@ -6,32 +6,40 @@
 // C:/Claude/RMA/Site/redesign/game/design.md. Lever, group, cross-cutter and choice names come from src/data/levers.ts.
 // It is a game with invented numbers: it diagnoses nobody, and it has nothing to do with how the audit chooses a lever.
 // Drawings follow the tools: a square is a unit (ink is the firm's, yellow is money that isn't the firm's yet, an
-// outline is empty or gone), and a tally stroke is a tenth (ink for someone else in the firm, grey for the owner).
+// outline is empty or gone), and a tally stroke is a twentieth (ink for someone else in the firm, grey for the owner).
+// Version 2: the target shows from the start, every change in a quarter names its cause, a second pull of a lever
+// hands it to the team, a challenge link gives the next owner the same year, and the year's page replays itself
+// with one plain lever and draws a result card on a canvas. Nothing is sent to the site.
 import ToolPage from '../../components/tools/ToolPage.astro';
 import Button from '../../components/Button.astro';
 import TextLink from '../../components/TextLink.astro';
 import tally from '../../data/tally.json';
 import { leverGroups, crossCutters, choices } from '../../data/levers';
 import { square } from '../../scripts/tools/marks';
+import { BARS, SWITCH, HOUR_SLIP, START, OPTION_COST } from '../../scripts/tools/lever-game';
 
+const say = (k: number) => (k >= 1000 ? `${(k / 1000).toFixed(2).replace(/\.?0+$/, '')} million` : `${k},000`);
+const hourCost = say(HOUR_SLIP * 4);
+const startShare = (START.big / (START.big + START.oth)) * 100;
+const rebrand = say(OPTION_COST.position[0].cash);
 // What each lever means at Tarrow & Finch, by lever number.
 const play: Record<number, string> = {
   1: 'Your account leads write a plan for each of your ten largest clients and ask for the work those clients give to competitors. You get the first orders this quarter.',
-  2: 'You raise prices 3% for every client except the biggest, and give them a quarter’s notice. Your delivery team does no extra work. A few clients will leave over it.',
-  3: 'Someone at your firm calls the past clients who went quiet and the buyers whose quotes nobody chased. They run out of names, so a second pull brings you half as much.',
+  2: 'You raise prices 4% for every client except the biggest. Each client pays the new price when they renew their contract, and a quarter of them renew each quarter. Your delivery team does no extra work. A few clients will leave over it.',
+  3: 'Someone at your firm calls the past clients who went quiet and the buyers whose quotes nobody chased. They run short of names, so a second pull brings you less than the first.',
   4: 'You ask your best clients for introductions, and you do the asking yourself. You spend no cash and a lot of your hours.',
   5: 'You sign written terms with a firm that already sells to your buyers. You see nothing for two quarters. After that, their people start conversations for you.',
   6: 'You publish, and you pay to put it in front of buyers who don’t know you. You get very little back this year. Each time you pull it, you add to the last.',
-  7: 'You take a stand at the trade show and host two dinners. You’ll enjoy it. The buyers you meet want to deal with you, so you spend 90 of your hours on it.',
+  7: 'You take a stand at the trade show and host two dinners. You’ll enjoy it. The buyers you meet want to deal with you, so you spend more of your hours here than on most levers.',
   8: 'Your sales lead picks 30 named accounts and opens each conversation with a reason about them. They start slowly, and your sales lead gets better at selling.',
   9: 'You build a service your clients couldn’t buy from you before. Your team builds for two quarters before anyone pays. Your account leads sell it faster when they already have plans.',
   10: 'You take what works to a region where nobody knows you. You spend more cash and more of your hours than on any other lever, and you see most of the money next year.',
 };
 const judged = [
-  'I’ll judge you on the gross profit you add with nobody hired.',
-  'I’ll judge you on the revenue you add.',
-  'I’ll judge you on how far your other clients outgrow the biggest one.',
-  'I’ll judge you on three numbers: who starts the conversation, who closes, and who your clients call first.',
+  `To win, add ${say(BARS[0][0])} of gross profit a year by quarter four, with nobody hired.`,
+  `To win, add ${say(BARS[1][0])} of revenue a year by quarter four.`,
+  `To win, grow your other clients until the biggest is ${startShare - BARS[2][0]}% of revenue or less. Today they are ${startShare}%.`,
+  `To win, take the average of three numbers from 20% to ${20 + BARS[3][0]}%: who starts the conversation, who closes, and who your clients call first.`,
 ];
 const cutter = (i: number) => crossCutters[i].name;
 const events = [
@@ -39,11 +47,11 @@ const events = [
     body: 'A competitor has offered them the same work for 10% less. Their new head of purchasing wants a meeting this month.',
     options: [['Go yourself and offer 3% off', '30 of your hours'], ['Send their account lead with a plan for the account', 'None of your hours']] },
   { id: 'position', cutter: cutter(0), title: 'Your agency pitches a rebrand',
-    body: 'A new logo, a new website and a new sales deck for 180,000. They say your firm looks dated next to its competitors.',
-    options: [['Buy the rebrand', '180,000 of your cash'], ['Say no, and ask ten clients why they chose you', '15 of your hours']] },
+    body: `A new name on the vans, a new website and a new sales deck for ${rebrand}, live next quarter. Two buyers told your sales lead last month that your firm looks dated next to its competitors.`,
+    options: [['Buy the rebrand', `${rebrand} of your cash`], ['Say no, and ask ten clients why they chose you', '15 of your hours']] },
   { id: 'delivery', cutter: cutter(2), title: 'Delivery is nearly full',
-    body: 'Your operations lead says the team can’t take much more work, and asks you for two more people.',
-    options: [['Hire two people', '60,000 now, and their pay every quarter'], ['Hire nobody, and hand back your least profitable work', 'You give up some revenue']] },
+    body: 'Your operations lead says the team can’t take much more work, and asks you for two more people. They would start next quarter.',
+    options: [['Hire two people', `${say(OPTION_COST.delivery[0].cash)} now, and their pay from next quarter`], ['Hire nobody, and hand back your least profitable work', 'You give up some revenue']] },
   { id: 'selling', cutter: cutter(1), title: 'Three pitches in the same two weeks',
     body: 'You close nearly every sale yourself, and you can be at one of the three. Your sales lead offers to take the other two.',
     options: [['Give your sales lead two of them, with your notes', 'None of your hours'], ['Ask two of the buyers to wait for you', '30 of your hours']] },
@@ -57,6 +65,7 @@ const facts = [
   ['Cash for growth this year', '500,000'],
 ];
 const quarterStrokes = tally.paths.slice(0, 4);
+const depLabels = ['Someone other than you starts the conversation', 'Someone other than you closes', 'Your largest clients call someone else first'];
 ---
 
 <ToolPage
@@ -75,6 +84,10 @@ const quarterStrokes = tally.paths.slice(0, 4);
   <div class="pol" data-pol>
     <!-- 1. the firm and the choice -->
     <section data-screen="setup" aria-labelledby="pol-setup-h">
+      <div class="dare" data-dare hidden>
+        <p class="lab">Another owner challenges you</p>
+        <p class="txt" data-dare-line></p>
+      </div>
       <div class="g">
         <div class="sp firm" style="--a:1;--n:5">
           <h2 class="h" id="pol-setup-h" tabindex="-1">Tarrow &amp; Finch</h2>
@@ -91,7 +104,8 @@ const quarterStrokes = tally.paths.slice(0, 4);
               <label class="ch">
                 <input type="radio" name="pol-goal" value={i} />
                 <span class="ch-name"><span>{c.name}</span></span>
-                <span class="ch-line">{c.line} {judged[i]}</span>
+                <span class="ch-line">{c.line}</span>
+                <span class="ch-bar">{judged[i]}</span>
               </label>
             ))}
           </fieldset>
@@ -110,12 +124,14 @@ const quarterStrokes = tally.paths.slice(0, 4);
               {quarterStrokes.map((d) => <path d={d} />)}
             </svg>
           </div>
+          <p class="target" aria-live="polite"><b>Your target.</b> <span data-target></span></p>
           <dl class="figs" aria-live="polite">
             <div><dt>Revenue, a year at this pace</dt><dd data-d="rev"></dd></div>
             <div><dt>Gross profit, a year at this pace</dt><dd data-d="gp"></dd></div>
             <div><dt>Your hours left</dt><dd data-d="hours"></dd></div>
             <div><dt>Cash left</dt><dd data-d="cash"></dd></div>
           </dl>
+          <p class="over">Once you’ve spent your hours, you pay {hourCost} of revenue a year for each extra one.</p>
           <ul class="cut">
             {crossCutters.map((c, i) => <li><b>{c.name}.</b> <span data-cut={i}></span></li>)}
           </ul>
@@ -125,7 +141,7 @@ const quarterStrokes = tally.paths.slice(0, 4);
         <div class="sp stage" style="--a:6;--n:8">
           <div data-step="pick">
             <h3 class="h" tabindex="-1" data-step-h>Choose this quarter’s lever</h3>
-            <p class="txt how">One lever a quarter. Open a lever to read what it means at Tarrow &amp; Finch.</p>
+            <p class="txt how">One lever a quarter. Pull a lever a second time and your team runs more of it, for half your hours. You spend {SWITCH} more hours to start a lever that’s new this year.</p>
             {leverGroups.map((g) => (
               <div class="grp">
                 <p class="grp-name"><b>{g.name}.</b> {g.summary}</p>
@@ -161,6 +177,7 @@ const quarterStrokes = tally.paths.slice(0, 4);
               <div class="ev" data-event={e.id} hidden>
                 <h3 class="h" tabindex="-1" data-step-h>{e.title}</h3>
                 <p class="txt ev-body">{e.body}</p>
+                <p class="ev-state" data-ev-state></p>
                 <p class="ev-cut">This one is about {e.cutter.toLowerCase()}, one of the four things that cut across every lever.</p>
                 <div class="opts">
                   {e.options.map(([name, cost], i) => (
@@ -177,6 +194,9 @@ const quarterStrokes = tally.paths.slice(0, 4);
           <div data-step="report" hidden>
             <h3 class="h" tabindex="-1" data-step-h data-report-h>What happened in quarter 1</h3>
             <ul class="txt said" data-said></ul>
+            <p class="why-h" data-why-h></p>
+            <ul class="why" data-why></ul>
+            <p class="txt bar-line" data-bar></p>
             <p class="go"><Button data-next>Go to quarter 2</Button></p>
           </div>
         </div>
@@ -192,8 +212,28 @@ const quarterStrokes = tally.paths.slice(0, 4);
           <p class="fig" data-fig></p>
           <p class="say" data-say></p>
           <p class="vd" data-verdict></p>
+          <p class="lab style"><span data-style></span></p>
           <p class="txt pat" data-pattern></p>
           <p class="txt pat">Most owners work one or two of the ten levers, usually the ones they enjoy. The money is often in the others.</p>
+
+          <section class="versus" data-versus hidden>
+            <h3 class="h">You and the owner who challenged you</h3>
+            <p class="txt pat" data-vs-line></p>
+            <table class="vs">
+              <thead><tr><td></td><th scope="col">You</th><th scope="col">They</th></tr></thead>
+              <tbody data-vs-rows></tbody>
+            </table>
+          </section>
+
+          <section class="again" data-ghost hidden>
+            <h3 class="h">The same year with one lever</h3>
+            <p class="txt pat" data-ghost-line></p>
+            <p class="ghost-go" data-replay-row><TextLink data-replay>Replay my year</TextLink></p>
+            <div data-ghost-out hidden>
+              <p class="big" data-ghost-fig></p>
+              <p class="txt pat" data-ghost-say></p>
+            </div>
+          </section>
         </div>
 
         <div class="sp board">
@@ -202,10 +242,7 @@ const quarterStrokes = tally.paths.slice(0, 4);
             <p class="row-cap" data-b-start></p>
             <div data-bridge></div>
             <p class="row-cap sum" data-b-end></p>
-            <div class="rowm" data-b-way hidden>
-              <p class="row-cap" data-b-way-cap></p>
-              <div class="marks" data-b-way-marks role="img"></div>
-            </div>
+            <p class="row-cap" data-b-way hidden></p>
             <ul class="key">
               <li><Fragment set:html={square('ink', 3)} />Revenue you added</li>
               <li><Fragment set:html={square('empty', 7)} />Revenue that left</li>
@@ -222,17 +259,22 @@ const quarterStrokes = tally.paths.slice(0, 4);
 
           <section class="blk">
             <h3 class="h">How much the firm depends on you</h3>
-            {['Someone other than you starts the conversation', 'Someone other than you closes', 'Your largest clients call someone else first'].map((label, i) => (
+            {depLabels.map((label, i) => (
               <div class="rowm dep">
                 <p class="row-cap"><span>{label}</span>: <span data-dep-n={i}></span></p>
-                <svg class="strokes" viewBox={tally.big.viewBox} role="img" data-dep={i}>
-                  {tally.paths.map((d) => <path d={d} />)}
-                </svg>
+                <div class="strokes2" role="img" data-dep={i}>
+                  {[0, 1].map(() => (
+                    <svg class="strokes" viewBox={tally.big.viewBox} aria-hidden="true">
+                      {tally.paths.map((d) => <path d={d} />)}
+                    </svg>
+                  ))}
+                </div>
               </div>
             ))}
             <ul class="key">
               <li><svg class="k" viewBox="0 0 20 40" aria-hidden="true"><path d="M11 4 Q8 20 10 36" /></svg>Someone else in the firm</li>
               <li><svg class="k you" viewBox="0 0 20 40" aria-hidden="true"><path d="M11 4 Q8 20 10 36" /></svg>You</li>
+              <li>One stroke is 5%</li>
             </ul>
           </section>
 
@@ -241,8 +283,9 @@ const quarterStrokes = tally.paths.slice(0, 4);
             <p class="row-cap" data-conc></p>
             <div class="marks conc" data-conc-marks role="img"></div>
             <ul class="key">
-              <li><Fragment set:html={square('ink', 11)} />A twentieth of revenue from your biggest client</li>
+              <li><Fragment set:html={square('ink', 11)} />Revenue from your biggest client</li>
               <li><Fragment set:html={square('empty', 13)} />The other clients</li>
+              <li>One square is 1% of revenue</li>
             </ul>
           </section>
         </div>
@@ -250,11 +293,14 @@ const quarterStrokes = tally.paths.slice(0, 4);
         <div class="sp acts">
           <p class="go" data-own><Button data-share>Challenge another owner</Button></p>
           <p class="go" data-theirs hidden><Button data-again-shared>Play it yourself</Button></p>
+          <p class="txt note" data-own>They get the same firm, your choice and your four events. I show them your levers when they finish.</p>
           <p class="links2" data-own>
+            <TextLink data-image>Save my result as an image</TextLink>
             <TextLink data-copy>Copy my result</TextLink>
             <TextLink data-again>Play again</TextLink>
           </p>
           <p class="done" data-done aria-live="polite"></p>
+          <canvas data-card width="1080" height="1080" hidden></canvas>
         </div>
       </div>
     </section>
@@ -370,6 +416,38 @@ const quarterStrokes = tally.paths.slice(0, 4);
   .pol .done { margin-top: var(--s-3); font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 16px; line-height: 1.35; max-width: 30em; overflow-wrap: anywhere; }
   .pol .done:empty { display: none; }
 
+  /* version 2: the challenge, the target, the causes, the two years side by side, the replay */
+  .pol [hidden] { display: none !important; }
+  .pol .lab { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(28px, 2.6vw, 34px); line-height: 1.12; letter-spacing: -0.005em; word-spacing: 0.06em; }
+  .pol .style { margin-top: var(--s-5); max-width: 16em; }
+  .pol .style span { background: var(--accent); padding: 0 0.12em; margin-left: -0.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .pol .dare { margin-bottom: var(--s-10); max-width: 44em; }
+  .pol .dare .txt { margin-top: var(--s-3); font-size: 21px; line-height: 1.5; }
+  .pol .ch-bar { display: block; margin-top: var(--s-1); font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 16px; line-height: 1.35; max-width: 34em; }
+  .pol .ch.off { cursor: not-allowed; color: var(--soft); }
+  .pol .ch.off input { cursor: not-allowed; }
+  .pol .ch.off .ch-name span, .pol .ch.off:hover .ch-name span { text-decoration: none; }
+  .pol .target, .pol .over { font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 16px; line-height: 1.35; }
+  .pol .target { margin-top: var(--s-5); font-variant-numeric: tabular-nums lining-nums; }
+  .pol .target b { font-weight: 700; }
+  .pol .over { margin-top: var(--s-4); }
+  .pol .ev-state { margin-top: var(--s-4); font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 17px; line-height: 1.35; max-width: 34em; }
+  .pol .why-h { margin-top: var(--s-7); font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 17px; line-height: 1.35; max-width: 34em; font-variant-numeric: tabular-nums lining-nums; }
+  .pol .why { margin-top: var(--s-2); font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 17px; line-height: 1.4; max-width: 34em; font-variant-numeric: tabular-nums lining-nums; }
+  .pol .why li + li { margin-top: var(--s-1); }
+  .pol .bar-line { margin-top: var(--s-6); font-size: 22px; line-height: 1.45; max-width: 28em; }
+  .pol .versus, .pol .again { margin-top: var(--s-10); }
+  .pol .versus h3, .pol .again h3 { font-size: clamp(28px, 2.6vw, 34px); }
+  .pol .vs { margin-top: var(--s-4); border-collapse: collapse; width: 100%; max-width: 32em; font-family: var(--font-label); font-stretch: 100%; font-size: 16px; line-height: 1.3; font-variant-numeric: tabular-nums lining-nums; }
+  .pol .vs th, .pol .vs td { padding: var(--s-1) var(--s-4) var(--s-1) 0; text-align: left; vertical-align: top; font-weight: 500; }
+  .pol .vs thead th { font-weight: 700; }
+  .pol .vs tbody td { font-weight: 600; }
+  .pol .ghost-go { margin-top: var(--s-2); }
+  .pol .strokes2 { display: flex; gap: 14px; max-width: 420px; }
+  .pol .strokes2 .strokes { flex: 1 1 0; min-width: 0; }
+  .pol .conc { --cols: 25; --gap: 3px; }
+  .pol .acts .note { font-size: 18px; max-width: 26em; }
+
   /* a new screen steps in; never with reduced motion (html.anim is off) */
   @media (prefers-reduced-motion: no-preference) {
     html.anim .pol .in { animation: pol-in 180ms ease-out; }
@@ -400,6 +478,10 @@ const quarterStrokes = tally.paths.slice(0, 4);
     .pol .said { font-size: 20px; }
     .pol .say { font-size: 24px; line-height: 1.3; }
     .pol .board { --cols: 10; }
+    .pol .conc { --cols: 20; }
+    .pol .bar-line { font-size: 20px; }
+    .pol .dare .txt { font-size: 19px; }
+    .pol .dare { margin-bottom: var(--s-8); }
     .pol .end { margin-top: var(--s-7); row-gap: var(--s-8); }
     .pol .blk + .blk { margin-top: var(--s-9); }
   }
@@ -408,6 +490,7 @@ const quarterStrokes = tally.paths.slice(0, 4);
 <script>
   import { squares, square, num } from '../../scripts/tools/marks';
   import { leverGroups, choices } from '../../data/levers';
+  import tally from '../../data/tally.json';
   import * as G from '../../scripts/tools/lever-game';
 
   const TOOL = 'pull-one-lever';
@@ -416,22 +499,26 @@ const quarterStrokes = tally.paths.slice(0, 4);
   if (app) {
     const $ = <T extends HTMLElement>(s: string, root: ParentNode = app) => root.querySelector<T>(s)!;
     const $$ = <T extends HTMLElement>(s: string, root: ParentNode = app) => [...root.querySelectorAll<T>(s)];
-    const names: Record<number, string> = {};
+    const names: Record<number, string> = { [G.PITCH]: 'The three pitches' };
     const groupOf: Record<number, string> = {};
     for (const g of leverGroups) for (const l of g.levers) { names[l.n] = l.name; groupOf[l.n] = g.name; }
 
     // ---- words and figures
-    const MINUS = '\u2212';
+    const MINUS = '−';
     /** Thousands in, a figure an owner would say out: 612,000 or 19.2 million. */
     const fig = (k: number) => {
       const n = Math.abs(k) * 1000;
       if (n >= 999500) return `${(n / 1e6).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')} million`;
       return num(Math.round(n / 1000) * 1000);
     };
-    const signed = (k: number) => `${k < 0 ? MINUS : '+'}${fig(k)}`;
+    const signed = (k: number) => `${k < -0.5 ? MINUS : '+'}${fig(k)}`;
     const pct = (x: number) => `${Math.round(x)}%`;
+    const pct1 = (x: number) => `${x.toFixed(1).replace(/\.0$/, '')}%`;
     const count = (n: number) => ['no', 'one', 'two', 'three', 'four'][n] ?? String(n);
-    const ORDINAL = ['', 'first', 'second', 'third', 'fourth'];
+    const list = (xs: (string | number)[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+    const START_SHARE = (G.START.big / G.START_REV) * 100;
+    const START_DEP = (G.START.dep.start + G.START.dep.close + G.START.dep.call) / 3;
+    const HOUR_YEAR = G.HOUR_SLIP * 4; // what one hour too many costs, in revenue a year
 
     const sent = new Set<string>();
     const track = (step: string) => {
@@ -444,6 +531,8 @@ const quarterStrokes = tally.paths.slice(0, 4);
 
     // ---- screens
     let g: G.Game | null = null;
+    /** The year another owner played, when this one arrived by their challenge link. */
+    let dare: { game: G.Game; result: G.Result } | null = null;
     const screens = $$('[data-screen]');
     const steps = $$('[data-step]');
     const stepIn = (el: HTMLElement) => { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); };
@@ -466,12 +555,37 @@ const quarterStrokes = tally.paths.slice(0, 4);
       if (focus) focusOn(name === 'pick' ? $('[data-qn]') : [...on.querySelectorAll<HTMLElement>('[data-step-h]')].find((h) => h.offsetParent !== null) ?? null);
     };
 
+    // ---- what a year is judged on, in words
+    /** The claim an owner makes about a year: "added 1.24 million of revenue a year". */
+    const claim = (r: G.Result) => [
+      `${r.gpGain >= 0 ? 'added' : 'lost'} ${fig(r.gpGain)} of gross profit a year`,
+      `${r.revGain >= 0 ? 'added' : 'lost'} ${fig(r.revGain)} of revenue a year`,
+      `took the biggest client from ${pct(START_SHARE)} of revenue to ${pct1(r.safeShare)}`,
+      `took the three owner-dependence numbers from an average of ${pct(START_DEP)} to ${pct(r.depAvg)}`,
+    ][r.goal];
+    /** The judged figure as the owner reads it on the dashboard, from the game's own metric. */
+    const standing = (goal: G.Goal, metric: number) => [
+      `So far: ${signed(metric)}.`,
+      `So far: ${signed(metric)}.`,
+      `Now: ${pct1(START_SHARE - metric)}.`,
+      `Now: ${pct(START_DEP + metric)}.`,
+    ][goal];
+    const target = (goal: G.Goal) => {
+      const bar = G.BARS[goal][0];
+      return [
+        `+${fig(bar)} of gross profit a year, with nobody hired.`,
+        `+${fig(bar)} of revenue a year.`,
+        `${pct1(START_SHARE - bar)} of revenue or less from your biggest client.`,
+        `An average of ${pct(START_DEP + bar)} across your three numbers.`,
+      ][goal];
+    };
+
     // ---- 1. setup
     const startBtn = $<HTMLButtonElement>('[data-start]');
     const radios = $$<HTMLInputElement>('input[name="pol-goal"]');
     for (const r of radios) r.addEventListener('change', () => { startBtn.disabled = false; });
     const begin = (goal: G.Goal) => {
-      g = G.newGame(goal, Math.floor(Math.random() * G.ORDER_COUNT));
+      g = G.newGame(goal, dare ? dare.game.order : Math.floor(Math.random() * G.ORDER_COUNT));
       track('start');
       show('play', false);
       quarter();
@@ -480,11 +594,19 @@ const quarterStrokes = tally.paths.slice(0, 4);
       const r = radios.find((x) => x.checked);
       if (r) begin(+r.value as G.Goal);
     });
+    /** The choice screen, free or locked to a challenger's choice. */
+    const setup = (focus = true) => {
+      g = null;
+      for (const r of radios) { r.checked = !!dare && +r.value === dare.result.goal; r.disabled = !!dare && !r.checked; r.closest('.ch')!.classList.toggle('off', r.disabled); }
+      startBtn.disabled = !dare;
+      $('[data-dare]').hidden = !dare;
+      if (dare) $('[data-dare-line]').textContent = `They chose “${choices[dare.result.goal].name}” and ${claim(dare.result).replace(' the ', ' their ')}. You get the same firm, the same choice and the same four events in the same order. I’ll show you their levers when you finish.`;
+      show('setup', focus);
+    };
 
     // ---- 2. a quarter
-    const dash = (last?: G.Quarter) => {
+    const dash = (q: number, last?: G.Quarter) => {
       if (!g) return;
-      const q = Math.min(g.q, 4);
       $('[data-qn]').textContent = `Quarter ${q} of 4`;
       $$<SVGPathElement & HTMLElement>('.qmarks path').forEach((p, i) => p.classList.toggle('on', i < q));
       const rev = (last ? last.rev : G.START_REV) * 4, gp = (last ? last.gp : G.START_GP) * 4;
@@ -492,13 +614,15 @@ const quarterStrokes = tally.paths.slice(0, 4);
       $('[data-d="gp"]').textContent = fig(gp);
       $('[data-d="hours"]').textContent = g.hours < 0 ? `${MINUS}${-g.hours}` : String(g.hours);
       $('[data-d="cash"]').textContent = g.cash === 0 ? '0' : fig(g.cash);
-      const waiting = g.posAt.length > 0;
-      $('[data-cut="0"]').textContent = g.pos >= 1.05 ? 'Buyers hear why your clients chose you.' : waiting ? 'You’ve started on it.' : 'You look much like your competitors.';
-      $('[data-cut="1"]').textContent = g.sellNext >= 0.94 ? 'Your sales lead closes too.' : g.sellNext > G.START.sell ? 'Your sales lead is learning on named accounts.' : 'You close nearly every sale.';
-      $('[data-cut="2"]').textContent = `${pct((last ? last.util : 0.92) * 100)} full${g.hired ? ', with two more people' : ''}.`;
-      $('[data-cut="3"]').textContent = `Your biggest client is ${pct(last ? last.conc : 30)} of revenue.`;
+      $('[data-target]').textContent = `${target(g.goal)} ${standing(g.goal, last ? last.metric : 0)}`;
+      $('[data-cut="0"]').textContent = g.pos >= 1.1 ? 'Buyers see your rebrand.' : g.posAt.length ? 'Buyers see your rebrand from next quarter.' : g.pos >= 1.05 ? 'Buyers hear why your clients chose you.' : 'You look much like your competitors.';
+      $('[data-cut="1"]').textContent = g.sell >= 0.94 ? 'Your sales lead closes too.' : g.sellNext > G.START.sell ? 'Your sales lead is learning on named accounts.' : 'You close nearly every sale.';
+      const hire = !g.hiredAt ? '' : last && last.q >= g.hiredAt ? ', with two more people' : '. Two people start next quarter';
+      $('[data-cut="2"]').textContent = `${pct((last ? last.util : 0.92) * 100)} full${hire}.`;
+      $('[data-cut="3"]').textContent = `Your biggest client is ${pct1(last ? last.conc : START_SHARE)} of revenue. ${plans()}`;
       $('[data-goal]').textContent = choices[g.goal].name;
     };
+    const plans = () => (g && g.plans ? `Account plans: written in quarter ${g.plans}.` : 'Account plans: none yet.');
 
     const levers = $$('[data-lever]');
     const closeAll = () => {
@@ -517,7 +641,7 @@ const quarterStrokes = tally.paths.slice(0, 4);
         const before = g.pulls.filter((p) => p.n === n);
         li.classList.toggle('cant', !c.ok);
         $('[data-cost]', li).textContent = `${c.hours} hours, ${c.cash ? fig(c.cash) : 'no'} cash`;
-        const pay = G.pays(n);
+        const pay = G.pays(g, n);
         const payEl = $('[data-pay]', li);
         payEl.innerHTML = pay.map((p, i) => square(p ? (i < left ? 'ink' : 'gap') : 'empty', n * 7 + i, i)).join('');
         const inYear = pay.filter((p, i) => p && i < left).length;
@@ -525,13 +649,16 @@ const quarterStrokes = tally.paths.slice(0, 4);
         const warn = $('[data-warn]', li);
         const msgs: string[] = [];
         if (!c.ok) msgs.push(`You have ${g.cash ? fig(g.cash) : 'no cash'} left, and this lever costs ${fig(c.cash)}.`);
-        else if (c.short > 0) msgs.push(`You’re ${c.short} hours short. You’d take them from running the firm, and your team would deliver some work late.`);
-        if (before.length && c.ok) msgs.push(`You pulled this lever in quarter ${before.map((p) => p.q).join(' and ')}. ${n === 6 ? 'This time you add to it.' : 'You’ll get less from it this time.'}`);
+        else {
+          if (c.again) msgs.push(`You pulled this lever in quarter ${list(before.map((p) => p.q))}. This time your team runs more of it, so you spend ${c.hours} hours${G.SPECS[n].lead ? ' and bill the work a quarter sooner' : ''}.`);
+          else if (c.fresh) msgs.push(`This lever is new this year, so you spend ${G.SWITCH} of the ${c.hours} hours to start it.`);
+          if (c.short > 0) msgs.push(`You’re ${c.short} hours short. You’d take them from running the firm, and you’d lose ${fig(c.short * HOUR_YEAR)} of revenue a year.`);
+        }
         warn.textContent = msgs.join(' ');
         warn.hidden = !msgs.length;
         $<HTMLButtonElement>('[data-pull]', li).disabled = !c.ok;
       }
-      dash(g.quarters[g.quarters.length - 1]);
+      dash(g.q, g.quarters[g.quarters.length - 1]);
       step('pick');
     };
     for (const li of levers) {
@@ -555,6 +682,21 @@ const quarterStrokes = tally.paths.slice(0, 4);
       });
     }
 
+    /** What an event's answers depend on, from the levers the owner has pulled so far. */
+    const eventState = (id: G.EventId) => {
+      if (!g) return '';
+      const pulled = new Set([...g.pulls.map((p) => p.n), g.pending ?? 0]);
+      if (id === 'retention') return pulled.has(1) ? `Account plans: your account leads ${g.plans ? `wrote them in quarter ${g.plans}` : 'are writing them this quarter'}.` : 'Account plans: none yet. Their account lead would go without one.';
+      if (id === 'position') {
+        const moved = [6, 7, 10, 5, 8].filter((n) => pulled.has(n)).map((n) => names[n]);
+        return `You get more from a rebrand when you’ve pulled the levers that win buyers who don’t know you. ${moved.length ? `You’ve pulled ${list(moved)}.` : 'You’ve pulled none of them yet.'}`;
+      }
+      if (id === 'selling') {
+        const sold = [4, 5, 6, 7, 8, 10, 3].filter((n) => pulled.has(n)).map((n) => names[n]);
+        return `You get more from a second closer when you’ve pulled the levers that win new buyers. ${sold.length ? `You’ve pulled ${list(sold)}.` : 'You’ve pulled none of them yet.'}`;
+      }
+      return '';
+    };
     const event = () => {
       if (!g) return;
       const id = g.events[g.q - 1];
@@ -565,12 +707,19 @@ const quarterStrokes = tally.paths.slice(0, 4);
           const last = g.quarters[g.quarters.length - 1];
           $('[data-step-h]', ev).textContent = `Delivery is ${pct((last ? last.util : 0.92) * 100)} full`;
         }
+        const state = $('[data-ev-state]', ev);
+        state.textContent = eventState(id);
+        state.hidden = !state.textContent;
+        const left = Math.max(0, g.hours - G.leverCost(g, g.pending!).hours);
         $$<HTMLButtonElement>('[data-option]', ev).forEach((b, i) => {
           const ok = G.optionOk(g!, i as 0 | 1);
+          const short = G.optionShort(g!, i as 0 | 1);
           b.disabled = !ok;
           const cost = $('[data-opt-cost]', b);
           cost.dataset.text = cost.dataset.text ?? cost.textContent ?? '';
-          cost.textContent = ok ? cost.dataset.text : `${cost.dataset.text}. You don’t have it after this quarter’s lever.`;
+          cost.textContent = !ok ? `${cost.dataset.text}. You don’t have it after this quarter’s lever.`
+            : short > 0 ? `${cost.dataset.text}. You have ${left} left after this quarter’s lever, so you’d lose ${fig(short * HOUR_YEAR)} of revenue a year for the rest.`
+            : cost.dataset.text;
         });
       }
       step('event');
@@ -585,34 +734,79 @@ const quarterStrokes = tally.paths.slice(0, 4);
 
     const SAID: Record<string, string> = {
       'wobble-discount': 'You kept your biggest client, at 3% less. They’ll call you first from now on.',
-      'wobble-held': 'Their account lead brought the plan they’d already written with the client, and the client stayed at full price.',
+      'wobble-held': 'Their account lead brought the plan they’d written with the client, and the client stayed at full price.',
       'wobble-lost': 'The client had never seen a plan from your account lead. They moved an eighth of their work to the competitor.',
-      'rebrand-bought': 'You bought the rebrand. Buyers will see it in two quarters.',
-      'rebrand-asked': 'Ten clients told you why they chose you. From next quarter your people say it in every proposal.',
-      'hired': 'Two people start next quarter, and you pay them from today.',
+      'rebrand-bought': 'You bought the rebrand. Buyers see it from next quarter.',
+      'rebrand-live': 'Buyers now see your rebrand, and more of those who don’t know you answer.',
+      'rebrand-asked': 'Ten clients told you why they chose you, and your people now say it in every proposal.',
+      'hired': 'Two people start next quarter, and you pay them from then.',
+      'hire-started': 'Your two new people started, so your team can deliver a tenth more work.',
       'handed-back': 'You handed back the work that paid least. You lost a little revenue and your team has more time.',
-      'pitch-shared': 'Your sales lead won one of the two pitches and learned from the other. From next quarter you aren’t the only one who closes.',
-      'pitch-waited': 'Both buyers waited for you. You’re still the only one who closes.',
-      'price-in': 'Your clients now pay the higher price, and a few of them left over it.',
+      'pitch-shared': 'Your sales lead won one of the two pitches and learned from the other. You aren’t the only one who closes now.',
+      'pitch-waited': 'Both buyers waited, and you won both pitches. You’re still the only one who closes.',
+      'price-in': 'The first quarter of your clients renewed at the higher price, and a few of them left over it.',
       'turned-away': 'Your delivery team was full, so you turned work away.',
       'late': 'Your delivery team ran above 97% and sent some work out late. A few clients will leave next quarter.',
       'hours-short': 'You ran out of hours for growth and took them from running the firm. Your team delivered some work late.',
+    };
+    /** Why revenue left, as the owner (or, on a shared year, another owner) reads it. */
+    const LOSS: Record<G.Cause, string> = {
+      price: 'Clients who left over your price rise',
+      wobble: 'Work your biggest client moved to a competitor',
+      discount: 'The 3% you took off for your biggest client',
+      handed: 'Work you handed back',
+      late: 'Clients who left after late deliveries',
+      hours: 'Work you lost while you took hours from running the firm',
+    };
+    /** When a pull that has brought nothing yet first pays. */
+    const firstPay = (p: G.Part) => {
+      const s = G.SPECS[p.n];
+      const pull = g!.pulls[p.i];
+      const ahead = pull.k > 0 && s.lead ? 1 : 0;
+      const wait = s.ramp.findIndex((v, j) => j >= ahead && v > 0) - ahead;
+      const at = p.q + wait;
+      const what = p.n === 2 ? 'The first clients renew' : 'First sales';
+      return at > 4 ? `${what} next year.` : at === g!.q ? `${what} next quarter.` : `${what} in quarter ${at}.`;
     };
     const report = (out: G.Quarter) => {
       if (!g) return;
       track(`quarter-${out.q}`);
       const lines: string[] = [];
-      const first = G.SPECS[out.lever].ramp[0];
-      lines.push(`You pulled ${names[out.lever]}. ` + (out.lever === 2 ? 'Your clients have a quarter’s notice.' : first > 0 ? 'You billed the first work from it this quarter.' : 'You’ve billed nothing from it yet.'));
-      const order = ['price-in', 'wobble-discount', 'wobble-held', 'wobble-lost', 'rebrand-bought', 'rebrand-asked', 'hired', 'handed-back', 'pitch-shared', 'pitch-waited', 'hours-short', 'turned-away', 'late'];
-      for (const code of order) if (out.notes.includes(code)) lines.push(SAID[code]);
-      const prev = g.quarters[g.quarters.length - 2];
-      const was = (prev ? prev.gp : G.START_GP) * 4, now = out.gp * 4;
-      lines.push(Math.abs(now - was) < 1 ? `Your gross profit is running at ${fig(now)} a year, as it was.` : `Your gross profit is running at ${fig(now)} a year. It was ${fig(was)}.`);
+      lines.push(out.k ? `You pulled ${names[out.lever]} again, and your team now runs more of it.` : `You pulled ${names[out.lever]}.`);
+      const order = ['price-in', 'rebrand-live', 'hire-started', 'wobble-discount', 'wobble-held', 'wobble-lost', 'rebrand-bought', 'rebrand-asked', 'hired', 'handed-back', 'pitch-shared', 'pitch-waited', 'hours-short', 'turned-away', 'late'];
+      for (const code of order) if (out.notes.includes(code)) lines.push(out.q === 4 ? SAID[code].replace('next quarter', 'next year') : SAID[code]);
       $('[data-report-h]').textContent = `What happened in quarter ${out.q}`;
       $('[data-said]').innerHTML = lines.map((l) => `<li>${l}</li>`).join('');
+
+      // every change in revenue, by its cause, a year at this pace
+      const prev = g.quarters[g.quarters.length - 2];
+      const why: string[] = [];
+      for (const p of out.parts) {
+        const was = prev?.parts.find((x) => x.i === p.i && x.n === p.n)?.v ?? 0;
+        const d = (p.v - was) * 4;
+        const label = p.n === G.PITCH ? names[p.n] : `${names[p.n]}, pulled in quarter ${p.q}`;
+        if (p.v < 0.25 && was < 0.25) why.push(`${label}: nothing yet. ${firstPay(p)}`);
+        else if (Math.abs(d) >= 1) why.push(`${label}: ${signed(d)}.`);
+      }
+      for (const c of G.CAUSES) {
+        const d = (out.lost[c] - (prev ? prev.lost[c] : 0)) * 4;
+        if (d >= 1) why.push(`${LOSS[c]}: ${MINUS}${fig(d)}.`);
+      }
+      const was = (prev ? prev.rev : G.START_REV) * 4, now = out.rev * 4;
+      $('[data-why-h]').textContent = Math.abs(now - was) < 1 ? `Your revenue is running at ${fig(now)} a year, as it was.` : `Your revenue is running at ${fig(now)} a year. It was ${fig(was)}. What moved it:`;
+      $('[data-why]').innerHTML = why.map((l) => `<li>${l}</li>`).join('');
+
+      // the figure the owner chose to be judged on
+      const gpWas = (prev ? prev.gp : G.START_GP) * 4, gpNow = out.gp * 4;
+      const bar = G.BARS[g.goal][0];
+      $('[data-bar]').textContent = [
+        `Your gross profit is running at ${fig(gpNow)} a year. It was ${fig(gpWas)}. ${out.metric >= 0 ? 'You’ve added' : 'You’ve lost'} ${fig(out.metric)} this year, and your target is to add ${fig(bar)}.`,
+        `${out.metric >= 0 ? 'You’ve added' : 'You’ve lost'} ${fig(out.metric)} of revenue a year. Your target is to add ${fig(bar)}.`,
+        `Your biggest client is ${pct1(START_SHARE - out.metric)} of revenue${out.lost.wobble > 0 ? ', before I count the work they moved away' : ''}. Your target is ${pct1(START_SHARE - bar)} or less.`,
+        `The average of your three numbers is ${pct(START_DEP + out.metric)}. Your target is ${pct(START_DEP + bar)}.`,
+      ][g.goal];
       $('[data-next]').textContent = out.q < 4 ? `Go to quarter ${out.q + 1}` : 'See the year';
-      dash(out);
+      dash(out.q, out);
       step('report');
     };
     $('[data-next]').addEventListener('click', () => {
@@ -626,23 +820,36 @@ const quarterStrokes = tally.paths.slice(0, 4);
     const JUDGE: ((r: G.Result) => [string, string])[] = [
       (r) => [signed(r.gpGain), r.gpGain >= 0 ? 'of gross profit a year, added in four quarters.' : 'of gross profit a year, after four quarters.'],
       (r) => [signed(r.revGain), r.revGain >= 0 ? 'of revenue a year, added in four quarters.' : 'of revenue a year, after four quarters.'],
-      (r) => [`${r.conc.toFixed(1).replace(/\.0$/, '')}%`, 'of your revenue now comes from your biggest client. You started at 30%.'],
-      (r) => [pct(r.depAvg), 'is the average of your three numbers. You started at 20%.'],
+      (r) => [pct1(r.safeShare), `of your revenue now comes from your biggest client${r.conc < r.safeShare - 0.05 ? ', before I count the work they moved away' : ''}. You started at ${pct(START_SHARE)}.`],
+      (r) => [pct(r.depAvg), `is the average of your three numbers. You started at ${pct(START_DEP)}.`],
     ];
     const TIER = ['This year didn’t get you there.', 'You got part of the way.', 'You did it.'];
-    let message = '', summary = '', link = '';
+    const DID = ['Didn’t get there', 'Part of the way', 'Did it'];
+    const STYLE: Record<G.Style, string> = {
+      one: 'You pulled one lever and saw it through.',
+      two: 'You pulled two levers and saw both through.',
+      hands: 'You grew it with your own hands.',
+      attention: 'You paid for attention and waited.',
+      four: 'You started four things and finished none.',
+      three: 'You saw one lever through and started two more.',
+    };
+    const they = (s: string) => s.replace(/\bYou’ve\b/g, 'They’ve').replace(/\bYou\b/g, 'They').replace(/\byour own\b/g, 'their own').replace(/\byour\b/g, 'their').replace(/\byou\b/g, 'they').replace('get they', 'get them');
+    let message = '', summary = '', link = '', shown: G.Result | null = null;
 
     const end = (r: G.Result, shared: boolean) => {
+      shown = r;
+      const me = (s: string) => (shared ? they(s) : s);
       const [f, say] = JUDGE[r.goal](r);
       const figEl = $('[data-fig]');
       figEl.textContent = f;
       figEl.style.setProperty('--n', String(f.length));
-      $('[data-say]').textContent = say;
+      $('[data-say]').textContent = me(say);
       const who = shared ? 'They' : 'You';
-      let verdict = `${who} chose “${choices[r.goal].name}”. ${shared ? TIER[r.tier].replace(/^You /, 'They ').replace('get you', 'get them') : TIER[r.tier]}`;
+      let verdict = `${who} chose “${choices[r.goal].name}”. ${me(TIER[r.tier])}`;
       if (r.flag === 'bigger') verdict += ` ${who} hired two people, so the firm did get bigger.`;
       if (r.flag === 'gp-fell') verdict += ` Gross profit fell, and I marked ${shared ? 'them' : 'you'} down for it.`;
       $('[data-verdict]').textContent = verdict;
+      $('[data-style]').textContent = me(STYLE[r.style]);
 
       // what they pulled, by group
       const by: Record<string, number> = {};
@@ -651,31 +858,34 @@ const quarterStrokes = tally.paths.slice(0, 4);
       const marketing = r.levers.filter((n) => n === 6).length;
       let pattern = `${who} pulled ${r.levers.map((n) => names[n]).join(', then ')}: ${parts.join(', ')}.`;
       if (!by[leverGroups[0].name]) pattern += ` ${who} never touched the three levers that work with people who already know the firm.`;
-      else if (marketing >= 2) pattern += ` Marketing is one of ten, and this year you waited longest for it.`;
-      if (r.hoursLeft < 0) pattern += ` ${who} spent ${-r.hoursLeft} more hours than ${shared ? 'they' : 'you'} had, and your delivery team paid for them.`;
+      else if (marketing >= 2) pattern += ` Marketing is one of ten, and this year ${shared ? 'they' : 'you'} waited longest for it.`;
+      if (r.hoursLeft < 0) pattern += me(` You spent ${-r.hoursLeft} more hours than you had, and you lost ${fig(-r.hoursLeft * HOUR_YEAR)} of revenue a year for them.`);
       $('[data-pattern]').textContent = pattern;
 
-      // the bridge: a row of squares for each line
+      // the bridge: a row of squares for each lever (ink for this year, yellow for what is on its way) and each loss
       const startRev = G.START_REV * 4;
-      const biggest = Math.max(...r.bridge.map((b) => Math.abs(b.v)), r.onWay, 1);
+      const biggest = Math.max(...r.bridge.map((b) => b.v + b.way), ...r.losses.map((l) => -l.v), 1);
       const unit = biggest > 2400 ? 100 : 50;
-      const cells = (v: number) => Math.max(1, Math.round(Math.abs(v) / unit));
+      const cells = (v: number) => Math.round(Math.abs(v) / unit);
       $('[data-b-start]').textContent = `Last year: ${fig(startRev)}`;
-      const rows = [...r.bridge].sort((a, b) => (a.n === 0 ? 1 : b.n === 0 ? -1 : a.n - b.n));
-      $('[data-bridge]').innerHTML = rows.map((b, i) => {
-        const label = b.n === 0 ? 'Clients who left or bought less' : names[b.n];
-        const kind = b.v < 0 ? 'empty' : 'ink';
-        return `<div class="rowm"><p class="row-cap">${label}: ${signed(b.v)}</p><div class="marks step" role="img" aria-label="${label}: ${cells(b.v)} ${cells(b.v) === 1 ? 'square' : 'squares'}, ${b.v < 0 ? 'revenue that left' : 'revenue added'}.">${squares([[kind, cells(b.v)]], i + 2)}</div></div>`;
-      }).join('');
+      const rows = [...r.bridge].sort((a, b) => a.n - b.n).map((b, i) => {
+        const when = b.qs.length ? `, ${b.qs.length > 1 ? 'quarters' : 'quarter'} ${list(b.qs)}` : '';
+        const way = b.way >= unit / 2;
+        const now = b.v < 0.5 ? '+0' : signed(b.v);
+        const ink = cells(b.v), gap = way ? Math.max(1, cells(b.way)) : 0;
+        const cap = `${names[b.n]}${when}: ${way ? `${now} this year, +${fig(b.way)} on its way` : now}`;
+        const marks = ink + gap ? squares([['ink', ink], ['gap', gap]], i + 2) : squares([['empty', 1]], i + 2);
+        return `<div class="rowm"><p class="row-cap">${cap}</p><div class="marks step" role="img" aria-label="${names[b.n]}: ${ink} ${ink === 1 ? 'square' : 'squares'} of revenue added this year${gap ? `, ${gap} on its way` : ''}.">${marks}</div></div>`;
+      });
+      const lost = r.losses.map((l, i) => {
+        const n = Math.max(1, cells(l.v));
+        return `<div class="rowm"><p class="row-cap">${me(LOSS[l.cause])}: ${signed(l.v)}</p><div class="marks step" role="img" aria-label="${n} ${n === 1 ? 'square' : 'squares'} of revenue that left.">${squares([['empty', n]], i + 12)}</div></div>`;
+      });
+      $('[data-bridge]').innerHTML = rows.join('') + lost.join('');
       $('[data-b-end]').textContent = `This year, at the pace of quarter four: ${fig(r.rev)}`;
       const way = $('[data-b-way]');
       way.hidden = r.onWay < unit / 2;
-      if (!way.hidden) {
-        $('[data-b-way-cap]').textContent = `Still on its way from levers ${shared ? 'they' : 'you'} pulled late: ${signed(r.onWay)}`;
-        const m = $('[data-b-way-marks]');
-        m.innerHTML = squares([['gap', cells(r.onWay)]], 17);
-        m.setAttribute('aria-label', `${cells(r.onWay)} yellow squares: revenue that arrives next year.`);
-      }
+      way.textContent = `Still on its way by the middle of next year: ${signed(r.onWay)}`;
       $('[data-b-unit]').textContent = `One square is ${fig(unit)} a year`;
 
       // gross profit, hours and cash
@@ -684,58 +894,111 @@ const quarterStrokes = tally.paths.slice(0, 4);
       const hoursUsed = G.START.hours - r.hoursLeft;
       $('[data-spent]').textContent = `${who} spent ${r.cashSpent ? fig(r.cashSpent) : 'none'} of the ${fig(G.START.cash)} in cash and ${hoursUsed} of ${shared ? 'their' : 'your'} ${G.START.hours} hours.` + (r.hired ? ` ${who} also hired two people.` : '');
 
-      // the three numbers, as ten strokes each
+      // the three numbers: twenty strokes each, one for every 5%
       (['start', 'close', 'call'] as const).forEach((k, i) => {
         const v = r.dep[k], was = G.START.dep[k];
         $(`[data-dep-n="${i}"]`).textContent = v === was ? `${pct(v)}, as before` : `${pct(was)} to ${pct(v)}`;
-        const on = Math.min(10, Math.floor(v / 10 + 0.5));
-        const svg = $(`[data-dep="${i}"]`);
-        [...svg.querySelectorAll('path')].forEach((p, j) => p.classList.toggle('on', j < on));
-        svg.setAttribute('aria-label', `${on} of ten strokes in ink for someone else in the firm, ${10 - on} in grey for the owner.`);
+        const on = Math.max(0, Math.min(20, Math.round(v / 5)));
+        const box = $(`[data-dep="${i}"]`);
+        [...box.querySelectorAll('path')].forEach((p, j) => p.classList.toggle('on', j < on));
+        box.setAttribute('aria-label', `${on} of twenty strokes in ink for someone else in the firm, ${20 - on} in grey for the owner.`);
       });
 
-      // the biggest client, in twentieths
-      const tw = Math.min(20, Math.max(1, Math.round(r.conc / 5)));
-      $('[data-conc]').textContent = `30% of revenue to ${r.conc.toFixed(1).replace(/\.0$/, '')}%`;
+      // the biggest client: a hundred squares, one for each 1% of revenue
+      const share = Math.min(100, Math.max(1, Math.round(r.conc)));
+      $('[data-conc]').textContent = `${pct(START_SHARE)} of revenue to ${pct1(r.conc)}`;
       const cm = $('[data-conc-marks]');
-      cm.innerHTML = squares([['ink', tw], ['empty', 20 - tw]], 9);
-      cm.setAttribute('aria-label', `${tw} of 20 squares in ink: the biggest client’s share of revenue.`);
+      cm.innerHTML = squares([['ink', share], ['empty', 100 - share]], 9);
+      cm.setAttribute('aria-label', `${share} of 100 squares in ink: the biggest client’s share of revenue. It was ${Math.round(START_SHARE)}.`);
 
-      // what goes out when the owner shares or copies
-      link = `${location.origin}${location.pathname}#r=${r.code}`;
-      const did = ['didn’t get there', 'got part of the way', 'did it'][r.tier];
-      const claim = [
-        `${r.gpGain >= 0 ? 'added' : 'lost'} ${fig(r.gpGain)} of gross profit a year`,
-        `${r.revGain >= 0 ? 'added' : 'lost'} ${fig(r.revGain)} of revenue a year`,
-        `took my biggest client from 30% of revenue to ${r.conc.toFixed(1).replace(/\.0$/, '')}%`,
-        `took my three owner-dependence numbers from an average of 20% to ${pct(r.depAvg)}`,
-      ][r.goal];
-      message = `I ran Tarrow & Finch, a made-up B2B firm, for four quarters with one growth lever a quarter. I chose “${choices[r.goal].name}” and ${claim}. Can you beat it?`;
+      // what goes out when the owner shares or copies: the challenge carries the year, sealed, and no lever by name
+      const here = `${location.origin}${location.pathname}`;
+      link = `${here}#c=${G.seal(r.code)}`;
+      message = `I ${claim(r).replace(' the ', ' my ')} in Pull one lever. You get the same firm, the same choice and the same four events. Can you beat it?`;
       summary = [
-        'Pull one lever: Tarrow & Finch (a made-up firm) after four quarters',
-        `I chose “${choices[r.goal].name}” and ${did}.`,
+        'Pull one lever: my year at Tarrow & Finch',
+        `I chose “${choices[r.goal].name}”. ${DID[r.tier]}.`,
         `Levers: ${r.levers.map((n) => names[n]).join(', ')}`,
         `Revenue: ${fig(startRev)} to ${fig(r.rev)} a year`,
         `Gross profit: ${fig(startGp)} to ${fig(r.gp)} a year`,
-        `Biggest client: 30% to ${r.conc.toFixed(1).replace(/\.0$/, '')}% of revenue`,
+        `Biggest client: ${pct(START_SHARE)} to ${pct1(r.conc)} of revenue`,
         `Someone else starts, closes, takes the first call: ${pct(r.dep.start)}, ${pct(r.dep.close)}, ${pct(r.dep.call)}`,
-        link,
+        `${here}#r=${r.code}`,
       ].join('\n');
 
+      versus(shared ? null : r);
+      ghostOffer(shared);
       $('[data-end-h]').textContent = shared ? 'A year at Tarrow & Finch' : 'Tarrow & Finch after four quarters';
       $('[data-shared]').hidden = !shared;
       for (const el of $$('[data-own]')) el.hidden = shared;
       $('[data-theirs]').hidden = !shared;
+      $('[data-share]').textContent = dare && !shared ? 'Challenge them back' : 'Challenge another owner';
       $('[data-done]').textContent = '';
       show('end', !shared);
     };
 
+    // the two years side by side, once the challenged owner has finished
+    const versus = (mine: G.Result | null) => {
+      const box = $('[data-versus]');
+      box.hidden = !mine || !dare;
+      if (!mine || !dare) return;
+      const theirs = dare.result;
+      const d = mine.metric - theirs.metric;
+      const gap = mine.goal < 2 ? `${fig(d)} a year` : `${Math.abs(d).toFixed(1).replace(/\.0$/, '')} ${Math.abs(d) === 1 ? 'point' : 'points'}`;
+      const even = Math.abs(d) < (mine.goal < 2 ? 1 : 0.05);
+      $('[data-vs-line]').textContent = even ? 'You finished level with them.' : d > 0 ? `You beat them by ${gap}.` : `They beat you by ${gap}.`;
+      const row = (label: string, a: string, b: string) => `<tr><th scope="row">${label}</th><td>${a}</td><td>${b}</td></tr>`;
+      const judgedAs = (r: G.Result) => JUDGE[r.goal](r)[0];
+      $('[data-vs-rows]').innerHTML = [
+        row(['Gross profit added', 'Revenue added', 'Biggest client', 'Three numbers'][mine.goal], judgedAs(mine), judgedAs(theirs)),
+        row('Verdict', DID[mine.tier], DID[theirs.tier]),
+        ...[0, 1, 2, 3].map((i) => row(`Quarter ${i + 1}`, names[mine.levers[i]], names[theirs.levers[i]])),
+        row('Hours spent', String(G.START.hours - mine.hoursLeft), String(G.START.hours - theirs.hoursLeft)),
+        row('Cash spent', mine.cashSpent ? fig(mine.cashSpent) : '0', theirs.cashSpent ? fig(theirs.cashSpent) : '0'),
+      ].join('');
+    };
+
+    // the same year again with one plain lever the owner left alone
+    let spare: ReturnType<typeof G.ghost> = null;
+    const ghostOffer = (shared: boolean) => {
+      spare = shared || !g ? null : G.ghost(g);
+      const box = $('[data-ghost]');
+      box.hidden = !spare;
+      $('[data-ghost-out]').hidden = true;
+      if (!spare || !g) return;
+      const name = names[spare.lever];
+      const times = g.pulls.filter((p) => p.n === spare!.lever).length;
+      $('[data-ghost-line]').textContent = `${times ? `You pulled ${name} once and moved on.` : `You never pulled ${name}.`} I can replay your year with the same events and your answers, and pull ${name} every quarter.`;
+      $('[data-replay]').textContent = `Replay my year with only ${name}`;
+      $('[data-replay-row]').hidden = false;
+    };
+    $('[data-replay]').addEventListener('click', () => {
+      if (!spare || !shown) return;
+      track('replay');
+      const r = spare.result, name = names[spare.lever];
+      const d = r.metric - shown.metric;
+      const gap = r.goal < 2 ? fig(d) : `${Math.abs(d).toFixed(1).replace(/\.0$/, '')} ${Math.abs(d) === 1 ? 'point' : 'points'}`;
+      const f = JUDGE[r.goal](r)[0];
+      const would = [
+        `You’d have ${r.gpGain >= 0 ? 'added' : 'lost'} ${fig(r.gpGain)} of gross profit a year.`,
+        `You’d have ${r.revGain >= 0 ? 'added' : 'lost'} ${fig(r.revGain)} of revenue a year.`,
+        `Your biggest client would be ${pct1(r.safeShare)} of revenue.`,
+        `The average of your three numbers would be ${pct(r.depAvg)}.`,
+      ][r.goal];
+      $('[data-ghost-fig]').textContent = `${f} with only ${name}`;
+      const even = Math.abs(d) < (r.goal < 2 ? 1 : 0.05);
+      const versusYou = even ? 'You’d have finished where you did.' : d > 0 ? `You’d have finished ${gap} ahead of the year you played.` : `You’d have finished ${gap} behind the year you played, so your own year was the better one.`;
+      const hours = `You’d have spent ${G.START.hours - r.hoursLeft} of your hours. You spent ${G.START.hours - shown.hoursLeft}.`;
+      $('[data-ghost-say]').textContent = `${would} ${TIER[r.tier].replace('You did it.', 'You’d have done it.').replace('You got part', 'You’d have got part').replace('This year didn’t get you there.', 'You still wouldn’t have got there.')} ${versusYou} ${hours}`;
+      $('[data-ghost-out]').hidden = false;
+      $('[data-replay-row]').hidden = true;
+      stepIn($('[data-ghost-out]'));
+    });
+
     const reset = () => {
-      g = null;
-      for (const r of radios) r.checked = false;
-      startBtn.disabled = true;
+      dare = null;
       if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-      show('setup');
+      setup();
     };
     $('[data-again]').addEventListener('click', reset);
     $('[data-again-shared]').addEventListener('click', reset);
@@ -753,18 +1016,107 @@ const quarterStrokes = tally.paths.slice(0, 4);
         try { await navigator.share({ text: message, url: link }); return; }
         catch (e) { if ((e as Error).name === 'AbortError') return; }
       }
-      copy(`${message} ${link}`, 'Copied, with a link to your result. Paste it into a message to another owner.');
+      copy(`${message} ${link}`, 'Copied, with a link to the same year. Paste it into a message to another owner.');
     });
 
-    // a link with a result in it opens on that result
+    // ---- the result card, drawn on a canvas in the site's hand: paper, ink, one yellow behind ink, the tally
+    const card = async (r: G.Result) => {
+      const cv = $<HTMLCanvasElement>('[data-card]');
+      const c = cv.getContext('2d');
+      if (!c) return null;
+      const css = getComputedStyle(document.documentElement);
+      const v = (name: string, alt: string) => css.getPropertyValue(name).trim() || alt;
+      const paper = v('--paper', '#F8F7F2'), ink = v('--ink', '#0D0F15'), yellow = v('--accent', '#FEDE23'), grey = v('--accent-2', '#88867E');
+      // Archivo's stretch follows its size, as on the page: 62% from 110px, 74% from 28px, 100% below
+      const display = (px: number, weight = 800) => `${weight} ${px >= 110 ? 'extra-condensed' : px >= 28 ? 'condensed' : 'normal'} ${px}px Archivo, sans-serif`;
+      const reading = (px: number) => `400 ${px}px Newsreader, serif`;
+      try { await Promise.all([document.fonts.load(display(200)), document.fonts.load(display(60)), document.fonts.load(display(26, 500)), document.fonts.load(reading(40))]); } catch { /* the fallback faces draw */ }
+      const W = cv.width, M = 80;
+      const wrap = (text: string, max: number) => {
+        const out: string[] = []; let line = '';
+        for (const w of text.split(' ')) { const t = line ? `${line} ${w}` : w; if (c.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; }
+        if (line) out.push(line);
+        return out;
+      };
+      c.fillStyle = paper; c.fillRect(0, 0, W, cv.height);
+      c.fillStyle = ink; c.textBaseline = 'alphabetic';
+      c.font = display(60); c.fillText('Pull one lever', M, 132);
+      c.font = display(24, 500);
+      const tag = 'A four-quarter growth game';
+      c.fillText(tag, W - M - c.measureText(tag).width, 132);
+      c.fillRect(M, 160, W - 2 * M, 6);
+
+      const [f, say] = JUDGE[r.goal](r);
+      let px = 230;
+      c.font = display(px);
+      while (c.measureText(f).width > W - 2 * M && px > 110) { px -= 10; c.font = display(px); }
+      c.fillText(f, M - 6, 190 + px * 0.86);
+      let y = 190 + px * 0.86 + 62;
+      c.font = reading(40);
+      for (const l of wrap(say, W - 2 * M)) { c.fillText(l, M, y); y += 52; }
+
+      y += 44;
+      c.font = display(54);
+      for (const l of wrap(`You chose “${choices[r.goal].name}”. ${TIER[r.tier]}`, W - 2 * M)) { c.fillText(l, M, y); y += 62; }
+
+      // the dry label, in ink on the one yellow
+      y += 26;
+      c.font = display(44);
+      const label = STYLE[r.style];
+      c.fillStyle = yellow; c.fillRect(M - 10, y - 46, c.measureText(label).width + 20, 62);
+      c.fillStyle = ink; c.fillText(label, M, y);
+
+      // the tally: ten strokes, ink for the tenths of the three numbers that someone else in the firm holds
+      const on = Math.max(0, Math.min(10, Math.round(r.depAvg / 10)));
+      const s = 0.62, tx = M + 16, ty = cv.height - 300;
+      c.save(); c.translate(tx, ty); c.scale(s, s);
+      c.lineWidth = 12; c.lineCap = 'round';
+      tally.paths.forEach((d: string, i: number) => { c.strokeStyle = i < on ? ink : grey; c.stroke(new Path2D(d)); });
+      c.restore();
+      c.fillStyle = ink;
+      c.font = display(26, 600);
+      const tx2 = tx + 394 * s + 40;
+      c.fillText(`Sales and client calls without the owner: ${pct(r.depAvg)}`, tx2, ty + 30);
+      c.font = display(24, 500);
+      c.fillText(`Biggest client: ${pct1(r.conc)} of revenue`, tx2, ty + 66);
+      c.fillText(`${G.START.hours - r.hoursLeft} of ${G.START.hours} owner hours spent`, tx2, ty + 98);
+
+      c.font = display(24, 500);
+      c.fillText('Same firm, same year: muscatazzopardi.com/tools/pull-one-lever', M, cv.height - M);
+      return cv;
+    };
+    $('[data-image]').addEventListener('click', async () => {
+      if (!shown) return;
+      track('share');
+      const cv = await card(shown);
+      const blob = cv && await new Promise<Blob | null>((res) => cv.toBlob(res, 'image/png'));
+      if (!blob) { done.textContent = 'Your browser couldn’t draw the image. Copy your result instead.'; return; }
+      const file = new File([blob], 'pull-one-lever.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], text: `${message} ${link}` }); return; }
+        catch (e) { if ((e as Error).name === 'AbortError') return; }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = file.name;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      done.textContent = 'Saved as pull-one-lever.png. You’ll see your result on it and none of your levers.';
+    });
+
+    // a link with a result in it opens on that result; a challenge link opens on the choice, locked to the same year
     const fromHash = () => {
-      const m = /^#r=([0-9a-x]{7})$/.exec(location.hash);
+      const m = /^#r=([0-9a-l]{7})$/.exec(location.hash);
       const played = m ? G.replay(m[1]) : null;
       const r = played ? G.result(played) : null;
-      if (r) end(r, true);
-      return !!r;
+      if (r) { dare = null; g = null; end(r, true); return true; }
+      const c = /^#c=([0-9a-z]{5})$/.exec(location.hash);
+      const code = c ? G.unseal(c[1]) : null;
+      const game = code ? G.replay(code) : null;
+      const theirs = game ? G.result(game) : null;
+      if (game && theirs) { dare = { game, result: theirs }; setup(false); return true; }
+      return false;
     };
-    window.addEventListener('hashchange', () => { if (!fromHash() && !g) show('setup', false); });
+    window.addEventListener('hashchange', () => { if (!fromHash() && !g) { dare = null; setup(false); } });
     fromHash();
   }
 </script>
