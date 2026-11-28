@@ -16,6 +16,12 @@ meta-description: Marketing is one of ten ways a B2B firm grows, and rarely the 
 # Order since the second pass (27 Nov 2026): the argument, the reader's own
 # table (the calculator from /tools/money-on-the-table), the proof and the ask
 # come first; the ten levers follow as a list a reader compares and opens.
+# One-job pass (28 Nov 2026): this page teaches. The proof is a compact strip that
+# links to Work with me, the kindness line is on About, the three numbers' sliders are
+# on /tools, and the audit's depths are on Work with me.
+# Furniture the page adds around the ten levers: a sticky index of the ten on a wide
+# screen (each number and name), and at the end of an open lever the links
+# "Previous: {n} {name}", "Next: {n} {name}" and "Link to this lever".
 # Brackwell Controls is a made-up firm; every figure is invented. Richard
 # approves every Brackwell line before the page goes live.
 ---
@@ -70,9 +76,11 @@ Photo: a drawer of files.
 
 ## What changed in three firms.
 
-The three stories from content/pages/stories.md: each one's number, the line under the number and the one-sentence version.
+A compact strip of the three stories from content/pages/stories.md: each one's number, the line under the number and its kind of proof. The stories are told in full on Work with me.
 
-If you own or run an established B2B firm and this sounds like yours, write to me with a few lines about it and the growth you're after.
+Link: Read the three stories in full → /work-with-me#stories
+
+Link: Write to me → /contact
 
 Link: Write to me → /contact
 
@@ -318,7 +326,7 @@ I count three numbers with every owner:
 2. The share of new revenue that someone other than you closed.
 3. The share of revenue from your twenty largest clients where the client's first call goes to someone other than you.
 
-Above the three rows of squares: Move each one to your own guess.
+Beside each row of ten squares: 2 in 10, 1 in 10, 3 in 10 (Brackwell's numbers; a reader counts their own with the tool on /tools).
 
 Under them: Ink is someone other than you, and grey is you. These are Brackwell's numbers. Brackwell Controls is a made-up firm; every figure is invented.
 
@@ -330,7 +338,7 @@ The firm is busy for a while. Then someone notices there are no new leads, every
 
 At Brackwell, a made-up firm. The operations director "owned growth" until the week a large project came in.
 
-Link: How much does the firm depend on you? → /tools/owner-dependence
+Link: Count your own three numbers → /tools/owner-dependence
 
 ## How the work runs
 
@@ -377,17 +385,13 @@ Brackwell Controls is a made-up firm; every figure is invented.
 
 **You win when you are in the meeting and lose when you are not.** Nobody else has learned to sell. Or only you can explain the offer. Or you win by discounting.
 
-## Growth and kindness are not a trade-off.
-
-Every lever needs someone to say yes, and the levers that keep working leave that person no worse off. A fair price rise, for one, comes with notice, a reason and a named person your client can call.
+[Growth and kindness are not a trade-off: this section left the page on 28 Nov 2026. The line and its paragraph are on About, their one home.]
 
 ## Closing
 
 I go through all ten with you in a Growth Levers Audit.
 
-- From the inside. About three weeks.
-- From the inside and the market. Four to five weeks.
-- From the inside, the market and the clients. Five to six weeks.
+[The three depths left this close on 28 Nov 2026: Work with me sells the audit, and the button below goes there.]
 
 Button: See how the audit works → /work-with-me
 

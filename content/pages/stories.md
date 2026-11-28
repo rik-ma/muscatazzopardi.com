@@ -1,13 +1,16 @@
 ---
 page: stories
-# EDIT-THEN-SYNC. Master copy of the anonymized proof stories in src/data/stories.ts,
-# shown on Home and /cannabis (short version) and Work with me (full version).
+# EDIT-THEN-SYNC. Master copy of the anonymized proof stories in src/data/stories.ts.
+# The stories are told in full once, on Work with me. Home and Growth Levers show a
+# compact strip (the kind of proof, the number and the line under it) that links there.
+# /cannabis keeps the short versions. "Kind of proof" is the label every placement shows.
 # Never a client's name (Switch is Richard's own firm), nothing that identifies a client
 # in its own market, and only figures Richard has approved.
 ---
 
 ## From “we can’t say why clients choose us” to four areas to grow, each with an owner
 
+Kind of proof: A client’s result, anonymized
 Meta line: Professional services · about 100 people · fractional chief growth officer since 2026
 
 Number: **Over 80%** of the 29 proposals they made to existing clients in nine months converted.
@@ -24,6 +27,7 @@ The partners chose four advisory areas to grow, each with a lead, and five indus
 
 ## From a generic agency chosen on price to retainers four times the size
 
+Kind of proof: Switch, my own firm
 Meta line: Switch · my own firm · B2B brand consultancy
 
 Number: **4×** the monthly retainer we now regularly charge, against what clients paid before we started. Average client spend is up 61%.
@@ -38,6 +42,7 @@ We narrowed to B2B brand consultancy and moved from Malta-only clients to mostly
 
 ## From a generic development agency to two sharp markets
 
+Kind of proof: A client, anonymized: meetings booked at one event
 Meta line: Software development agency · fractional chief growth officer for two years
 
 Number: **6 of 12** buyers in one of their markets who booked a meeting after a short session I set up for them at an event.

@@ -1,14 +1,22 @@
 // src/data/stories.ts — the proof: short, anonymized stories of real work.
 //
 // Master copy for Richard to edit: content/pages/stories.md (edit there, then
-// sync here). Rendered by src/components/Stories.astro on Home, Work with me
-// and /cannabis.
+// sync here). The stories are told in full once, on Work with me
+// (components/offer/ProofFull.astro). Home and Growth Levers show the compact
+// strip (components/ProofStrip.astro), which links there; /cannabis, a landing
+// page of its own, keeps the short versions (components/home/ProofMarks.astro).
+//
+// Every story says what kind of proof it is (`kind`): a client's result, with
+// the client anonymized; Richard's own firm; or, for "6 of 12", meetings booked
+// at one event. Brackwell Controls, the made-up firm on Growth Levers, is never
+// in this file.
 //
 // Rules: never a client's name (except Richard's own firm, Switch), nothing
 // that identifies a client inside its own market, and only figures Richard has
 // approved for publication.
 
 export interface Story {
+  kind: string; // what kind of proof this is, in a few plain words
   meta: string; // mono line: sector · size · role
   title: string;
   figure: string; // the one number, set as type
@@ -19,6 +27,7 @@ export interface Story {
 
 export const stories: Story[] = [
   {
+    kind: 'A client’s result, anonymized',
     meta: 'Professional services · about 100 people · fractional chief growth officer since 2026',
     title: 'From “we can’t say why clients choose us” to four areas to grow, each with an owner',
     figure: 'Over 80%',
@@ -31,6 +40,7 @@ export const stories: Story[] = [
     ],
   },
   {
+    kind: 'Switch, my own firm',
     meta: 'Switch · my own firm · B2B brand consultancy',
     title: 'From a generic agency chosen on price to retainers four times the size',
     figure: '4×',
@@ -42,6 +52,7 @@ export const stories: Story[] = [
     ],
   },
   {
+    kind: 'A client, anonymized: meetings booked at one event',
     meta: 'Software development agency · fractional chief growth officer for two years',
     title: 'From a generic development agency to two sharp markets',
     figure: '6 of 12',

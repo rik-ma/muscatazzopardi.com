@@ -28,7 +28,7 @@ I can stay on as your fractional chief growth officer, part time. Every month I 
 
 Give growth to someone dedicated to it. A leader with another job drops it the week a big proposal comes in.
 
-## Proof (the three stories in full, from stories.md)
+## Proof (the three stories in full, from stories.md; each one shows its kind of proof under the number. Home and Growth Levers link here, to /work-with-me#stories)
 
 Heading: Three firms, and what changed in each.
 

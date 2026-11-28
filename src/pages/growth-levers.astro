@@ -13,7 +13,7 @@ import TextLink from '../components/TextLink.astro';
 import Table from '../components/levers/Table.astro';
 import Reach from '../components/levers/Reach.astro';
 import MoneyOnTable from '../components/levers/MoneyOnTable.astro';
-import ProofStrip from '../components/levers/ProofStrip.astro';
+import ProofStrip from '../components/ProofStrip.astro';
 import Distance from '../components/levers/Distance.astro';
 import TenLevers from '../components/levers/TenLevers.astro';
 import CrossCutters from '../components/levers/CrossCutters.astro';
@@ -21,12 +21,6 @@ import Foundation from '../components/levers/Foundation.astro';
 import HowItRuns from '../components/levers/HowItRuns.astro';
 import Numbers from '../components/levers/Numbers.astro';
 
-// the audit's three depths: names and lengths from content/pages/work-with-me.md, no prices
-const depths = [
-  { name: 'From the inside', time: 'About three weeks' },
-  { name: 'From the inside and the market', time: 'Four to five weeks' },
-  { name: 'From the inside, the market and the clients', time: 'Five to six weeks' },
-];
 const send = `mailto:?subject=${encodeURIComponent('Ten ways a B2B firm grows')}&body=${encodeURIComponent('https://muscatazzopardi.com/growth-levers')}`;
 ---
 
@@ -57,7 +51,7 @@ const send = `mailto:?subject=${encodeURIComponent('Ten ways a B2B firm grows')}
     </header>
 
     <MoneyOnTable />
-    <ProofStrip />
+    <ProofStrip ask="growth-levers-proof" />
     <Distance />
     <TenLevers />
     <CrossCutters />
@@ -65,20 +59,10 @@ const send = `mailto:?subject=${encodeURIComponent('Ten ways a B2B firm grows')}
     <HowItRuns />
     <Numbers />
 
-    <section class="kind" aria-labelledby="kind-h">
-      <div class="wrap">
-        <h2 id="kind-h" class="d">Growth and kindness are not a trade-off.</h2>
-        <p class="txt">Every lever needs someone to say yes, and the levers that keep working leave that person no worse off. A fair price rise, for one, comes with notice, a reason and a named person your client can call.</p>
-      </div>
-    </section>
-
     <section class="close on-yellow" aria-labelledby="close-h">
       <div class="wrap g">
         <div class="sp say" style="--a:1;--n:8">
           <h2 id="close-h" class="h">I go through all ten with you in a Growth Levers Audit.</h2>
-          <ul class="depths">
-            {depths.map((d) => <li><span class="h dn">{d.name}.</span> <span class="dt">{d.time}.</span></li>)}
-          </ul>
           <p class="act"><Button href="/work-with-me" data-cta-location="growth-levers">See how the audit works</Button></p>
           <p class="links"><TextLink href="/contact">Write to me</TextLink><TextLink href={send}>Send this page to another owner</TextLink></p>
         </div>
@@ -112,27 +96,15 @@ const send = `mailto:?subject=${encodeURIComponent('Ten ways a B2B firm grows')}
   .one .six { margin-top: var(--s-6); font-size: clamp(30px, 3.4vw, 48px); }
   .one .key { margin-top: var(--s-4); font-size: 20px; line-height: 1.5; }
 
-  .kind { padding-block: var(--s-12) var(--s-13); }
-  .kind h2 { font-size: 136px; max-width: 8.4em; }
-  .kind p { margin-top: var(--s-8); font-size: 24px; line-height: 1.5; }
-
-  .close { padding-top: var(--s-13); overflow: hidden; }
+  .close { padding-top: var(--s-12); overflow: hidden; }
   .close .g { align-items: end; }
-  .say { padding-bottom: var(--s-13); }
+  .say { padding-bottom: var(--s-12); }
   .close h2 { font-size: clamp(40px, 5.4vw, 76px); max-width: 12em; }
-  .depths { margin-top: var(--s-9); }
-  .depths li + li { margin-top: var(--s-3); }
-  .dn { font-size: 30px; }
-  .dt { font-family: var(--font-label); font-weight: 500; font-size: 18px; white-space: nowrap; }
   .close .act { margin-top: var(--s-9); }
   .links { margin-top: var(--s-3); display: flex; flex-wrap: wrap; column-gap: var(--s-8); }
   .me picture { display: block; }
   .me img { width: 100%; height: auto; }
 
-  @media (max-width: 1199px) {
-    /* under 110px the line takes the 74% stretch */
-    .kind h2 { font-stretch: var(--stretch-head); font-size: clamp(52px, 9vw, 104px); line-height: 0.96; letter-spacing: -0.005em; }
-  }
   @media (max-width: 899px) {
     .top .g > .sp, .close .g > .sp { grid-column: 1 / -1; }
     .top .g { row-gap: var(--s-9); }
@@ -147,10 +119,6 @@ const send = `mailto:?subject=${encodeURIComponent('Ten ways a B2B firm grows')}
     .one { grid-row: 2; }
     .intro .txt { font-size: 20px; }
     .one .key { font-size: 19px; }
-    .kind { padding-block: var(--s-13); }
-    .kind p { margin-top: var(--s-7); font-size: 20px; }
-    .close { padding-top: var(--s-11); }
-    .dn { font-size: 28px; }
-    .dt { white-space: normal; }
+    .close { padding-top: var(--s-10); }
   }
 </style>
