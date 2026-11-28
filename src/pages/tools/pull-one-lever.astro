@@ -1,0 +1,770 @@
+---
+// Tool: Pull one lever, a four-quarter growth game. Copy master: content/pages/tools/pull-one-lever.md.
+// The owner runs Tarrow & Finch, a made-up firm, for a year: one choice of what the growth is for, then one lever
+// and one event a quarter, then the year on one page (the bridge, gross profit, the three numbers, the biggest client).
+// The sums are in src/scripts/tools/lever-game.ts and the design and balance notes in
+// C:/Claude/RMA/Site/redesign/game/design.md. Lever, group, cross-cutter and choice names come from src/data/levers.ts.
+// It is a game with invented numbers: it diagnoses nobody, and it has nothing to do with how the audit chooses a lever.
+// Drawings follow the tools: a square is a unit (ink is the firm's, yellow is money that isn't the firm's yet, an
+// outline is empty or gone), and a tally stroke is a tenth (ink for someone else in the firm, grey for the owner).
+import ToolPage from '../../components/tools/ToolPage.astro';
+import Button from '../../components/Button.astro';
+import TextLink from '../../components/TextLink.astro';
+import tally from '../../data/tally.json';
+import { leverGroups, crossCutters, choices } from '../../data/levers';
+import { square } from '../../scripts/tools/marks';
+
+// What each lever means at Tarrow & Finch, by lever number.
+const play: Record<number, string> = {
+  1: 'Your account leads write a plan for each of your ten largest clients and ask for the work those clients give to competitors. You get the first orders this quarter.',
+  2: 'You raise prices 3% for every client except the biggest, and give them a quarter’s notice. Your delivery team does no extra work. A few clients will leave over it.',
+  3: 'Someone at your firm calls the past clients who went quiet and the buyers whose quotes nobody chased. They run out of names, so a second pull brings you half as much.',
+  4: 'You ask your best clients for introductions, and you do the asking yourself. You spend no cash and a lot of your hours.',
+  5: 'You sign written terms with a firm that already sells to your buyers. You see nothing for two quarters. After that, their people start conversations for you.',
+  6: 'You publish, and you pay to put it in front of buyers who don’t know you. You get very little back this year. Each time you pull it, you add to the last.',
+  7: 'You take a stand at the trade show and host two dinners. You’ll enjoy it. The buyers you meet want to deal with you, so you spend 90 of your hours on it.',
+  8: 'Your sales lead picks 30 named accounts and opens each conversation with a reason about them. They start slowly, and your sales lead gets better at selling.',
+  9: 'You build a service your clients couldn’t buy from you before. Your team builds for two quarters before anyone pays. Your account leads sell it faster when they already have plans.',
+  10: 'You take what works to a region where nobody knows you. You spend more cash and more of your hours than on any other lever, and you see most of the money next year.',
+};
+const judged = [
+  'I’ll judge you on the gross profit you add with nobody hired.',
+  'I’ll judge you on the revenue you add.',
+  'I’ll judge you on how far your other clients outgrow the biggest one.',
+  'I’ll judge you on three numbers: who starts the conversation, who closes, and who your clients call first.',
+];
+const cutter = (i: number) => crossCutters[i].name;
+const events = [
+  { id: 'retention', cutter: cutter(3), title: 'Your biggest client wobbles',
+    body: 'A competitor has offered them the same work for 10% less. Their new head of purchasing wants a meeting this month.',
+    options: [['Go yourself and offer 3% off', '30 of your hours'], ['Send their account lead with a plan for the account', 'None of your hours']] },
+  { id: 'position', cutter: cutter(0), title: 'Your agency pitches a rebrand',
+    body: 'A new logo, a new website and a new sales deck for 180,000. They say your firm looks dated next to its competitors.',
+    options: [['Buy the rebrand', '180,000 of your cash'], ['Say no, and ask ten clients why they chose you', '15 of your hours']] },
+  { id: 'delivery', cutter: cutter(2), title: 'Delivery is nearly full',
+    body: 'Your operations lead says the team can’t take much more work, and asks you for two more people.',
+    options: [['Hire two people', '60,000 now, and their pay every quarter'], ['Hire nobody, and hand back your least profitable work', 'You give up some revenue']] },
+  { id: 'selling', cutter: cutter(1), title: 'Three pitches in the same two weeks',
+    body: 'You close nearly every sale yourself, and you can be at one of the three. Your sales lead offers to take the other two.',
+    options: [['Give your sales lead two of them, with your notes', 'None of your hours'], ['Ask two of the buyers to wait for you', '30 of your hours']] },
+];
+const facts = [
+  ['Revenue last year', '19.2 million'],
+  ['Gross margin', '38%'],
+  ['Your biggest client, of 24', '30%'],
+  ['Delivery', '92% full'],
+  ['Your hours for growth this year', '260'],
+  ['Cash for growth this year', '500,000'],
+];
+const quarterStrokes = tally.paths.slice(0, 4);
+---
+
+<ToolPage
+  slug="pull-one-lever"
+  name="Pull one lever: a four-quarter growth game"
+  heading="Pull one lever"
+  title="Pull one lever: a four-quarter growth game for owners of B2B firms"
+  description="A short game for owners of B2B firms. You run a made-up firm with 19.2 million in revenue for four quarters, pull one growth lever a quarter and deal with what you didn’t plan for. I invented every number."
+  extra={{ href: '/growth-levers', text: 'Read the ten levers' }}
+>
+  <Fragment slot="lead">
+    <p>You run Tarrow &amp; Finch for a year. Each quarter you pull one of the ten growth levers and deal with one thing you didn’t plan for. After four quarters you see what you did to the firm.</p>
+    <p class="quiet">It’s a game. Tarrow &amp; Finch is a made-up firm and I invented every number.</p>
+  </Fragment>
+
+  <div class="pol" data-pol>
+    <!-- 1. the firm and the choice -->
+    <section data-screen="setup" aria-labelledby="pol-setup-h">
+      <div class="g">
+        <div class="sp firm" style="--a:1;--n:5">
+          <h2 class="h" id="pol-setup-h" tabindex="-1">Tarrow &amp; Finch</h2>
+          <p class="made">A made-up firm that installs and services factory equipment.</p>
+          <dl class="facts">
+            {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+          <p class="txt you">You start four in five sales conversations and close nearly all of them. Your largest clients call you first.</p>
+        </div>
+        <div class="sp goal" style="--a:7;--n:7">
+          <fieldset>
+            <legend class="h">First, choose what the growth is for</legend>
+            {choices.map((c, i) => (
+              <label class="ch">
+                <input type="radio" name="pol-goal" value={i} />
+                <span class="ch-name"><span>{c.name}</span></span>
+                <span class="ch-line">{c.line} {judged[i]}</span>
+              </label>
+            ))}
+          </fieldset>
+          <p class="go"><Button data-start disabled>Start the year</Button></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. a quarter: the firm on the left, the lever, the event and what happened on the right -->
+    <section data-screen="play" hidden aria-labelledby="pol-q-h">
+      <div class="g">
+        <div class="sp dash" style="--a:1;--n:4">
+          <div class="qhead">
+            <h2 class="h" id="pol-q-h" tabindex="-1" data-qn>Quarter 1 of 4</h2>
+            <svg class="qmarks" viewBox="-8 0 148 160" aria-hidden="true">
+              {quarterStrokes.map((d) => <path d={d} />)}
+            </svg>
+          </div>
+          <dl class="figs" aria-live="polite">
+            <div><dt>Revenue, a year at this pace</dt><dd data-d="rev"></dd></div>
+            <div><dt>Gross profit, a year at this pace</dt><dd data-d="gp"></dd></div>
+            <div><dt>Your hours left</dt><dd data-d="hours"></dd></div>
+            <div><dt>Cash left</dt><dd data-d="cash"></dd></div>
+          </dl>
+          <ul class="cut">
+            {crossCutters.map((c, i) => <li><b>{c.name}.</b> <span data-cut={i}></span></li>)}
+          </ul>
+          <p class="chose">You chose: <span data-goal></span>.</p>
+        </div>
+
+        <div class="sp stage" style="--a:6;--n:8">
+          <div data-step="pick">
+            <h3 class="h" tabindex="-1" data-step-h>Choose this quarter’s lever</h3>
+            <p class="txt how">One lever a quarter. Open a lever to read what it means at Tarrow &amp; Finch.</p>
+            {leverGroups.map((g) => (
+              <div class="grp">
+                <p class="grp-name"><b>{g.name}.</b> {g.summary}</p>
+                <ul>
+                  {g.levers.map((l) => (
+                    <li class="lv" data-lever={l.n}>
+                      <button type="button" class="lv-b" aria-expanded="false" aria-controls={`pol-lv-${l.n}`}>
+                        <span class="lv-name"><span>{l.name}</span></span>
+                        <span class="lv-meta">
+                          <span class="lv-cost" data-cost></span>
+                          <span class="lv-pay" data-pay role="img"></span>
+                        </span>
+                      </button>
+                      <div class="lv-more" id={`pol-lv-${l.n}`} hidden>
+                        <p class="txt">{play[l.n]}</p>
+                        <p class="lv-warn" data-warn hidden></p>
+                        <p class="lv-go"><Button data-pull={l.n}>Pull {l.name}</Button></p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <ul class="key">
+              <li><Fragment set:html={square('ink', 3)} />A quarter it pays in</li>
+              <li><Fragment set:html={square('empty', 7)} />A quarter you wait</li>
+              <li><Fragment set:html={square('gap', 5)} />It pays next year</li>
+            </ul>
+          </div>
+
+          <div data-step="event" hidden>
+            {events.map((e) => (
+              <div class="ev" data-event={e.id} hidden>
+                <h3 class="h" tabindex="-1" data-step-h>{e.title}</h3>
+                <p class="txt ev-body">{e.body}</p>
+                <p class="ev-cut">This one is about {e.cutter.toLowerCase()}, one of the four things that cut across every lever.</p>
+                <div class="opts">
+                  {e.options.map(([name, cost], i) => (
+                    <button type="button" class="opt" data-option={i}>
+                      <span class="opt-name">{name}</span>
+                      <span class="opt-cost" data-opt-cost>{cost}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div data-step="report" hidden>
+            <h3 class="h" tabindex="-1" data-step-h data-report-h>What happened in quarter 1</h3>
+            <ul class="txt said" data-said></ul>
+            <p class="go"><Button data-next>Go to quarter 2</Button></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. the year on one page -->
+    <section data-screen="end" hidden aria-labelledby="pol-end-h">
+      <h2 class="h" id="pol-end-h" tabindex="-1" data-end-h>Tarrow &amp; Finch after four quarters</h2>
+      <p class="made" data-shared hidden>Another owner sent you their year at Tarrow &amp; Finch, a made-up firm.</p>
+      <div class="g end">
+        <div class="sp verdict">
+          <p class="fig" data-fig></p>
+          <p class="say" data-say></p>
+          <p class="vd" data-verdict></p>
+          <p class="txt pat" data-pattern></p>
+          <p class="txt pat">Most owners work one or two of the ten levers, usually the ones they enjoy. The money is often in the others.</p>
+        </div>
+
+        <div class="sp board">
+          <section class="blk">
+            <h3 class="h">The revenue bridge</h3>
+            <p class="row-cap" data-b-start></p>
+            <div data-bridge></div>
+            <p class="row-cap sum" data-b-end></p>
+            <div class="rowm" data-b-way hidden>
+              <p class="row-cap" data-b-way-cap></p>
+              <div class="marks" data-b-way-marks role="img"></div>
+            </div>
+            <ul class="key">
+              <li><Fragment set:html={square('ink', 3)} />Revenue you added</li>
+              <li><Fragment set:html={square('empty', 7)} />Revenue that left</li>
+              <li><Fragment set:html={square('gap', 5)} />On its way, not yours yet</li>
+              <li data-b-unit></li>
+            </ul>
+          </section>
+
+          <section class="blk">
+            <h3 class="h">Gross profit</h3>
+            <p class="big" data-gp></p>
+            <p class="txt note" data-spent></p>
+          </section>
+
+          <section class="blk">
+            <h3 class="h">How much the firm depends on you</h3>
+            {['Someone other than you starts the conversation', 'Someone other than you closes', 'Your largest clients call someone else first'].map((label, i) => (
+              <div class="rowm dep">
+                <p class="row-cap"><span>{label}</span>: <span data-dep-n={i}></span></p>
+                <svg class="strokes" viewBox={tally.big.viewBox} role="img" data-dep={i}>
+                  {tally.paths.map((d) => <path d={d} />)}
+                </svg>
+              </div>
+            ))}
+            <ul class="key">
+              <li><svg class="k" viewBox="0 0 20 40" aria-hidden="true"><path d="M11 4 Q8 20 10 36" /></svg>Someone else in the firm</li>
+              <li><svg class="k you" viewBox="0 0 20 40" aria-hidden="true"><path d="M11 4 Q8 20 10 36" /></svg>You</li>
+            </ul>
+          </section>
+
+          <section class="blk">
+            <h3 class="h">Your biggest client</h3>
+            <p class="row-cap" data-conc></p>
+            <div class="marks conc" data-conc-marks role="img"></div>
+            <ul class="key">
+              <li><Fragment set:html={square('ink', 11)} />A twentieth of revenue from your biggest client</li>
+              <li><Fragment set:html={square('empty', 13)} />The other clients</li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="sp acts">
+          <p class="go" data-own><Button data-share>Challenge another owner</Button></p>
+          <p class="go" data-theirs hidden><Button data-again-shared>Play it yourself</Button></p>
+          <p class="links2" data-own>
+            <TextLink data-copy>Copy my result</TextLink>
+            <TextLink data-again>Play again</TextLink>
+          </p>
+          <p class="done" data-done aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <Fragment slot="nojs">
+    <p>You need JavaScript switched on to play. It’s a short game: you run a made-up B2B firm for four quarters, pull one of the ten growth levers each quarter and see what your choices do to revenue, gross profit and how much the firm depends on you.</p>
+    <p>My <a href="/tools">other tools</a> come with a sum you can do on paper, and you can read <a href="/growth-levers">the ten levers</a> without JavaScript.</p>
+  </Fragment>
+
+  <Fragment slot="cant">
+    <p>I made up every number. Tarrow &amp; Finch has one gross margin, 24 tidy clients and a year that goes the way I wrote it. Your firm is messier than that, and I can’t tell you from a game which lever you should pull first. I don’t choose levers this way with a client.</p>
+    <p>In a Growth Levers Audit I read your own numbers with your finance lead, interview your people, and you and I choose the lever together.</p>
+  </Fragment>
+</ToolPage>
+
+<style is:global>
+  .tool .quiet { font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.4; }
+  .pol button, .pol input { font: inherit; color: inherit; }
+  .pol [tabindex="-1"]:focus { outline: none; }
+  .pol h2.h { font-size: clamp(36px, 4.6vw, 60px); }
+  .pol h3.h { font-size: clamp(30px, 3.4vw, 44px); }
+  .pol .made { margin-top: var(--s-3); font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 17px; line-height: 1.4; max-width: 30em; }
+  .pol .go { margin-top: var(--s-8); }
+  .pol .key { margin-top: var(--s-6); }
+
+  /* 1. setup */
+  .pol .facts { margin-top: var(--s-8); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-6); row-gap: var(--s-6); }
+  .pol .facts dt, .pol .figs dt { font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 16px; line-height: 1.3; }
+  .pol .facts dd, .pol .figs dd { margin-top: var(--s-1); font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -0.005em; word-spacing: 0.06em; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+  .pol p.you { margin-top: var(--s-8); font-size: 21px; line-height: 1.5; max-width: 26em; }
+  .pol fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .pol legend { padding: 0; font-size: clamp(36px, 4.6vw, 60px); max-width: 11em; }
+  .pol .ch { display: block; position: relative; margin-top: var(--s-7); cursor: pointer; }
+  .pol legend + .ch { margin-top: var(--s-8); }
+  .pol .ch input { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; margin: 0; cursor: pointer; }
+  .pol .ch-name { display: block; font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(28px, 3vw, 36px); line-height: 1.08; letter-spacing: -0.005em; word-spacing: 0.06em; }
+  .pol .ch-name span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.14em; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 0.12em; margin-left: -0.12em; }
+  .pol .ch:hover .ch-name span { text-decoration-thickness: 5px; }
+  .pol .ch input:checked ~ .ch-name span { background: var(--accent); text-decoration: none; }
+  .pol .ch input:focus-visible ~ .ch-name span { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .pol .ch-line { display: block; margin-top: var(--s-2); font-family: var(--font-text); font-size: 20px; line-height: 1.45; max-width: 30em; }
+
+  /* 2. the dashboard */
+  .pol .dash { align-self: start; position: sticky; top: var(--s-6); }
+  .pol .qhead { display: flex; align-items: center; gap: var(--s-5); }
+  .pol .qhead h2 { font-size: clamp(32px, 3.4vw, 44px); }
+  .pol .qmarks { flex: none; width: 54px; height: auto; overflow: visible; fill: none; stroke: var(--line); stroke-width: 11; stroke-linecap: round; }
+  .pol .qmarks path.on { stroke: var(--ink); }
+  .pol .figs { margin-top: var(--s-7); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-5); row-gap: var(--s-6); }
+  .pol .figs dd { font-size: 34px; }
+  .pol .cut { margin-top: var(--s-7); font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 16px; line-height: 1.35; }
+  .pol .cut li + li { margin-top: var(--s-2); }
+  .pol .cut b { font-weight: 700; }
+  .pol .chose { margin-top: var(--s-6); font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 16px; line-height: 1.35; }
+
+  /* the levers */
+  .pol .how { margin-top: var(--s-4); font-size: 20px; line-height: 1.5; }
+  .pol .grp { margin-top: var(--s-9); }
+  .pol .grp-name { font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 17px; line-height: 1.3; }
+  .pol .grp-name b { font-weight: 700; }
+  .pol .lv { margin-top: var(--s-3); }
+  .pol .lv-b { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s-6); row-gap: var(--s-1); width: 100%; min-height: 56px; padding: var(--s-1) 0; background: none; border: 0; border-radius: 0; text-align: left; cursor: pointer; }
+  .pol .lv-name { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(28px, 2.9vw, 38px); line-height: 1.05; letter-spacing: -0.005em; word-spacing: 0.06em; }
+  .pol .lv-name span { padding: 0 0.12em; margin-left: -0.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .pol .lv-b:hover .lv-name span { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 0.14em; }
+  .pol .lv-b[aria-expanded="true"] .lv-name span { background: var(--accent); text-decoration: none; }
+  .pol .lv-meta { display: flex; align-items: center; gap: var(--s-4); }
+  .pol .lv-cost { font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 16px; line-height: 1.3; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+  .pol .lv-pay { display: grid; grid-template-columns: repeat(4, 18px); gap: 3px; flex: none; }
+  .pol .lv.cant .lv-name, .pol .lv.cant .lv-cost { color: var(--soft); }
+  .pol .lv-more { padding: var(--s-2) 0 var(--s-6); }
+  .pol .lv-more .txt { font-size: 20px; line-height: 1.5; max-width: 32em; }
+  .pol .lv-warn { margin-top: var(--s-3); font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 16px; line-height: 1.35; max-width: 34em; }
+  .pol .lv-go { margin-top: var(--s-5); }
+
+  /* the event */
+  .pol .ev-body { margin-top: var(--s-5); font-size: 24px; line-height: 1.4; max-width: 26em; }
+  .pol .ev-cut { margin-top: var(--s-4); font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 16px; line-height: 1.35; max-width: 34em; }
+  .pol .opts { margin-top: var(--s-8); display: flex; flex-direction: column; gap: var(--s-7); align-items: flex-start; }
+  .pol .opt { display: block; min-height: 56px; padding: 0; background: none; border: 0; border-radius: 0; text-align: left; cursor: pointer; }
+  .pol .opt-name { display: block; font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(28px, 2.9vw, 36px); line-height: 1.1; letter-spacing: -0.005em; word-spacing: 0.06em; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.14em; max-width: 18em; }
+  .pol .opt:hover .opt-name { text-decoration-thickness: 5px; }
+  .pol .opt:disabled { cursor: not-allowed; }
+  .pol .opt:disabled .opt-name { color: var(--soft); text-decoration: none; }
+  .pol .opt-cost { display: block; margin-top: var(--s-2); font-family: var(--font-label); font-stretch: 100%; font-weight: 500; font-size: 16px; line-height: 1.3; }
+
+  /* what happened */
+  .pol .said { margin-top: var(--s-5); font-size: 22px; line-height: 1.45; max-width: 28em; }
+  .pol .said li + li { margin-top: var(--s-4); }
+
+  /* 3. the year */
+  .pol .end { margin-top: var(--s-9); row-gap: var(--s-9); grid-template-rows: auto 1fr; }
+  .pol .verdict { grid-column: 1 / span 6; grid-row: 1; }
+  .pol .board { grid-column: 8 / span 6; grid-row: 1 / span 2; --cols: 20; }
+  .pol .acts { grid-column: 1 / span 6; grid-row: 2; align-self: start; }
+  .pol .acts .go { margin-top: 0; }
+  .pol .say { margin-top: var(--s-4); font-family: var(--font-text); font-size: 30px; line-height: 1.25; letter-spacing: -0.005em; max-width: 20em; text-wrap: pretty; }
+  .pol .vd { margin-top: var(--s-7); font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(30px, 3.2vw, 40px); line-height: 1.05; letter-spacing: -0.005em; word-spacing: 0.06em; max-width: 14em; text-wrap: balance; }
+  .pol .pat { margin-top: var(--s-5); font-size: 21px; line-height: 1.5; max-width: 26em; }
+  .pol .blk + .blk { margin-top: var(--s-11); }
+  .pol .blk h3 { font-size: clamp(28px, 2.6vw, 34px); }
+  .pol .row-cap { margin-top: var(--s-5); margin-bottom: var(--s-2); font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 17px; line-height: 1.3; font-variant-numeric: tabular-nums lining-nums; }
+  .pol .row-cap.sum { margin-top: var(--s-6); font-size: 19px; font-weight: 700; }
+  .pol .big { margin-top: var(--s-4); font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: clamp(30px, 3.2vw, 40px); line-height: 1.05; letter-spacing: -0.005em; word-spacing: 0.06em; font-variant-numeric: tabular-nums lining-nums; }
+  .pol .note { margin-top: var(--s-3); font-size: 20px; line-height: 1.5; }
+  .pol .strokes { display: block; width: 100%; max-width: 250px; height: auto; overflow: visible; fill: none; stroke: var(--accent-2); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+  .pol .strokes path.on { stroke: var(--ink); }
+  .pol .dep + .dep { margin-top: var(--s-6); }
+  .pol .key .k { display: block; width: 12px; height: 24px; flex: none; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+  .pol .key .k.you { stroke: var(--accent-2); }
+  .pol .links2 { margin-top: var(--s-4); display: flex; flex-wrap: wrap; column-gap: var(--s-8); row-gap: var(--s-1); }
+  .pol .done { margin-top: var(--s-3); font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 16px; line-height: 1.35; max-width: 30em; overflow-wrap: anywhere; }
+  .pol .done:empty { display: none; }
+
+  /* a new screen steps in; never with reduced motion (html.anim is off) */
+  @media (prefers-reduced-motion: no-preference) {
+    html.anim .pol .in { animation: pol-in 180ms ease-out; }
+  }
+  @keyframes pol-in { from { opacity: 0; transform: translateY(8px); } }
+
+  @media (max-width: 1059px) {
+    .pol .g > .firm, .pol .g > .goal, .pol .g > .dash, .pol .g > .stage, .pol .end > .sp { grid-column: 1 / -1; grid-row: auto; }
+    .pol .goal { margin-top: var(--s-11); }
+    .pol .dash { position: static; }
+    .pol .figs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .pol .stage { margin-top: var(--s-10); }
+    .pol .board { max-width: 640px; }
+  }
+  @media (max-width: 759px) {
+    .pol .facts dd { font-size: 32px; }
+    .pol .facts dt, .pol .figs dt { font-size: 15px; }
+    .pol p.you, .pol .ch-line, .pol .how, .pol .lv-more .txt, .pol .pat { font-size: 19px; }
+    .pol .goal { margin-top: var(--s-9); }
+    .pol .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-4); margin-top: var(--s-5); }
+    .pol .figs dd { font-size: 30px; }
+    .pol .cut { margin-top: var(--s-5); font-size: 15px; }
+    .pol .stage { margin-top: var(--s-9); }
+    .pol .grp { margin-top: var(--s-7); }
+    .pol .lv-b { grid-template-columns: minmax(0, 1fr); }
+    .pol .lv-meta { justify-content: space-between; }
+    .pol .ev-body { font-size: 21px; }
+    .pol .said { font-size: 20px; }
+    .pol .say { font-size: 24px; line-height: 1.3; }
+    .pol .board { --cols: 10; }
+    .pol .end { margin-top: var(--s-7); row-gap: var(--s-8); }
+    .pol .blk + .blk { margin-top: var(--s-9); }
+  }
+</style>
+
+<script>
+  import { squares, square, num } from '../../scripts/tools/marks';
+  import { leverGroups, choices } from '../../data/levers';
+  import * as G from '../../scripts/tools/lever-game';
+
+  const TOOL = 'pull-one-lever';
+  const app = document.querySelector<HTMLElement>(`[data-tool="${TOOL}"] [data-pol]`);
+
+  if (app) {
+    const $ = <T extends HTMLElement>(s: string, root: ParentNode = app) => root.querySelector<T>(s)!;
+    const $$ = <T extends HTMLElement>(s: string, root: ParentNode = app) => [...root.querySelectorAll<T>(s)];
+    const names: Record<number, string> = {};
+    const groupOf: Record<number, string> = {};
+    for (const g of leverGroups) for (const l of g.levers) { names[l.n] = l.name; groupOf[l.n] = g.name; }
+
+    // ---- words and figures
+    const MINUS = '\u2212';
+    /** Thousands in, a figure an owner would say out: 612,000 or 19.2 million. */
+    const fig = (k: number) => {
+      const n = Math.abs(k) * 1000;
+      if (n >= 999500) return `${(n / 1e6).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')} million`;
+      return num(Math.round(n / 1000) * 1000);
+    };
+    const signed = (k: number) => `${k < 0 ? MINUS : '+'}${fig(k)}`;
+    const pct = (x: number) => `${Math.round(x)}%`;
+    const count = (n: number) => ['no', 'one', 'two', 'three', 'four'][n] ?? String(n);
+    const ORDINAL = ['', 'first', 'second', 'third', 'fourth'];
+
+    const sent = new Set<string>();
+    const track = (step: string) => {
+      if (sent.has(step)) return;
+      sent.add(step);
+      const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
+      w.dataLayer = w.dataLayer || [];
+      w.dataLayer.push({ event: 'tool_use', tool: TOOL, step });
+    };
+
+    // ---- screens
+    let g: G.Game | null = null;
+    const screens = $$('[data-screen]');
+    const steps = $$('[data-step]');
+    const stepIn = (el: HTMLElement) => { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); };
+    const focusOn = (el: HTMLElement | null) => {
+      if (!el) return;
+      el.focus({ preventScroll: true });
+      const top = el.getBoundingClientRect().top;
+      if (top < 0 || top > window.innerHeight * 0.5) window.scrollTo({ top: window.scrollY + top - 24, behavior: 'instant' as ScrollBehavior });
+    };
+    const show = (name: string, focus = true) => {
+      for (const s of screens) s.hidden = s.dataset.screen !== name;
+      const on = $(`[data-screen="${name}"]`);
+      stepIn(on);
+      if (focus) focusOn(on.querySelector<HTMLElement>('h2[tabindex]'));
+    };
+    const step = (name: string, focus = true) => {
+      for (const s of steps) s.hidden = s.dataset.step !== name;
+      const on = $(`[data-step="${name}"]`);
+      stepIn(on);
+      if (focus) focusOn(name === 'pick' ? $('[data-qn]') : [...on.querySelectorAll<HTMLElement>('[data-step-h]')].find((h) => h.offsetParent !== null) ?? null);
+    };
+
+    // ---- 1. setup
+    const startBtn = $<HTMLButtonElement>('[data-start]');
+    const radios = $$<HTMLInputElement>('input[name="pol-goal"]');
+    for (const r of radios) r.addEventListener('change', () => { startBtn.disabled = false; });
+    const begin = (goal: G.Goal) => {
+      g = G.newGame(goal, Math.floor(Math.random() * G.ORDER_COUNT));
+      track('start');
+      show('play', false);
+      quarter();
+    };
+    startBtn.addEventListener('click', () => {
+      const r = radios.find((x) => x.checked);
+      if (r) begin(+r.value as G.Goal);
+    });
+
+    // ---- 2. a quarter
+    const dash = (last?: G.Quarter) => {
+      if (!g) return;
+      const q = Math.min(g.q, 4);
+      $('[data-qn]').textContent = `Quarter ${q} of 4`;
+      $$<SVGPathElement & HTMLElement>('.qmarks path').forEach((p, i) => p.classList.toggle('on', i < q));
+      const rev = (last ? last.rev : G.START_REV) * 4, gp = (last ? last.gp : G.START_GP) * 4;
+      $('[data-d="rev"]').textContent = fig(rev);
+      $('[data-d="gp"]').textContent = fig(gp);
+      $('[data-d="hours"]').textContent = g.hours < 0 ? `${MINUS}${-g.hours}` : String(g.hours);
+      $('[data-d="cash"]').textContent = g.cash === 0 ? '0' : fig(g.cash);
+      const waiting = g.posAt.length > 0;
+      $('[data-cut="0"]').textContent = g.pos >= 1.05 ? 'Buyers hear why your clients chose you.' : waiting ? 'You’ve started on it.' : 'You look much like your competitors.';
+      $('[data-cut="1"]').textContent = g.sellNext >= 0.94 ? 'Your sales lead closes too.' : g.sellNext > G.START.sell ? 'Your sales lead is learning on named accounts.' : 'You close nearly every sale.';
+      $('[data-cut="2"]').textContent = `${pct((last ? last.util : 0.92) * 100)} full${g.hired ? ', with two more people' : ''}.`;
+      $('[data-cut="3"]').textContent = `Your biggest client is ${pct(last ? last.conc : 30)} of revenue.`;
+      $('[data-goal]').textContent = choices[g.goal].name;
+    };
+
+    const levers = $$('[data-lever]');
+    const closeAll = () => {
+      for (const li of levers) {
+        $('.lv-b', li).setAttribute('aria-expanded', 'false');
+        $('.lv-more', li).hidden = true;
+      }
+    };
+    const quarter = () => {
+      if (!g) return;
+      const left = 5 - g.q; // quarters left in the year, this one included
+      closeAll();
+      for (const li of levers) {
+        const n = +li.dataset.lever!;
+        const c = G.leverCost(g, n);
+        const before = g.pulls.filter((p) => p.n === n);
+        li.classList.toggle('cant', !c.ok);
+        $('[data-cost]', li).textContent = `${c.hours} hours, ${c.cash ? fig(c.cash) : 'no'} cash`;
+        const pay = G.pays(n);
+        const payEl = $('[data-pay]', li);
+        payEl.innerHTML = pay.map((p, i) => square(p ? (i < left ? 'ink' : 'gap') : 'empty', n * 7 + i, i)).join('');
+        const inYear = pay.filter((p, i) => p && i < left).length;
+        payEl.setAttribute('aria-label', inYear ? `Pays in ${count(inYear)} of the ${count(left)} ${left === 1 ? 'quarter' : 'quarters'} left this year.` : 'Pays nothing this year.');
+        const warn = $('[data-warn]', li);
+        const msgs: string[] = [];
+        if (!c.ok) msgs.push(`You have ${g.cash ? fig(g.cash) : 'no cash'} left, and this lever costs ${fig(c.cash)}.`);
+        else if (c.short > 0) msgs.push(`You’re ${c.short} hours short. You’d take them from running the firm, and your team would deliver some work late.`);
+        if (before.length && c.ok) msgs.push(`You pulled this lever in quarter ${before.map((p) => p.q).join(' and ')}. ${n === 6 ? 'This time you add to it.' : 'You’ll get less from it this time.'}`);
+        warn.textContent = msgs.join(' ');
+        warn.hidden = !msgs.length;
+        $<HTMLButtonElement>('[data-pull]', li).disabled = !c.ok;
+      }
+      dash(g.quarters[g.quarters.length - 1]);
+      step('pick');
+    };
+    for (const li of levers) {
+      const b = $<HTMLButtonElement>('.lv-b', li);
+      b.addEventListener('click', () => {
+        const open = b.getAttribute('aria-expanded') === 'true';
+        closeAll();
+        if (!open) { b.setAttribute('aria-expanded', 'true'); $('.lv-more', li).hidden = false; stepIn($('.lv-more', li)); }
+      });
+      // the arrow keys walk the list
+      b.addEventListener('keydown', (ev) => {
+        const i = levers.indexOf(li);
+        const to = ev.key === 'ArrowDown' ? i + 1 : ev.key === 'ArrowUp' ? i - 1 : ev.key === 'Home' ? 0 : ev.key === 'End' ? levers.length - 1 : -1;
+        if (to < 0 || to >= levers.length || to === i) return;
+        ev.preventDefault();
+        $<HTMLButtonElement>('.lv-b', levers[to]).focus();
+      });
+      $('[data-pull]', li).addEventListener('click', () => {
+        if (!g || !G.pull(g, +li.dataset.lever!)) return;
+        event();
+      });
+    }
+
+    const event = () => {
+      if (!g) return;
+      const id = g.events[g.q - 1];
+      for (const ev of $$('[data-event]')) {
+        ev.hidden = ev.dataset.event !== id;
+        if (ev.hidden) continue;
+        if (id === 'delivery') {
+          const last = g.quarters[g.quarters.length - 1];
+          $('[data-step-h]', ev).textContent = `Delivery is ${pct((last ? last.util : 0.92) * 100)} full`;
+        }
+        $$<HTMLButtonElement>('[data-option]', ev).forEach((b, i) => {
+          const ok = G.optionOk(g!, i as 0 | 1);
+          b.disabled = !ok;
+          const cost = $('[data-opt-cost]', b);
+          cost.dataset.text = cost.dataset.text ?? cost.textContent ?? '';
+          cost.textContent = ok ? cost.dataset.text : `${cost.dataset.text}. You don’t have it after this quarter’s lever.`;
+        });
+      }
+      step('event');
+    };
+    for (const b of $$<HTMLButtonElement>('[data-option]')) {
+      b.addEventListener('click', () => {
+        if (!g) return;
+        const out = G.choose(g, +b.dataset.option! as 0 | 1);
+        if (out) report(out);
+      });
+    }
+
+    const SAID: Record<string, string> = {
+      'wobble-discount': 'You kept your biggest client, at 3% less. They’ll call you first from now on.',
+      'wobble-held': 'Their account lead brought the plan they’d already written with the client, and the client stayed at full price.',
+      'wobble-lost': 'The client had never seen a plan from your account lead. They moved an eighth of their work to the competitor.',
+      'rebrand-bought': 'You bought the rebrand. Buyers will see it in two quarters.',
+      'rebrand-asked': 'Ten clients told you why they chose you. From next quarter your people say it in every proposal.',
+      'hired': 'Two people start next quarter, and you pay them from today.',
+      'handed-back': 'You handed back the work that paid least. You lost a little revenue and your team has more time.',
+      'pitch-shared': 'Your sales lead won one of the two pitches and learned from the other. From next quarter you aren’t the only one who closes.',
+      'pitch-waited': 'Both buyers waited for you. You’re still the only one who closes.',
+      'price-in': 'Your clients now pay the higher price, and a few of them left over it.',
+      'turned-away': 'Your delivery team was full, so you turned work away.',
+      'late': 'Your delivery team ran above 97% and sent some work out late. A few clients will leave next quarter.',
+      'hours-short': 'You ran out of hours for growth and took them from running the firm. Your team delivered some work late.',
+    };
+    const report = (out: G.Quarter) => {
+      if (!g) return;
+      track(`quarter-${out.q}`);
+      const lines: string[] = [];
+      const first = G.SPECS[out.lever].ramp[0];
+      lines.push(`You pulled ${names[out.lever]}. ` + (out.lever === 2 ? 'Your clients have a quarter’s notice.' : first > 0 ? 'You billed the first work from it this quarter.' : 'You’ve billed nothing from it yet.'));
+      const order = ['price-in', 'wobble-discount', 'wobble-held', 'wobble-lost', 'rebrand-bought', 'rebrand-asked', 'hired', 'handed-back', 'pitch-shared', 'pitch-waited', 'hours-short', 'turned-away', 'late'];
+      for (const code of order) if (out.notes.includes(code)) lines.push(SAID[code]);
+      const prev = g.quarters[g.quarters.length - 2];
+      const was = (prev ? prev.gp : G.START_GP) * 4, now = out.gp * 4;
+      lines.push(Math.abs(now - was) < 1 ? `Your gross profit is running at ${fig(now)} a year, as it was.` : `Your gross profit is running at ${fig(now)} a year. It was ${fig(was)}.`);
+      $('[data-report-h]').textContent = `What happened in quarter ${out.q}`;
+      $('[data-said]').innerHTML = lines.map((l) => `<li>${l}</li>`).join('');
+      $('[data-next]').textContent = out.q < 4 ? `Go to quarter ${out.q + 1}` : 'See the year';
+      dash(out);
+      step('report');
+    };
+    $('[data-next]').addEventListener('click', () => {
+      if (!g) return;
+      if (g.q <= 4) { quarter(); return; }
+      const r = G.result(g);
+      if (r) { track('complete'); end(r, false); }
+    });
+
+    // ---- 3. the year
+    const JUDGE: ((r: G.Result) => [string, string])[] = [
+      (r) => [signed(r.gpGain), r.gpGain >= 0 ? 'of gross profit a year, added in four quarters.' : 'of gross profit a year, after four quarters.'],
+      (r) => [signed(r.revGain), r.revGain >= 0 ? 'of revenue a year, added in four quarters.' : 'of revenue a year, after four quarters.'],
+      (r) => [`${r.conc.toFixed(1).replace(/\.0$/, '')}%`, 'of your revenue now comes from your biggest client. You started at 30%.'],
+      (r) => [pct(r.depAvg), 'is the average of your three numbers. You started at 20%.'],
+    ];
+    const TIER = ['This year didn’t get you there.', 'You got part of the way.', 'You did it.'];
+    let message = '', summary = '', link = '';
+
+    const end = (r: G.Result, shared: boolean) => {
+      const [f, say] = JUDGE[r.goal](r);
+      const figEl = $('[data-fig]');
+      figEl.textContent = f;
+      figEl.style.setProperty('--n', String(f.length));
+      $('[data-say]').textContent = say;
+      const who = shared ? 'They' : 'You';
+      let verdict = `${who} chose “${choices[r.goal].name}”. ${shared ? TIER[r.tier].replace(/^You /, 'They ').replace('get you', 'get them') : TIER[r.tier]}`;
+      if (r.flag === 'bigger') verdict += ` ${who} hired two people, so the firm did get bigger.`;
+      if (r.flag === 'gp-fell') verdict += ` Gross profit fell, and I marked ${shared ? 'them' : 'you'} down for it.`;
+      $('[data-verdict]').textContent = verdict;
+
+      // what they pulled, by group
+      const by: Record<string, number> = {};
+      for (const n of r.levers) by[groupOf[n]] = (by[groupOf[n]] ?? 0) + 1;
+      const parts = leverGroups.map((gr) => `${count(by[gr.name] ?? 0)} from ${gr.name}`);
+      const marketing = r.levers.filter((n) => n === 6).length;
+      let pattern = `${who} pulled ${r.levers.map((n) => names[n]).join(', then ')}: ${parts.join(', ')}.`;
+      if (!by[leverGroups[0].name]) pattern += ` ${who} never touched the three levers that work with people who already know the firm.`;
+      else if (marketing >= 2) pattern += ` Marketing is one of ten, and this year you waited longest for it.`;
+      if (r.hoursLeft < 0) pattern += ` ${who} spent ${-r.hoursLeft} more hours than ${shared ? 'they' : 'you'} had, and your delivery team paid for them.`;
+      $('[data-pattern]').textContent = pattern;
+
+      // the bridge: a row of squares for each line
+      const startRev = G.START_REV * 4;
+      const biggest = Math.max(...r.bridge.map((b) => Math.abs(b.v)), r.onWay, 1);
+      const unit = biggest > 2400 ? 100 : 50;
+      const cells = (v: number) => Math.max(1, Math.round(Math.abs(v) / unit));
+      $('[data-b-start]').textContent = `Last year: ${fig(startRev)}`;
+      const rows = [...r.bridge].sort((a, b) => (a.n === 0 ? 1 : b.n === 0 ? -1 : a.n - b.n));
+      $('[data-bridge]').innerHTML = rows.map((b, i) => {
+        const label = b.n === 0 ? 'Clients who left or bought less' : names[b.n];
+        const kind = b.v < 0 ? 'empty' : 'ink';
+        return `<div class="rowm"><p class="row-cap">${label}: ${signed(b.v)}</p><div class="marks step" role="img" aria-label="${label}: ${cells(b.v)} ${cells(b.v) === 1 ? 'square' : 'squares'}, ${b.v < 0 ? 'revenue that left' : 'revenue added'}.">${squares([[kind, cells(b.v)]], i + 2)}</div></div>`;
+      }).join('');
+      $('[data-b-end]').textContent = `This year, at the pace of quarter four: ${fig(r.rev)}`;
+      const way = $('[data-b-way]');
+      way.hidden = r.onWay < unit / 2;
+      if (!way.hidden) {
+        $('[data-b-way-cap]').textContent = `Still on its way from levers ${shared ? 'they' : 'you'} pulled late: ${signed(r.onWay)}`;
+        const m = $('[data-b-way-marks]');
+        m.innerHTML = squares([['gap', cells(r.onWay)]], 17);
+        m.setAttribute('aria-label', `${cells(r.onWay)} yellow squares: revenue that arrives next year.`);
+      }
+      $('[data-b-unit]').textContent = `One square is ${fig(unit)} a year`;
+
+      // gross profit, hours and cash
+      const startGp = G.START_GP * 4;
+      $('[data-gp]').textContent = `${fig(startGp)} to ${fig(r.gp)} a year`;
+      const hoursUsed = G.START.hours - r.hoursLeft;
+      $('[data-spent]').textContent = `${who} spent ${r.cashSpent ? fig(r.cashSpent) : 'none'} of the ${fig(G.START.cash)} in cash and ${hoursUsed} of ${shared ? 'their' : 'your'} ${G.START.hours} hours.` + (r.hired ? ` ${who} also hired two people.` : '');
+
+      // the three numbers, as ten strokes each
+      (['start', 'close', 'call'] as const).forEach((k, i) => {
+        const v = r.dep[k], was = G.START.dep[k];
+        $(`[data-dep-n="${i}"]`).textContent = v === was ? `${pct(v)}, as before` : `${pct(was)} to ${pct(v)}`;
+        const on = Math.min(10, Math.floor(v / 10 + 0.5));
+        const svg = $(`[data-dep="${i}"]`);
+        [...svg.querySelectorAll('path')].forEach((p, j) => p.classList.toggle('on', j < on));
+        svg.setAttribute('aria-label', `${on} of ten strokes in ink for someone else in the firm, ${10 - on} in grey for the owner.`);
+      });
+
+      // the biggest client, in twentieths
+      const tw = Math.min(20, Math.max(1, Math.round(r.conc / 5)));
+      $('[data-conc]').textContent = `30% of revenue to ${r.conc.toFixed(1).replace(/\.0$/, '')}%`;
+      const cm = $('[data-conc-marks]');
+      cm.innerHTML = squares([['ink', tw], ['empty', 20 - tw]], 9);
+      cm.setAttribute('aria-label', `${tw} of 20 squares in ink: the biggest client’s share of revenue.`);
+
+      // what goes out when the owner shares or copies
+      link = `${location.origin}${location.pathname}#r=${r.code}`;
+      const did = ['didn’t get there', 'got part of the way', 'did it'][r.tier];
+      const claim = [
+        `${r.gpGain >= 0 ? 'added' : 'lost'} ${fig(r.gpGain)} of gross profit a year`,
+        `${r.revGain >= 0 ? 'added' : 'lost'} ${fig(r.revGain)} of revenue a year`,
+        `took my biggest client from 30% of revenue to ${r.conc.toFixed(1).replace(/\.0$/, '')}%`,
+        `took my three owner-dependence numbers from an average of 20% to ${pct(r.depAvg)}`,
+      ][r.goal];
+      message = `I ran Tarrow & Finch, a made-up B2B firm, for four quarters with one growth lever a quarter. I chose “${choices[r.goal].name}” and ${claim}. Can you beat it?`;
+      summary = [
+        'Pull one lever: Tarrow & Finch (a made-up firm) after four quarters',
+        `I chose “${choices[r.goal].name}” and ${did}.`,
+        `Levers: ${r.levers.map((n) => names[n]).join(', ')}`,
+        `Revenue: ${fig(startRev)} to ${fig(r.rev)} a year`,
+        `Gross profit: ${fig(startGp)} to ${fig(r.gp)} a year`,
+        `Biggest client: 30% to ${r.conc.toFixed(1).replace(/\.0$/, '')}% of revenue`,
+        `Someone else starts, closes, takes the first call: ${pct(r.dep.start)}, ${pct(r.dep.close)}, ${pct(r.dep.call)}`,
+        link,
+      ].join('\n');
+
+      $('[data-end-h]').textContent = shared ? 'A year at Tarrow & Finch' : 'Tarrow & Finch after four quarters';
+      $('[data-shared]').hidden = !shared;
+      for (const el of $$('[data-own]')) el.hidden = shared;
+      $('[data-theirs]').hidden = !shared;
+      $('[data-done]').textContent = '';
+      show('end', !shared);
+    };
+
+    const reset = () => {
+      g = null;
+      for (const r of radios) r.checked = false;
+      startBtn.disabled = true;
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+      show('setup');
+    };
+    $('[data-again]').addEventListener('click', reset);
+    $('[data-again-shared]').addEventListener('click', reset);
+
+    const done = $('[data-done]');
+    const copy = async (text: string, ok: string) => {
+      try { await navigator.clipboard.writeText(text); done.textContent = ok; }
+      catch { done.textContent = text; }
+    };
+    $('[data-copy]').addEventListener('click', () => copy(summary, 'Copied. Paste it wherever you like.'));
+    // the phone's share sheet where there is one, a copied link where there isn't; it goes only where the owner sends it
+    $('[data-share]').addEventListener('click', async () => {
+      track('share');
+      if (navigator.share) {
+        try { await navigator.share({ text: message, url: link }); return; }
+        catch (e) { if ((e as Error).name === 'AbortError') return; }
+      }
+      copy(`${message} ${link}`, 'Copied, with a link to your result. Paste it into a message to another owner.');
+    });
+
+    // a link with a result in it opens on that result
+    const fromHash = () => {
+      const m = /^#r=([0-9a-x]{7})$/.exec(location.hash);
+      const played = m ? G.replay(m[1]) : null;
+      const r = played ? G.result(played) : null;
+      if (r) end(r, true);
+      return !!r;
+    };
+    window.addEventListener('hashchange', () => { if (!fromHash() && !g) show('setup', false); });
+    fromHash();
+  }
+</script>

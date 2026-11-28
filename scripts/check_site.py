@@ -619,6 +619,124 @@ def check_tools(b, base):
     record("tools", "llms.txt lists /tools and the five tools", all(f"https://muscatazzopardi.com/tools/{s}" in live for s in ("", "money-on-the-table/", "price-rise-and-discount/", "owner-dependence/", "client-concentration/", "quotes-gone-quiet/")))
 
 
+def check_game(b, base):
+    """/tools/pull-one-lever: a whole year by keyboard, tool_use, the year's page, the link that carries a result, no-JS and reduced motion."""
+    url = base + "/tools/pull-one-lever"
+    def events(pg, name="tool_use"):
+        return pg.evaluate("(n) => (window.dataLayer || []).filter(e => e && e.event === n).map(e => e.step || e.cta_location)", name)
+    def text(pg, sel):
+        return norm(pg.evaluate("(s) => { const e = document.querySelector(s); return e && !e.closest('[hidden]') ? e.innerText : ''; }", sel))
+    def filled(pg):
+        return pg.evaluate("[...document.querySelectorAll('main .btn')].filter(e => e.getBoundingClientRect().width > 0).length")
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, permissions=["clipboard-read", "clipboard-write"])
+    pg = ctx.new_page(); pg.goto(url); pg.wait_for_timeout(300)
+    st = pg.evaluate("""() => ({ start: document.querySelector('[data-start]').disabled, goals: document.querySelectorAll('input[name="pol-goal"]').length,
+        play: document.querySelector('[data-screen="play"]').hidden, end: document.querySelector('[data-screen="end"]').hidden })""")
+    record("game", "the game opens on the firm and the four choices, with Start off until one is chosen and nothing sent", st == {"start": True, "goals": 4, "play": True, "end": True} and events(pg) == [] and "made-up firm" in text(pg, "main"), str(st))
+    # the whole year by keyboard: a choice, then for each quarter open the first lever, pull it, answer the event, go on
+    pg.focus('input[name="pol-goal"]'); pg.keyboard.press("ArrowDown"); pg.keyboard.press("Tab"); pg.keyboard.press("Enter"); pg.wait_for_timeout(150)
+    record("game", "a choice and Start by keyboard open quarter 1 with ten levers and no filled button until one is open", text(pg, "[data-qn]") == "Quarter 1 of 4" and pg.evaluate("document.querySelectorAll('[data-lever]').length") == 10 and filled(pg) == 0 and events(pg) == ["start"] and text(pg, "[data-goal]") == "A bigger firm", text(pg, "[data-qn]") + str(events(pg)))
+    record("game", "focus moves to the quarter's heading", pg.evaluate("document.activeElement === document.querySelector('[data-qn]')"))
+    seen_events, one_button = [], True
+    for q in range(1, 5):
+        pg.keyboard.press("Tab"); pg.keyboard.press("Enter"); pg.wait_for_timeout(80)   # open the first lever
+        one_button = one_button and filled(pg) == 1
+        pg.keyboard.press("Tab"); pg.keyboard.press("Enter"); pg.wait_for_timeout(80)   # pull it
+        seen_events.append(pg.evaluate("(document.querySelector('[data-event]:not([hidden])') || {dataset: {}}).dataset.event"))
+        one_button = one_button and filled(pg) == 0
+        pg.keyboard.press("Tab"); pg.keyboard.press("Enter"); pg.wait_for_timeout(80)   # the first answer
+        if q == 1:
+            record("game", "after the lever and the event the quarter says what happened", text(pg, "[data-report-h]") == "What happened in quarter 1" and "You pulled Account growth." in text(pg, "[data-said]") and "gross profit is running at" in text(pg, "[data-said]"), text(pg, "[data-said]")[:120])
+        one_button = one_button and filled(pg) == 1
+        pg.keyboard.press("Tab"); pg.keyboard.press("Enter"); pg.wait_for_timeout(120)  # go on
+    record("game", "the four events are the four cross-cutters, one a quarter", sorted(seen_events) == ["delivery", "position", "retention", "selling"], str(seen_events))
+    record("game", "never more than one filled button on a screen of the game", one_button)
+    record("game", "tool_use is sent for start, each quarter and complete, once each and in order", events(pg) == ["start", "quarter-1", "quarter-2", "quarter-3", "quarter-4", "complete"], str(events(pg)))
+    st = pg.evaluate("""() => { const e = document.querySelector('[data-screen="end"]'); return { shown: !e.hidden, fig: e.querySelector('[data-fig]').innerText.trim(), rows: e.querySelectorAll('[data-bridge] .rowm').length,
+        strokes: e.querySelectorAll('.strokes path').length, conc: e.querySelectorAll('[data-conc-marks] .sq').length, h3: [...e.querySelectorAll('h3')].map(h => h.innerText.trim()),
+        small: [...document.querySelectorAll('main button, main a.txtlink, main a.btn')].filter(x => x.offsetParent && x.getBoundingClientRect().height < 44).length }; }""")
+    record("game", "the year shows the figure, the bridge, gross profit, the three numbers as thirty strokes and the biggest client as twenty squares", st["shown"] and bool(re.match(r"^[+−]", st["fig"])) and st["rows"] >= 1 and st["strokes"] == 30 and st["conc"] == 20 and st["h3"] == ["The revenue bridge", "Gross profit", "How much the firm depends on you", "Your biggest client"] and st["small"] == 0, str(st))
+    verdict = text(pg, "[data-verdict]")
+    record("game", "the verdict is against the choice the owner made", verdict.startswith('You chose "A bigger firm".') and "Account growth, then Account growth" in text(pg, "[data-pattern]"), verdict)
+    main_text = norm(pg.evaluate("document.querySelector('main').innerText"))
+    record("game", "the page says it is a game with invented numbers, and shows no score and no currency sign", "It's a game." in main_text and "I made up every number." in main_text and not re.search(r"\bscore|[€$£]", main_text, re.I))
+    # copy and challenge: the result goes to the clipboard, with a link that carries it
+    pg.click("[data-copy]"); pg.wait_for_timeout(150)
+    clip = pg.evaluate("navigator.clipboard.readText()")
+    record("game", "Copy my result puts the year and its link on the clipboard", clip.startswith("Pull one lever: Tarrow & Finch") and "Levers: Account growth" in clip and "#r=1" in clip and text(pg, "[data-done]").startswith("Copied."), clip[:80])
+    pg.evaluate("navigator.share = undefined"); pg.click("[data-share]"); pg.wait_for_timeout(150)
+    clip = pg.evaluate("navigator.clipboard.readText()")
+    m = re.search(r"(/tools/pull-one-lever/?#r=[0-9a-x]{7})$", clip)
+    record("game", "Challenge another owner copies a message that ends with the link", bool(m) and "Can you beat it?" in clip and "made-up" in clip and events(pg)[-1] == "share", clip[-70:])
+    fig = st["fig"]
+    # the link opens on the same year, told about someone else, and counts nothing
+    pg2 = ctx.new_page(); pg2.goto(base + (m.group(1) if m else "/tools/pull-one-lever#r=x")); pg2.wait_for_timeout(300)
+    st2 = pg2.evaluate("""() => { const e = document.querySelector('[data-screen="end"]'); return [!e.hidden, e.querySelector('[data-fig]').innerText.trim(), document.querySelector('[data-screen="setup"]').hidden,
+        [...document.querySelectorAll('[data-own]')].every(x => x.hidden), !document.querySelector('[data-theirs]').hidden]; }""")
+    record("game", "a link with a result opens on that year, with Play it yourself in place of the owner's own buttons", st2 == [True, fig, True, True, True] and text(pg2, "[data-verdict]").startswith('They chose "A bigger firm".') and "Another owner sent you" in text(pg2, "[data-shared]") and events(pg2) == [] and filled(pg2) == 1, str(st2) + text(pg2, "[data-verdict]"))
+    pg2.click("[data-again-shared]"); pg2.wait_for_timeout(150)
+    record("game", "Play it yourself goes back to the choice and clears the link", pg2.evaluate("[!document.querySelector('[data-screen=\"setup\"]').hidden, location.hash, document.querySelector('[data-start]').disabled]") == [True, "", True])
+    pg2.goto(base + "/tools/pull-one-lever#r=9zzzzzz"); pg2.wait_for_timeout(250)
+    record("game", "a link that is no game opens on the choice", pg2.evaluate("[!document.querySelector('[data-screen=\"setup\"]').hidden, document.querySelector('[data-screen=\"end\"]').hidden]") == [True, True])
+    pg2.close()
+    pg.click("[data-again]"); pg.wait_for_timeout(150)
+    record("game", "Play again goes back to the choice", pg.evaluate("[!document.querySelector('[data-screen=\"setup\"]').hidden, document.querySelector('[data-start]').disabled]") == [True, True])
+    # the page's own furniture
+    st = pg.evaluate("""() => { const m = document.querySelector('main'); return { h2: [...m.querySelectorAll('h2')].map(h => h.innerText.trim()).pop(), links: m.querySelectorAll('a[href="/work-with-me"]').length, levers: m.querySelectorAll('.cant a[href="/growth-levers"]').length,
+        forms: m.querySelectorAll('form, input[type=email]').length, ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => { try { return JSON.parse(s.textContent)['@type']; } catch (e) { return 'bad'; } }) }; }""")
+    record("game", "the page ends with one link to /work-with-me and one to the Growth Levers page, has no form, and carries the Person and a WebApplication", norm(st["h2"]) == "What these numbers can't see" and st["links"] == 1 and st["levers"] == 1 and st["forms"] == 0 and st["ld"] == ["Person", "WebApplication"], str(st))
+    pg.evaluate("() => { window.dataLayer.length = 0; document.addEventListener('click', (e) => e.preventDefault()); }")
+    pg.click('main a[href="/work-with-me"]'); pg.wait_for_timeout(100)
+    record("game", "the link pushes cta_click with its location", events(pg, "cta_click") == ["tool-pull-one-lever"], str(events(pg, "cta_click")))
+    ctx.close()
+    # a lever the cash doesn't allow can't be pulled: New markets twice leaves 140,000, and a third costs 180,000
+    ctx = b.new_context(viewport={"width": 1440, "height": 900})
+    pg = ctx.new_page(); pg.goto(url); pg.wait_for_timeout(250)
+    pg.locator('input[name="pol-goal"]').first.check(force=True); pg.click("[data-start]")
+    for q in range(2):
+        pg.click('[data-lever="10"] .lv-b'); pg.click('[data-pull="10"]')
+        pg.locator("[data-event]:not([hidden]) [data-option]:not([disabled])").last.click(); pg.click("[data-next]"); pg.wait_for_timeout(80)
+    pg.click('[data-lever="10"] .lv-b'); pg.wait_for_timeout(80)
+    record("game", "a lever the cash doesn't cover says so and can't be pulled", pg.evaluate("document.querySelector('[data-pull=\"10\"]').disabled") and "this lever costs 180,000" in text(pg, '[data-lever="10"] [data-warn]'), text(pg, '[data-lever="10"] [data-warn]'))
+    pg.focus('[data-lever="1"] .lv-b'); pg.keyboard.press("ArrowDown")
+    record("game", "the arrow keys walk the list of levers", pg.evaluate("document.activeElement.closest('[data-lever]').dataset.lever") == "2")
+    ctx.close()
+    # no JS: the game is hidden, and the page describes it and links to the tools
+    ctx = b.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844})
+    pg = ctx.new_page(); pg.goto(url)
+    st = pg.evaluate("[getComputedStyle(document.querySelector('.tool .app')).display, (document.querySelector('.tool .nojs') || {innerText: ''}).innerText, !!document.querySelector('.tool .nojs a[href=\"/tools\"]')]")
+    record("game", "with JavaScript off the game is hidden and the page describes it, with a link to the tools", st[0] == "none" and "JavaScript" in st[1] and "four quarters" in st[1] and st[2], st[0] + " " + st[1][:60])
+    ctx.close()
+    # reduced motion: a new screen is there at once
+    ctx = b.new_context(reduced_motion="reduce", viewport={"width": 390, "height": 844})
+    pg = ctx.new_page(); pg.goto(url); pg.wait_for_timeout(250)
+    pg.locator('input[name="pol-goal"]').first.check(force=True); pg.click("[data-start]")
+    st = pg.evaluate("[document.getAnimations().filter(a => a.playState === 'running').length, getComputedStyle(document.querySelector('[data-screen=\"play\"]')).opacity]")
+    record("game", "with reduced motion a new screen is there at once", st == [0, "1"], str(st))
+    ctx.close()
+    sm = "".join(f.read_text(encoding="utf-8") for f in DIST.glob("sitemap-*.xml"))
+    live = (ROOT / "public" / "llms.txt").read_text(encoding="utf-8")
+    record("game", "the sitemap, llms.txt and the /tools index list the game", "/tools/pull-one-lever/" in sm and "https://muscatazzopardi.com/tools/pull-one-lever/" in live and 'href="/tools/pull-one-lever"' in (DIST / "tools" / "index.html").read_text(encoding="utf-8"))
+    r = subprocess.run(["node", "--input-type=module", "-e", GAME_SUMS], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    record("game", "the sums: a code plays back to the same year, a broken code plays nothing, and marketing every quarter tops no choice", r.stdout.strip() == "ok", (r.stdout + r.stderr)[:200])
+
+
+# Node reads the game's TypeScript as it is (Node 23.6 or later).
+GAME_SUMS = """
+import * as G from './src/scripts/tools/lever-game.ts';
+const a = G.result(G.replay('11834a2')), b = G.result(G.replay('11834a2'));
+let ok = a && b && a.code === '11834a2' && a.rev === b.rev && a.levers.join() === '1,8,3,4';
+ok = ok && G.replay('1183') === null && G.replay('40000a0') === null && G.replay('10000a0') === null;
+const start = G.START_REV * 4;
+ok = ok && Math.abs(a.bridge.reduce((s, x) => s + x.v, start) - a.rev) < 5;
+for (let goal = 0; goal < 4; goal++) for (let o = 0; o < G.ORDER_COUNT; o++) for (let x = 0; x < 16; x++) {
+  const g = G.replay(`${goal}6666${String.fromCharCode(97 + o)}${x.toString(16)}`);
+  if (g && G.result(g).tier === 2) ok = false;
+}
+console.log(ok ? 'ok' : 'not ok');
+"""
+
+
 def check_levers_page(b, base):
     """/growth-levers, second pass: the embedded calculator, the ten levers as details with their addresses, the asks, and the page without JavaScript."""
     pg = b.new_page(viewport={"width": 1440, "height": 900})
@@ -780,7 +898,7 @@ def main():
                         check_leverbar_short_phone(b, base)
                     except Exception as e:
                         record("leverbar", "the 375x667 lever bar checks run to the end", False, repr(e)[:200])
-                    for fn in (check_copy, check_forms, check_schema, check_consent, check_tracking, check_banner_phone, check_tools, check_levers_page):
+                    for fn in (check_copy, check_forms, check_schema, check_consent, check_tracking, check_banner_phone, check_tools, check_game, check_levers_page):
                         try:
                             fn(b, base)
                         except Exception as e:

@@ -37,18 +37,24 @@ const tools = [
     line: 'The proposals you sent in the last 18 months and never followed up: an estimate of the work sitting with buyers who already know your firm.',
     rows: [squares([['ink', 5], ['gap', 9], ['empty', 6]], 11), squares([['ink', 5], ['gap', 6], ['empty', 9]], 12)],
   },
+  {
+    href: '/tools/pull-one-lever',
+    name: 'Pull one lever',
+    line: 'A game. You run a made-up B2B firm for four quarters, pull one growth lever a quarter, and see what your choices do to its revenue, its gross profit and how much it depends on you.',
+    rows: [squares([['ink', 4]], 13), squares([['empty', 1], ['ink', 3]], 14), squares([['empty', 2], ['ink', 1], ['gap', 1]], 15)],
+  },
 ];
 ---
 
 <BaseLayout
   title="Tools for owners of B2B firms | Richard Muscat Azzopardi"
-  description="Five short calculators for owners of B2B firms: the money your clients spend with competitors, what a discount or a price rise does to gross profit, how much the firm depends on you, how much rides on your biggest clients, and what is in the quotes nobody chased."
+  description="Five short calculators for owners of B2B firms: the money your clients spend with competitors, what a discount or a price rise does to gross profit, how much the firm depends on you, how much rides on your biggest clients, and what is in the quotes nobody chased. And one game: a year of growth levers at a made-up firm."
   ogImage="/og/tools/index-v2.png"
   contained={false}
 >
   <main id="main" class="wrap">
     <PageHead title="Tools">
-      <p class="txt lead">Five sums you can do on your phone, with figures you already know. I don’t ask for your email, and your figures stay in your browser.</p>
+      <p class="txt lead">Five sums you can do on your phone, with figures you already know, and one game. I don’t ask for your email, and your figures stay in your browser.</p>
     </PageHead>
     <ol class="list">
       {tools.map((t) => (

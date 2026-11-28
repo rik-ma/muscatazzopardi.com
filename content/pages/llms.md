@@ -80,6 +80,7 @@ long-term commitments.
 - [How much does the firm depend on you?](https://muscatazzopardi.com/tools/owner-dependence/): Three numbers on sliders: the share of new revenue someone other than the owner started, the share someone else closed, and the share of the twenty largest clients whose first call goes to someone else.
 - [How much rides on your biggest clients?](https://muscatazzopardi.com/tools/client-concentration/): A concentration check. From the revenue of the three biggest clients, total revenue, gross margin and monthly overhead, an owner sees each client’s share of revenue and what losing the biggest one does to gross profit and to the months of overhead it pays.
 - [What’s in the quotes nobody chased?](https://muscatazzopardi.com/tools/quotes-gone-quiet/): An estimate. From the proposals sent in the last 18 months, the win rate, the average deal and the share nobody followed up, an owner sees how much work sits with buyers who already know the firm.
+- [Pull one lever](https://muscatazzopardi.com/tools/pull-one-lever/): A game. An owner runs a made-up B2B firm for four quarters, pulls one of the ten growth levers each quarter and answers one event a quarter, then sees the year as a revenue bridge, gross profit, the three owner-dependence numbers and the biggest client’s share. Richard invented every number.
 
 The tools ask for no email address, and an owner’s figures stay in the browser.
 
@@ -90,7 +91,7 @@ The tools ask for no email address, and an owner’s figures stay in the browser
 - Growth Levers (the ten levers, one line each): https://muscatazzopardi.com/growth-levers/
 - Writing (essays on growth and commoditization): https://muscatazzopardi.com/writing/
 - Playbooks (free guides): https://muscatazzopardi.com/playbooks/
-- Tools (five calculators for owners): https://muscatazzopardi.com/tools/
+- Tools (five calculators for owners, and one game): https://muscatazzopardi.com/tools/
 - About: https://muscatazzopardi.com/about/
 - Now: https://muscatazzopardi.com/now/
 - Contact: https://muscatazzopardi.com/contact/
