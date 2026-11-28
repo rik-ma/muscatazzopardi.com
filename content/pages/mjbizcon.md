@@ -41,7 +41,7 @@ Under the email field: I'll send you the results once, and use your email for no
 
 Button: Send my answers
 
-After a successful send: Thank you. That's everyone's answers in one place soon.
+After a successful send: Thank you. I'll publish everyone's answers after the show.
 
 Link after a successful send: See what I found when I asked AI tools about suppliers (to /cannabis)
 

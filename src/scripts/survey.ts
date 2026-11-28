@@ -13,7 +13,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface Answers { q1: string; q2: string; q3: string; email: string | null }
 
-const THANKS = 'Thank you. That’s everyone’s answers in one place soon.';
+const THANKS = 'Thank you. I’ll publish everyone’s answers after the show.';
 const SAVED = 'Saved on this phone. It’ll send when you’re back online.';
 const FAILED = 'That didn’t go through. Try again in a moment.';
 

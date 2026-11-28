@@ -490,7 +490,7 @@ def check_mjbizcon(b, base):
     done = norm(pg.inner_text("#surveyDone"))
     p0 = posts[0] if posts else {}
     record("mjbizcon", "a send posts the three codes, no email and a token, and thanks the person",
-           len(posts) == 1 and p0.get("q1") == "referrals" and p0.get("q2") == "fourplus" and p0.get("q3") == "wrong" and p0.get("email") is None and bool(p0.get("token")) and "Thank you. That's everyone's answers in one place soon." in done, str(posts))
+           len(posts) == 1 and p0.get("q1") == "referrals" and p0.get("q2") == "fourplus" and p0.get("q3") == "wrong" and p0.get("email") is None and bool(p0.get("token")) and "Thank you. I'll publish everyone's answers after the show." in done, str(posts))
     record("mjbizcon", "survey_submit reaches dataLayer with the survey name and no answers", ev == [{"event": "survey_submit", "survey": "mjbizcon-2026", "extra": []}], str(ev))
     link = pg.evaluate("document.querySelector('#surveyAi').getAttribute('href')")
     record("mjbizcon", "after a send the /cannabis text link and \"Next person\" show", link == "/cannabis" and "See what I found when I asked AI tools about suppliers" in done and "Next person" in done, done)
