@@ -64,7 +64,7 @@ const competitors = deepen[0].line.split('. ').slice(1).join('. ');
 </section>
 
 <style>
-  .money { padding-block: var(--s-12) var(--s-13); }
+  .money { padding-block: var(--s-12); }
   .head { font-size: clamp(44px, 6vw, 86px); max-width: 12em; }
   .all { align-items: center; row-gap: var(--s-10); }
   .all :global(.tbl) { align-self: end; }
@@ -77,7 +77,7 @@ const competitors = deepen[0].line.split('. ').slice(1).join('. ');
   .tag { font-family: var(--font-label); font-weight: 500; font-size: 0.9em; }
   .tag b { font-weight: 700; }
 
-  .yours { margin-top: var(--s-14); scroll-margin-top: var(--s-6); }
+  .yours { margin-top: var(--s-12); scroll-margin-top: var(--s-6); }
   .sub { font-size: clamp(34px, 4.6vw, 64px); }
   .lead { font-size: 20px; }
   .quiet { font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.4; }
@@ -114,12 +114,12 @@ const competitors = deepen[0].line.split('. ').slice(1).join('. ');
     .ask :global(.rec) { margin-top: var(--s-9); }
   }
   @media (max-width: 759px) {
-    .money { padding-block: var(--s-11) var(--s-12); }
+    .money { padding-block: var(--s-10); }
     .all { row-gap: var(--s-8); }
     .body { font-size: 20px; }
     .fig { font-size: clamp(64px, 20vw, 96px); }
     .note { font-size: 20px; }
-    .yours { margin-top: var(--s-12); }
+    .yours { margin-top: var(--s-10); }
     .calc { margin-top: var(--s-8); }
     .ask { margin-top: var(--s-11); }
   }

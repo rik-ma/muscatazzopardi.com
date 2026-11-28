@@ -118,7 +118,7 @@ levers) followed by delivery with the client's team. Core message: marketing is
 one of ten levers. Home's hero is the approved headline "Marketing is only one
 of ten ways to grow." (`src/pages/index.astro`; master `content/pages/home.md`).
 "Growth and kindness are not a trade-off" moved to About as a display
-line. No prices anywhere. Decisions log:
+line, and About is its only home. No prices anywhere. Decisions log:
 `C:/Claude/RMA/Site/offer-decisions.md`.
 
 **The growth levers:** `src/data/levers.ts` is the single source (names, one
@@ -130,15 +130,32 @@ Richard may refresh the tool, so every page that mentions the levers or the
 count is listed in the register in `offer-decisions.md`: update it when you add one.
 Never publish the method (scoring, diagnosis, choosing).
 
-**The Growth Levers page (27 Nov 2026, second pass the same day).** `/growth-levers` puts the argument, the reader's own
+**One job for each page (28 Nov 2026, after two whole-site reviews).** Home convinces, Growth Levers teaches, Work with
+me sells, About builds trust, Tools do. So: the proof stories are told in full once, on `/work-with-me#stories`
+(`offer/ProofFull.astro`); Home and Growth Levers show the compact strip (`components/ProofStrip.astro`: number, the line
+under it, the kind of proof) with a link there. "Growth and kindness are not a trade-off" is on About only. Calculators
+are on `/tools`, except money on the table, which Growth Levers embeds. The audit's three depths are on Work with me
+only. Every proof says what kind it is, in `stories.ts` (`kind`): a client's result, anonymized; Switch, his own firm;
+for "6 of 12", meetings booked at one event. Brackwell is always "a made-up firm". Sections share one rhythm: 72px
+(`--s-12`) above and below on a wide screen, 56px (`--s-10`) on a phone. Every essay links once, under its byline, to
+its matching tool (`toolFor` in `src/data/related.ts`; a `tool:` line in the frontmatter overrides the match).
+
+**The lever bar on Home** opens with Account growth selected (or the lever in the address, `/#reactivation`), shows an
+ink line under a lever on hover, and under the line offers Previous lever, Next lever and "More on <lever>", which goes
+to that lever's address on `/growth-levers`. The default selection pushes no `lever_select`.
+
+**The Growth Levers page (27 Nov 2026; one-job pass 28 Nov 2026).** `/growth-levers` puts the argument, the reader's own
 figure, the proof and the ask first, then the ten levers as a list to compare. Order: the top (headline, what an owner
 gets, name and title, one row of six squares), money on the table (six clients, "19 of 36", then the calculator from
-`/tools`, embedded as the same component, `src/components/tools/MoneyTable.astro`, and the first ask), three proof
-stories on ink from `stories.ts` (`levers/ProofStrip.astro`) and the second ask, who has to say yes (`Distance.astro`:
+`/tools`, embedded as the same component, `src/components/tools/MoneyTable.astro`, and the first ask), the compact proof
+strip on ink (`components/ProofStrip.astro`) with the second ask as a text link, who has to say yes (`Distance.astro`:
 Reach, with the names in a key under it), the ten levers (`TenLevers.astro`: one `<details>` each, with its own address such as
-`#account-growth`; closed it shows "Start with" and "Wrong lever when", open it shows the line, the parts and the
-Brackwell example; Account growth is open at the start), the four that cut across, the three numbers, how the work runs,
-what your numbers might mean, the kindness line and the close. Rules that hold the page together:
+`#account-growth`; closed it shows "Start with" and "Wrong lever when", open it shows the line, the parts, the
+Brackwell example and links to the previous lever, the next one and itself; Account growth is open at the start; on a
+wide screen a sticky index of the ten stays at the top while the list is on screen, and `levers.ts` marks the lever a
+reader is on and writes an opened lever's address into the address bar), the four that cut across (four toggles, two by
+two), the three numbers (drawn with Brackwell's figures; a reader counts their own on `/tools/owner-dependence`), how the
+work runs, what your numbers might mean and the close. Rules that hold the page together:
 - One color meaning in every drawing: ink is yours, yellow is money that isn't yours yet, grey is the owner's hand or a
   client who went quiet. Every drawing explains something; none is there to fill a column.
 - Two drawings in one hand are the page's identity, by Richard's choice (`src/components/levers/`): the Table
@@ -156,7 +173,7 @@ what your numbers might mean, the kindness line and the close. Rules that hold t
 - Asks use wording from the masters only ("See how the audit works", "Write to me about the audit", "Write to me"). No
   prices. One filled button per screen: the top, after the calculator and the close; the ask after the proof is a text link.
 - Without JavaScript every lever still opens (native `<details>`), the calculator is replaced by its paper sum
-  (`tools/MoneySum.astro`) and the sliders and toggles stay hidden. `check_site.py` runs `check_levers_page`.
+  (`tools/MoneySum.astro`) and the toggles stay hidden. `check_site.py` runs `check_levers_page` and `check_one_job`.
 
 **Nav:** Home, Work with me, Growth Levers, Tools, Writing, About, Contact. Now
 and Playbooks live in the footer, and Tools is there too.

@@ -187,6 +187,7 @@ def bar_state(pg):
         aria: live ? live.getAttribute('aria-live') : null,
         focus: document.activeElement && document.activeElement.dataset ? +document.activeElement.dataset.lever || 0 : 0,
         bg4: bg(4),
+        more: (() => { const a = bar && bar.querySelector('.lb-more'); const n = bar && bar.querySelector('.lb-nav'); return a && n && getComputedStyle(n).visibility === 'visible' ? [a.textContent.trim(), a.getAttribute('href')] : null; })(),
       };
     }""")
 
@@ -197,7 +198,22 @@ def check_leverbar(b, base):
     pg = b.new_page(viewport={"width": 1440, "height": 900})
     pg.goto(url); pg.wait_for_timeout(2400)  # let the tally draw end
     st = bar_state(pg)
-    record("leverbar", "at rest nothing is selected and the line is the prompt", st["pressed"] == [] and st["blocks"] == [] and st["live"] == PICK_LINE, str(st))
+    sent = pg.evaluate("(window.dataLayer || []).filter((e) => e.event === 'lever_select').length")
+    record("leverbar", "the page opens with Account growth selected, its block lit and its line shown, and reports no lever_select", st["pressed"] == [1] and st["blocks"] == [1] and (st["live"] or "").startswith("Account growth.") and st["more"] == ["More on Account growth", "/growth-levers#account-growth"] and sent == 0, str(st) + str(sent))
+    hov = pg.evaluate("""(async () => { const b = document.querySelector('.lb button[data-lever="6"]'); const before = getComputedStyle(b).borderBottomColor; return before; })()""")
+    pg.hover('.lb button[data-lever="6"]'); pg.wait_for_timeout(200)
+    hov2 = pg.evaluate("""(() => { const b = document.querySelector('.lb button[data-lever="6"]'); return [getComputedStyle(b).borderBottomColor, getComputedStyle(b.querySelector('.nm')).textDecorationLine]; })()""")
+    record("leverbar", "under the pointer a lever shows an ink line and an underlined name", hov != hov2[0] and hov2 == ["rgb(13, 15, 21)", "underline"], str(hov) + str(hov2))
+    pg.mouse.move(5, 5)
+    pg.click('.lb .lb-step[data-step="1"]'); pg.wait_for_timeout(200)
+    st = bar_state(pg)
+    record("leverbar", "Next lever moves from 1 to 2 and the link follows it", st["pressed"] == [2] and st["more"] == ["More on Pricing and packaging", "/growth-levers#pricing-and-packaging"], str(st))
+    pg.click('.lb .lb-step[data-step="-1"]'); pg.click('.lb .lb-step[data-step="-1"]'); pg.wait_for_timeout(200)
+    st = bar_state(pg)
+    record("leverbar", "Previous lever goes back to 1, then wraps round to 10", st["pressed"] == [10] and st["blocks"] == [10], str(st))
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    st = bar_state(pg)
+    record("leverbar", "cleared, nothing is selected, the line is the prompt and the row of links is out of sight", st["pressed"] == [] and st["blocks"] == [] and st["live"] == PICK_LINE and st["more"] is None, str(st))
     n = pg.evaluate("document.querySelectorAll('.lb button[data-lever]').length")
     groups = pg.evaluate("[...document.querySelectorAll('.lb .grp')].map(g => [g.querySelector('h2').textContent.trim(), g.querySelectorAll('button').length])")
     record("leverbar", "ten lever buttons in three groups, 3-5-2, Deepen Widen Transform", n == 10 and groups == [["Deepen", 3], ["Widen", 5], ["Transform", 2]], str(groups))
@@ -254,6 +270,7 @@ def check_leverbar(b, base):
     sw = pg.evaluate("document.documentElement.scrollWidth")
     record("leverbar", "at 390 there is no horizontal scroll", sw == 390, str(sw))
     pg.evaluate("window.scrollTo(0, document.querySelector('.lb').getBoundingClientRect().top + scrollY - 20)"); pg.wait_for_timeout(200)
+    pg.tap('.lb button[data-lever="5"]'); pg.wait_for_timeout(300)  # a lever in the same group, so the line is already under it
     y0 = pg.evaluate("scrollY"); h0 = pg.evaluate("document.documentElement.scrollHeight")
     pg.tap('.lb button[data-lever="4"]'); pg.wait_for_timeout(300)
     st = bar_state(pg)
@@ -661,7 +678,27 @@ def check_levers_page(b, base):
           proofBeforeLevers: !!(document.querySelector('main .proof').compareDocumentPosition(document.querySelector('main .ten')) & 4) }; }""")
     record("levers-page", "ten levers, each a details with its own address, Account growth open", st["n"] == 10 and st["ids"] == ["account-growth", "pricing-and-packaging"] and st["open"] == ["account-growth"], str(st))
     record("levers-page", "three proof stories come before the ten levers", st["stories"] == 3 and st["proofBeforeLevers"], str(st))
-    record("levers-page", "an ask at the top, after the calculator, after the proof and at the close", st["asks"] == ["growth-levers-top", "growth-levers-table", "growth-levers-proof", "growth-levers"], str(st["asks"]))
+    record("levers-page", "an ask at the top, after the calculator (with its link to discuss the numbers), after the proof and at the close", st["asks"] == ["growth-levers-top", "tool-money-on-the-table-discuss", "growth-levers-table", "growth-levers-proof", "growth-levers"], str(st["asks"]))
+    one = pg.evaluate("""() => { const m = document.querySelector('main'); const idx = document.querySelector('[data-lever-index]'); const wk = [...document.querySelectorAll('.cross .wk')].map(b => Math.round(b.getBoundingClientRect().top));
+        return { ranges: m.querySelectorAll('input[type=range]').length, kind: /kindness/i.test(m.innerText), depths: /About three weeks/.test(m.innerText),
+          idx: idx ? [...idx.querySelectorAll('a')].map(a => a.getAttribute('href')) : [], sticky: idx ? getComputedStyle(idx).position : '',
+          wk: [wk.length, new Set(wk).size, wk[0] === wk[1], wk[2] === wk[3]],
+          kinds: [...document.querySelectorAll('main .proof .kind')].map(k => k.textContent.trim()), full: !!document.querySelector('main .proof a[href="/work-with-me#stories"]'),
+          bodies: document.querySelectorAll('main .proof .copy, main .proof .para').length,
+          step: [...document.querySelectorAll('#pricing-and-packaging .step a')].map(a => a.getAttribute('href')) }; }""")
+    record("levers-page", "the page teaches: no sliders (they are on /tools), no kindness section (it is on About) and no list of the audit's depths (Work with me)", one["ranges"] == 0 and not one["kind"] and not one["depths"], str(one))
+    record("levers-page", "a sticky index of the ten jumps to every lever", one["sticky"] == "sticky" and len(one["idx"]) == 10 and one["idx"][:2] == ["#account-growth", "#pricing-and-packaging"], str(one["idx"]) + one["sticky"])
+    record("levers-page", "the four toggles sit two by two, so none wraps alone", one["wk"] == [4, 2, True, True], str(one["wk"]))
+    record("levers-page", "the proof is a compact strip: three numbers, each with its kind of proof, and a link to the stories in full", one["kinds"] == ["A client’s result, anonymized", "Switch, my own firm", "A client, anonymized: meetings booked at one event"] and one["full"] and one["bodies"] == 0, str(one["kinds"]))
+    record("levers-page", "an open lever ends with the previous lever, the next one and a link to itself", one["step"] == ["#account-growth", "#reactivation", "#pricing-and-packaging"], str(one["step"]))
+    pg.click("#partnerships summary"); pg.wait_for_timeout(200)
+    record("levers-page", "a lever opened by hand puts its address in the address bar", pg.evaluate("location.hash") == "#partnerships" and pg.evaluate("document.querySelector('#partnerships').open") is True, pg.evaluate("location.hash"))
+    pg.click('#partnerships .step a[data-step][href="#marketing"]'); pg.wait_for_timeout(300)
+    nx = pg.evaluate("""[document.querySelector('#partnerships').open, document.querySelector('#marketing').open, (document.querySelector('[data-lever-index] a[aria-current]') || {textContent: ''}).textContent.trim().replace(/\\s+/g, ' ')]""")
+    record("levers-page", "Next closes the lever, opens the next one and the index marks it", nx == [False, True, "6 Marketing"], str(nx))
+    pg.hover("#referrals summary"); pg.wait_for_timeout(150)
+    record("levers-page", "under the pointer a lever's name takes the yellow ground", pg.evaluate("getComputedStyle(document.querySelector('#referrals summary .nm')).backgroundColor") == YELLOW)
+    pg.mouse.move(5, 5)
     record("levers-page", "at most two photographs besides the portrait", st["imgs"] <= 2, str(st["imgs"]))
     pg.click('main .br a[href="#reactivation"]'); pg.wait_for_timeout(150)
     record("levers-page", "a link to a lever opens it", pg.evaluate("document.querySelector('#reactivation').open") is True)
@@ -687,6 +724,32 @@ def check_levers_page(b, base):
     ctx.close()
 
 
+def check_one_job(b, base):
+    """Each page has one job: the stories in full on Work with me only, kindness in full on About only, the broken drawings mended, and every essay linked to its tool once."""
+    pg = b.new_page(viewport={"width": 1440, "height": 900})
+    pg.goto(base + "/"); pg.wait_for_timeout(400)
+    st = pg.evaluate("""() => { const p = document.querySelector('main .proof'); const bar = document.querySelector('.problem .bar').getBoundingClientRect(); const h = document.querySelector('.problem h2').getBoundingClientRect();
+        return { kinds: [...p.querySelectorAll('.kind')].map(k => k.textContent.trim()).length, full: !!p.querySelector('a[href="/work-with-me#stories"]'), bodies: p.querySelectorAll('.copy, .para, .pic').length,
+          barRight: Math.round(bar.right), barLeft: Math.round(bar.left), headLeft: Math.round(h.left), vw: innerWidth }; }""")
+    record("one-job", "Home shows the compact proof strip, with a link to the stories in full", st["kinds"] == 3 and st["full"] and st["bodies"] == 0, str(st))
+    record("one-job", "Home's yellow bar ends inside the page, on the same margins as the heading", st["barLeft"] == st["headLeft"] and st["barRight"] == st["vw"] - st["headLeft"], str(st))
+    pg.goto(base + "/work-with-me"); pg.wait_for_timeout(300)
+    st = pg.evaluate("""() => { const p = document.querySelector('#stories'); return p ? [p.querySelectorAll('.st').length, p.querySelectorAll('.kind').length, p.querySelectorAll('.para').length] : null; }""")
+    record("one-job", "Work with me tells the three stories in full at #stories, each with its kind of proof", bool(st) and st[0] == 3 and st[1] == 3 and st[2] >= 7, str(st))
+    pg.goto(base + "/about"); pg.wait_for_timeout(300)
+    st = pg.evaluate("""() => { const p = document.querySelector('.path').getBoundingClientRect(); const lines = [...document.querySelectorAll('.path .ln')].map(l => Math.round(l.getBoundingClientRect().right));
+        return { belief: document.querySelector('.belief h2').innerText.replace(/\\s+/g, ' ').trim(), ticks: [...document.querySelectorAll('.path .axis .tick b')].map(t => t.textContent), right: Math.round(document.querySelector('.path .axis').getBoundingClientRect().right), lines, vw: innerWidth }; }""")
+    record("one-job", "About keeps the kindness line", st["belief"] == "Growth and kindness are not a trade-off.", st["belief"])
+    record("one-job", "About's path has a labelled axis (2016 to Today) and every line ends on it, inside the page", st["ticks"] == ["2016", "2018", "2020", "2022", "2024", "2026", "Today"] and st["right"] < st["vw"] and all(abs(x - st["right"]) <= 2 for x in st["lines"]), str(st))
+    want = {"how-much-of-your-clients-spend-goes-to-your-competitors": "/tools/money-on-the-table", "why-does-a-busy-b2b-firm-swing-between-feast-and-famine": "/tools/owner-dependence", "commodities": "/tools/price-rise-and-discount", "which-growth-lever-is-holding-back-your-b2b-firm": "/tools", "kindness": "/tools", "four-day-week": "/tools"}
+    got = {}
+    for slug in want:
+        pg.goto(f"{base}/writing/{slug}"); pg.wait_for_timeout(200)
+        got[slug] = pg.evaluate("""() => { const a = [...document.querySelectorAll('.article header .tool a')]; const first = document.querySelector('.article .body p'); return [a.length, a[0] && a[0].getAttribute('href'), !!(a[0] && first && (a[0].compareDocumentPosition(first) & 4))]; }""")
+    record("one-job", "every essay links once, before its text, to its matching tool", all(got[s] == [1, want[s], True] for s in want), str(got))
+    pg.close()
+
+
 def check_og():
     """Every built page carries absolute, versioned og:image and twitter:image tags that point at a card in dist/."""
     bad = []
@@ -709,6 +772,7 @@ def check_leverbar_short_phone(b, base):
     """375x667: tapping any lever shows its line in view without the reader scrolling. (The line sits under the tapped lever's group.)"""
     ctx = b.new_context(viewport={"width": 375, "height": 667}, has_touch=True, is_mobile=True)
     pg = ctx.new_page(); pg.goto(base + "/"); pg.wait_for_timeout(2400)
+    pg.tap('.lb button[data-lever="1"]'); pg.wait_for_timeout(150)  # clear the default (Account growth), so every tap below selects
     for n in (1, 2, 4, 8, 10):
         sel = f'.lb button[data-lever="{n}"]'
         pg.evaluate("(sel) => document.querySelector(sel).scrollIntoView({block: 'center'})", sel); pg.wait_for_timeout(150)
@@ -811,7 +875,7 @@ def main():
                         check_leverbar_short_phone(b, base)
                     except Exception as e:
                         record("leverbar", "the 375x667 lever bar checks run to the end", False, repr(e)[:200])
-                    for fn in (check_copy, check_forms, check_schema, check_consent, check_tracking, check_banner_phone, check_tools, check_levers_page):
+                    for fn in (check_copy, check_forms, check_schema, check_consent, check_tracking, check_banner_phone, check_tools, check_levers_page, check_one_job):
                         try:
                             fn(b, base)
                         except Exception as e:
