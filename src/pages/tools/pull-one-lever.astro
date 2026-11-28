@@ -854,7 +854,7 @@ const depLabels = ['Someone other than you starts the conversation', 'Someone ot
       // what they pulled, by group
       const by: Record<string, number> = {};
       for (const n of r.levers) by[groupOf[n]] = (by[groupOf[n]] ?? 0) + 1;
-      const parts = leverGroups.map((gr) => `${count(by[gr.name] ?? 0)} from ${gr.name}`);
+      const parts = leverGroups.map((gr) => `${(by[gr.name] ?? 0) ? count(by[gr.name]) : "none"} from ${gr.name}`);
       const marketing = r.levers.filter((n) => n === 6).length;
       let pattern = `${who} pulled ${r.levers.map((n) => names[n]).join(', then ')}: ${parts.join(', ')}.`;
       if (!by[leverGroups[0].name]) pattern += ` ${who} never touched the three levers that work with people who already know the firm.`;
