@@ -37,7 +37,7 @@ Question 3: Have you asked ChatGPT or another AI tool about your own company?
 
 Email field label: Your email, if you'd like the results (optional)
 
-Under the email field: I'll send you the results once, and use your email for nothing else.
+Under the email field: I'll send you the results and add you to my newsletter, and I may write to you myself. You can unsubscribe any time.
 
 Button: Send my answers
 

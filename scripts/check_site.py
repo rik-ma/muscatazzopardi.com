@@ -437,7 +437,7 @@ def check_mjbizcon(b, base):
     record("mjbizcon", "/mjbizcon is the bare layout (wordmark only: no nav, no newsletter)", pg.evaluate("!document.querySelector('#primaryNav') && !document.querySelector('#newsletter-form')"))
     text = norm(pg.evaluate("document.body.innerText"))
     for need in ("Three questions for suppliers at MJBizCon.", "Tap an answer to each. It takes about twenty seconds. After the show I'll publish what everyone said, with no names attached.",
-                 "Your email, if you'd like the results (optional)", "I'll send you the results once, and use your email for nothing else.", "Send my answers"):
+                 "Your email, if you'd like the results (optional)", "I'll send you the results and add you to my newsletter, and I may write to you myself. You can unsubscribe any time.", "Send my answers"):
         record("mjbizcon", f"/mjbizcon shows \"{need[:48]}\"", norm(need) in text, need)
     got = pg.evaluate("""() => [...document.querySelectorAll('#surveyForm fieldset')].map((f) => [f.querySelector('legend').textContent.trim(), [...f.querySelectorAll('label.choice span')].map((s) => s.textContent.trim())])""")
     want = [[norm(q), [norm(a) for a in answers]] for q, answers in SURVEY_Q]
