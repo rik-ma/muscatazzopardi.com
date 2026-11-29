@@ -1333,8 +1333,8 @@ def check_resources(b, base):
     """Playbooks became Resources: the redirects, the index with its two groups, three research pages with their In short, date, sample, method, drawings and Dataset, and no link left to /playbooks."""
     red = (ROOT / "public" / "_redirects").read_text(encoding="utf-8") if (ROOT / "public" / "_redirects").exists() else ""
     rules = [ln.split() for ln in red.splitlines() if ln.strip() and not ln.startswith("#")]
-    record("resources", "public/_redirects sends /playbooks and /playbooks/:slug to /resources with a 301",
-           ["/playbooks", "/resources", "301"] in rules and ["/playbooks/:slug", "/resources/:slug", "301"] in rules, red)
+    record("resources", "public/_redirects sends /playbooks and /playbooks/* to /resources/:splat with a 301",
+           ["/playbooks", "/resources", "301"] in rules and ["/playbooks/*", "/resources/:splat", "301"] in rules, red)
     stale = [f.relative_to(DIST).as_posix() for f in DIST.rglob("*.html") if re.search(r'href="/playbooks', f.read_text(encoding="utf-8"))]
     stale += [f.relative_to(ROOT).as_posix() for d in ("src", "content") for f in (ROOT / d).rglob("*") if f.is_file() and f.suffix in (".astro", ".ts", ".md") and re.search(r"\]\(/playbooks|href=\"/playbooks|href: '/playbooks", f.read_text(encoding="utf-8"))]
     record("resources", "no link to /playbooks is left in dist, src or content", not stale, str(stale[:5]))
