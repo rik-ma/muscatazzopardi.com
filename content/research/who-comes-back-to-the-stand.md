@@ -58,7 +58,7 @@ New names made up 34% to 45% of each year's list across the five year-pairs abov
 
 **How you can check it.** The organizers' directories are public. Copy two years of a list, normalize the names the way I describe and match them.
 
-**The hand check.** A reader checked all 37 fuzzy matches and 30 exact matches whose spellings differ, 67 in all. Four pairs looked doubtful, and no rate moves by a point if they are wrong. A near-miss check on unmatched names found a few true matches my rules miss, and those pull the return rates down by about 0.2 points.
+**The match check.** An AI assistant checked all 37 fuzzy matches and 30 exact matches whose spellings differ, 67 in all. Four pairs looked doubtful, and no rate moves by a point if they are wrong. A near-miss check on unmatched names found a few true matches my rules miss, and those pull the return rates down by about 0.2 points.
 
 **Caveats.**
 

@@ -38,7 +38,7 @@ On 28 November 2026 I collected the homepage of 300 B2B firms and read each one'
 
 **Tagging.** An AI model (DeepSeek V4.1 Flash) read each firm's headline, subhead and top text and answered five questions: is it a B2B firm, what does the headline claim, is there a number or proof near the top, does the headline name who the firm serves, and which stock phrases appear.
 
-**A second reader.** I did not do the hand check myself. A second reader tagged 30 firms drawn at random before looking at the model's tags. Agreement was 87% on the number question, 87% on the customer question and 67% on the claim type. The claim types blur at the edges, so I give round figures for them and don't rank two types that fall within a few points of each other.
+**A second check.** I didn't do the check myself. A separate AI assistant, working apart from the tagging model, tagged 30 firms drawn at random before seeing the model's tags. Agreement was 87% on the number question, 87% on the customer question and 67% on the claim type. The claim types blur at the edges, so I give round figures for them and don't rank two types that fall within a few points of each other.
 
 **What the headline claims** (share of the 300, model tags)
 
@@ -63,7 +63,7 @@ A number or proof near the top appeared on 127 of 300 homepages (42.3%), and 19 
 - Google ranking picked the sample, and it favors firms with a findable website. I learn nothing about firms that win work by referral and have a weak site.
 - I could not verify who owns these firms, so I make no claim about it. I did not filter by size. In a check of 40 firms, 10 sat clearly inside 40 to 250 staff and 17 overlapped that range, so the sample leans small.
 - Ten US and ten UK mid-size cities, and the UK firms are in England and Wales. Each trade has about 43 firms, so I don't read anything into one trade alone.
-- One reader checked 30 firms, and one model judged the swap test with no second opinion.
+- One AI assistant checked 30 firms, and one model judged the swap test with no second opinion.
 - When a firm builds its headline with JavaScript, my script reads a weaker headline. I dropped pages where I could only get the page title.
 - Homepages change, and I fetched each one once, on 28 November 2026.
 - I did not test why firms write the way they do.
