@@ -47,14 +47,18 @@
 /* the plain controls a tool offers under its result, and the note over the example it opens on */
 .kit .more { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; font-family: var(--font-label); font-weight: 500; font-size: 17px; line-height: 1.2; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
 .kit .more:hover { text-decoration-thickness: 4px; }
-.kit .eg { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-6); margin-bottom: var(--s-8); font-family: var(--font-label); font-weight: 500; font-size: 18px; line-height: 1.35; }
+.kit .eg { margin-bottom: var(--s-8); }
+.kit .eg p { font-family: var(--font-label); font-weight: 500; font-size: 18px; line-height: 1.45; margin-bottom: var(--s-4); max-width: 62ch; }
+.kit .binvite { margin-top: var(--s-7); max-width: 36em; }
+.kit .binvite[hidden] { display: none; }
+.kit .bask { font-family: var(--font-label); font-weight: 500; font-size: 18px; line-height: 1.45; margin-bottom: var(--s-4); max-width: 62ch; }
 .kit .eg b { font-weight: 700; background: var(--accent); padding: 2px 6px; margin-right: var(--s-1); }
 .kit .eg[hidden], .kit .acts[hidden], .kit .more[hidden] { display: none; }
 .kit .acts { margin-top: var(--s-6); display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-7); }
 .kit .acts .more:first-child { font-weight: 700; }
 .kit .copied { flex-basis: 100%; font-family: var(--font-label); font-weight: 600; font-size: 17px; line-height: 1.35; white-space: pre-line; }
 .kit .copied:empty { display: none; }
-@media (max-width: 759px) { .kit .eg { font-size: 17px; margin-bottom: var(--s-7); } }
+@media (max-width: 759px) { .kit .eg { margin-bottom: var(--s-7); } .kit .eg p, .kit .bask { font-size: 17px; } }
 @media (max-width: 359px) { .kit .more { font-size: 14px; } }
 
 /* the opt-in benchmark (Actions.astro with `benchmark`, src/scripts/tools/benchmark.ts): an inline panel with no box; one filled button inside it */

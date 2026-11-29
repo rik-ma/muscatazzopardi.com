@@ -3,8 +3,8 @@
 // owner's clipboard and the link carries the tool's name only, never a figure (src/pages/contact.astro reads `from`
 // and starts the message with one line). Shown once a tool has a result (src/scripts/tools/marks.ts, `summary`).
 //
-// Two tools (owner dependence, quotes gone quiet) add a third text link, "Add my result to the benchmark" (the `benchmark`
-// prop; src/scripts/tools/benchmark.ts). It opens an inline panel that lists exactly what goes out, with one filled
+// Two tools (owner dependence, quotes gone quiet) add an invitation under the actions with an outline button, "Add my
+// result to the benchmark" (the `benchmark` prop; src/scripts/tools/benchmark.ts). It opens an inline panel that lists exactly what goes out, with one filled
 // button, "Send it", which exists on screen only while the panel is open. That is the one place a tool sends anything.
 import Button from '../Button.astro';
 interface Props { slug: string; benchmark?: boolean }
@@ -15,22 +15,28 @@ const revenue = [['lt5', 'Under 5 million'], ['5-10', '5 to 10 million'], ['10-2
 <p class="acts" data-acts hidden>
   <button type="button" class="more" data-copy>Copy a summary</button>
   <a class="more" href={`/contact?from=${slug}`} data-cta-location={`tool-${slug}-discuss`}>Discuss these numbers</a>
-  {benchmark && <button type="button" class="more" data-bench-open aria-expanded="false" aria-controls={`bench-${slug}`} hidden>Add my result to the benchmark</button>}
   <span class="copied" data-copied role="status"></span>
 </p>
 
 {benchmark && (
+  <div class="binvite" data-bench-invite hidden>
+    <p class="bask">How do you compare with other owners? Add your result to the benchmark, without your name. Once 50 owners have added theirs, this tool shows you how you compare with them.</p>
+    <Button type="button" size="sm" variant="alt" data-bench-open aria-expanded="false" aria-controls={`bench-${slug}`}>Add my result to the benchmark</Button>
+  </div>
+)}
+
+{benchmark && (
   <div class="bench" id={`bench-${slug}`} data-bench hidden>
     <div data-bench-ask>
-      <p class="bhead">I receive these lines and nothing else.</p>
+      <p class="bhead">Here’s exactly what I’d receive.</p>
       <p class="bwhat" data-bench-what></p>
       <div class="field">
-        <label for={`bench-rev-${slug}`}>Your firm’s revenue, if you want to say</label>
+        <label for={`bench-rev-${slug}`}>Your firm’s revenue, so I can compare you with firms your size (optional)</label>
         <select id={`bench-rev-${slug}`} data-bench-rev>
           {revenue.map(([v, t]) => <option value={v} selected={v === 'na'}>{t}</option>)}
         </select>
       </div>
-      <p class="bsmall">I keep these bands, not your figures, and show them back once 50 owners have added theirs.</p>
+      <p class="bsmall">Before anything leaves this page, I round your figures into bands, so I never see your exact numbers, your name or your firm. Every owner’s bands go into one pool. Once 50 owners have added theirs, you’ll see how you compare with them here, and I’ll publish the overall picture on the site.</p>
       <div class="bact"><Button type="button" size="sm" data-bench-send>Send it</Button></div>
       <p class="bstatus" data-bench-status role="status" aria-live="polite"></p>
       <div class="cf-check" data-bench-cf></div>

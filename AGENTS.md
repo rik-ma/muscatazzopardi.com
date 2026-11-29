@@ -233,7 +233,7 @@ weighs anything; every tool ends with what the numbers can't see and a text link
 (`data-cta-location="tool-<slug>"`); no filled button. Each pushes `tool_use` `{tool, step}` (`start`, `complete`, and `share` on money on the table) from
 `src/scripts/tools/marks.ts`, which also draws the squares in the tally's hand. The tools are in the main nav (after Growth
 Levers, since 28 Nov 2026), the footer, the sitemap and llms.txt. Every tool opens on a worked example for a made-up firm
-with about 18 million in revenue (`tools/Example.astro`: the label "An example." and "Clear and use my numbers"); the
+with about 18 million in revenue (`tools/Example.astro`: the label "A worked example.", a sentence on what the reader is looking at and that nothing typed leaves the page, and an outline button, "Clear and use my numbers"; outline buttons are `<Button variant="alt">`, an ink line on paper, which the one-filled-button check does not count, by Richard's call on 29 Nov 2026 that the next step should look like a button); the
 example reports no `tool_use` until the owner types. Under every result `tools/Actions.astro` offers "Copy a summary"
 (plain text to the clipboard, `tool_use` step `copy`) and "Discuss these numbers", a link to `/contact?from=<slug>`;
 `contact.astro` then starts the message with one line that names the tool. The link never carries a figure. Money on the
@@ -242,8 +242,8 @@ table also keeps a running total row by row and says how it counts ("How I count
 
 **The opt-in benchmark (added 28 Nov 2026; study 3 in `C:/Claude/RMA/Site/growth/research-plan/RESEARCH-PLAN.md`).** The
 rule "nothing an owner types leaves the browser" has one exception, on `owner-dependence` and `quotes-gone-quiet` only
-(`<Actions benchmark />`): after the owner has typed their own figures (never on the example), a third text link, "Add my
-result to the benchmark", opens an inline panel with no modal. The panel lists, as plain text, exactly what goes out, and
+(`<Actions benchmark />`): after the owner has typed their own figures (never on the example), an invitation under the actions (why compare, and what
+happens at 50 owners) with an outline button, "Add my result to the benchmark", opens an inline panel with no modal. The panel lists, as plain text, exactly what goes out, and
 its one filled button, "Send it", sends it. Nothing leaves before that click. What goes: the tool slug, the result in
 bands (owner dependence: each of the three numbers, which are already tenths; quotes: the share of lost quotes nobody
 chased to the nearest 10% and the win rate to the nearest 5%), a revenue band the owner picks (`lt5`, `5-10`, `10-25`,

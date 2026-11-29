@@ -21,10 +21,11 @@ const FAILED = 'That didn’t go through. Your result stays here. Try again in a
 
 export function benchmark(app: HTMLElement, tool: string): (fields: BenchField[] | null) => void {
   const q = <T extends HTMLElement>(s: string) => app.querySelector<T>(s);
+  const invite = q('[data-bench-invite]');
   const open = q<HTMLButtonElement>('[data-bench-open]'), panel = q('[data-bench]'), ask = q('[data-bench-ask]'),
     what = q('[data-bench-what]'), rev = q<HTMLSelectElement>('[data-bench-rev]'), send = q<HTMLButtonElement>('[data-bench-send]'),
     status = q('[data-bench-status]'), thanks = q('[data-bench-thanks]'), cmp = q('[data-bench-cmp]'), cf = q('[data-bench-cf]');
-  if (!open || !panel || !ask || !what || !rev || !send || !status || !thanks || !cmp || !cf) return () => {};
+  if (!invite || !open || !panel || !ask || !what || !rev || !send || !status || !thanks || !cmp || !cf) return () => {};
 
   const check = attachTurnstile(panel, cf, 'benchmark');
   let fields: BenchField[] | null = null;
@@ -55,7 +56,7 @@ export function benchmark(app: HTMLElement, tool: string): (fields: BenchField[]
 
   const set = (f: BenchField[] | null) => {
     fields = f;
-    open.hidden = !f || sent;
+    invite.hidden = !f || sent;
     if (!f) { panel.hidden = true; cmp.hidden = true; open.setAttribute('aria-expanded', 'false'); return; }
     if (sent) { panel.hidden = false; draw(); return; }
     what.textContent = lines();
@@ -84,10 +85,12 @@ export function benchmark(app: HTMLElement, tool: string): (fields: BenchField[]
       const { n } = (await res.json()) as { n: number };
       sent = true;
       toolUse(tool, 'benchmark');
-      open.hidden = true;
+      invite.hidden = true;
       ask.hidden = true;
       status.textContent = '';
-      thanks.textContent = `Thank you. You’re one of ${n} owners in this benchmark so far.`;
+      thanks.textContent = n >= MIN_N
+        ? `Thank you. You’re one of ${n} owners in this benchmark so far.`
+        : `Thank you. You’re one of ${n} owners in this benchmark so far. Once 50 owners have added theirs, run the tool again and you’ll see how you compare.`;
       thanks.hidden = false;
       if (n >= MIN_N) {
         try {

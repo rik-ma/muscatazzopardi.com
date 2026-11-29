@@ -2,8 +2,12 @@
 // The note over the worked example a tool opens on, and the way out of it. Every tool starts with a made-up firm's
 // figures, so the result is on the page before an owner types; "Clear and use my numbers" empties the tool
 // (src/scripts/tools/marks.ts, `onClear`). Copy masters: content/pages/tools/<slug>.md, "The example".
+import Button from '../Button.astro';
 interface Props { text: string }
 const { text } = Astro.props;
 ---
 
-<p class="eg" data-eg><span><b>An example.</b> {text}</span> <button type="button" class="more" data-clear>Clear and use my numbers</button></p>
+<div class="eg" data-eg>
+  <p><b>A worked example.</b> {text} I’ve filled in its figures so you can see what the result looks like before you type anything. Clear them and put in your own. It takes a couple of minutes, and nothing you type leaves this page.</p>
+  <Button type="button" size="sm" variant="alt" data-clear>Clear and use my numbers</Button>
+</div>

@@ -1,0 +1,36 @@
+---
+// The plain "Data and method" note behind a research piece (content/research-methods/<slug>.md): source, scope, the full
+// table and the caveats, for anyone who wants to check the numbers. Linked from the piece's facts and its last line.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArticleLayout from '../../../components/ArticleLayout.astro';
+import ArticleClose from '../../../components/ArticleClose.astro';
+
+export async function getStaticPaths() {
+  const pieces = await getCollection('research', ({ data }) => !data.draft);
+  const notes = await getCollection('researchMethods', ({ data }) => !data.draft);
+  return notes
+    .map((note) => ({ note, piece: pieces.find((p) => p.id === note.id) }))
+    .filter((x) => x.piece)
+    .map(({ note, piece }) => ({ params: { slug: note.id }, props: { note, piece } }));
+}
+
+const { note, piece } = Astro.props;
+const html = (note.rendered?.html ?? '').replaceAll('class="table-scroll"', 'class="table-scroll" data-swipe tabindex="0"');
+// the note's table scrolls inside its own wrapper on a phone, as on the research piece (ArticleLayout styles .table-scroll)
+const long = (x: Date) => x.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+
+<BaseLayout title={`${note.data.title} | Richard Muscat Azzopardi`} description={note.data.description} ogImage={`/og/research/${piece.id}-v2.png`} contained={false}>
+  <main id="main">
+    <ArticleLayout title={note.data.title} author="Richard Muscat Azzopardi" date={note.data.date.toISOString().slice(0, 10)} dateText={long(note.data.date)}>
+      <div class="note" set:html={html} />
+    </ArticleLayout>
+    <ArticleClose index={{ href: `/research/${piece.id}`, label: `Back to "${piece.data.title}"` }} />
+  </main>
+</BaseLayout>
+
+<style>
+  .note :global(.table-scroll) { overflow-x: auto; max-width: 100%; }
+  .note :global(table) { min-width: 30em; }
+</style>

@@ -1,16 +1,18 @@
 ---
-// One filled button per screen. The second action is a TextLink.
+// One filled button per screen. The second action is a TextLink, or an outline button (variant="alt": ink line on
+// paper) where the next step must read as a button; scripts/checks/buttons.js does not count .alt as filled.
 interface Props {
   href?: string;
   type?: 'button' | 'submit';
   size?: 'default' | 'sm';
+  variant?: 'filled' | 'alt';
   disabled?: boolean;
   class?: string;
   /** Where the button sits, for the cta_click event (src/scripts/track.ts). */
   'data-cta-location'?: string;
 }
-const { href, type = 'button', size = 'default', disabled = false, class: cls, 'data-cta-location': ctaLocation, ...rest } = Astro.props;
-const classes = ['btn', { sm: size === 'sm' }, cls];
+const { href, type = 'button', size = 'default', variant = 'filled', disabled = false, class: cls, 'data-cta-location': ctaLocation, ...rest } = Astro.props;
+const classes = ['btn', { sm: size === 'sm', alt: variant === 'alt' }, cls];
 ---
 
 {href ? (
@@ -29,6 +31,9 @@ const classes = ['btn', { sm: size === 'sm' }, cls];
   .btn:active { transform: translateY(1px); }
   .btn[aria-disabled="true"], .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
   .btn.sm { min-height: 44px; font-size: 16px; }
+  .btn.alt { background: var(--paper); color: var(--ink); }
+  .btn.alt:hover { background: var(--accent); }
+  .btn[hidden] { display: none; }
   :global(.on-ink) .btn { border-color: var(--paper); background: var(--paper); color: var(--ink); }
   :global(.on-ink) .btn:hover { background: var(--accent); border-color: var(--accent); color: var(--ink); }
   :global(.on-yellow) .btn:hover { background: var(--paper); border-color: var(--ink); }

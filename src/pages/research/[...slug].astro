@@ -1,6 +1,7 @@
 ---
-// A research finding: the answer in one sentence ("In short"), when I collected it and from whom, the drawings, what I make
-// of it, the link to the matching tool or lever, and how I counted. The master is content/research/<slug>.md; its first
+// A research piece: an editorial essay on one study, with when I collected the data and from whom, the drawings, and
+// the link to the matching tool or lever after the last section. The plain data and method note lives at
+// /research/<slug>/method (content/research-methods/<slug>.md). The master is content/research/<slug>.md; its first
 // block is the In short box, each "##" is a section. The page puts the facts and the drawings (src/data/research-figures.ts)
 // after the In short box and the links after "What I'd make of it". Article and Dataset JSON-LD, one OG card.
 import { getCollection, render } from 'astro:content';
@@ -60,13 +61,13 @@ const figs = figures[entry.id] ?? [];
       <dl class="facts lab">
         <div><dt>Collected</dt><dd><time datetime={d.collected.toISOString().slice(0, 10)}>{long(d.collected)}</time></dd></div>
         <div><dt>Sample</dt><dd>{d.sample}</dd></div>
-        <div><dt>Method</dt><dd><a href="#how-i-counted">How I counted</a></dd></div>
+        <div><dt>Method</dt><dd><a href={`/research/${entry.id}/method/`}>Data and method</a></dd></div>
       </dl>
       {figs.map((f, i) => <Drawing say={f.say} alt={f.alt} panels={f.panels} key={f.key} seed={i + 1} />)}
       {sections.map((s, i) => (
         <>
           <Fragment set:html={s} />
-          {i === 0 && (
+          {i === sections.length - 1 && (
             <p class="go">
               {d.links.map((l) => <a href={l.href} data-cta-location="research-link">{l.text}</a>)}
             </p>

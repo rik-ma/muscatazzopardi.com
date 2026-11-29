@@ -18,8 +18,9 @@ Your figures stay in your browser. I never see them.
 
 ## The example (what the page opens on) and what an owner can do with a result
 
-Label: An example.
-Button beside it: Clear and use my numbers
+Label: A worked example.
+After the line about the firm: I've filled in its figures so you can see what the result looks like before you type anything. Clear them and put in your own. It takes a couple of minutes, and nothing you type leaves this page.
+Outline button under it: Clear and use my numbers
 Under the result: Copy a summary (the result as plain text, copied to the clipboard; after a copy: Copied. Paste it into an email or a message.)
 Link beside it: Discuss these numbers → /contact?from=money-on-the-table (the contact form then opens with one line about the tool; see contact.md)
 Beside the label: A made-up firm with 18 million in revenue, and its three biggest clients.

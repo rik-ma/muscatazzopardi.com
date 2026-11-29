@@ -585,7 +585,7 @@ ISE_OK = {"advise", "advised", "advising", "otherwise", "promise", "promised", "
           "supervise", "supervised", "comprise", "comprised", "comprises", "likewise", "concise", "merchandise", "paradise", "treatise", "arise", "arises", "arising", "arisen",
           "demise", "devise", "devised", "devises", "despise", "excise", "improvise", "praise", "praised", "praises", "poise", "poised", "cruise", "bruise", "guise", "chastise", "televise",
           "apprise", "reprise", "anise", "tortoise", "turquoise", "porpoise", "mortise", "expertises", "raiser", "fundraising", "fundraiser", "rising", "enterprising", "uprising", "uprisings",
-          "sunrise", "midrise", "highrise", "lowrise"}
+          "sunrise", "midrise", "highrise", "lowrise", "advertise", "advertised", "advertises", "advertising", "advertiser", "advertisers", "advertisement", "advertisements"}
 ISE_RX = re.compile(r"\b[a-z]+is(?:e|es|ed|ing|ation|ations)\b", re.I)
 SPELLING_FILES_EXT = {".astro", ".ts", ".md", ".mdx", ".txt", ".json", ".css", ".js", ".mjs", ".html", ".py"}
 
@@ -681,7 +681,7 @@ def check_tools(b, base):
     def example(pg, name, fig_sel, fig, prompt):
         """A tool opens on a labelled example with its result and reports nothing; Clear empties it back to the prompt."""
         eg = text(pg, "[data-eg]")
-        record("tools", f"{name} opens on a labelled example that reads {fig}, with nothing sent", eg.startswith("An example.") and "Clear and use my numbers" in eg and fig in text(pg, fig_sel) and events(pg) == [] and text(pg, "[data-acts]").startswith("Copy a summary"), eg + " | " + text(pg, fig_sel) + str(events(pg)))
+        record("tools", f"{name} opens on a labelled example that reads {fig}, with nothing sent", eg.startswith("A worked example.") and "Clear and use my numbers" in eg and fig in text(pg, fig_sel) and events(pg) == [] and text(pg, "[data-acts]").startswith("Copy a summary"), eg + " | " + text(pg, fig_sel) + str(events(pg)))
         pg.click("[data-clear]"); pg.wait_for_timeout(100)
         record("tools", f"{name}: Clear and use my numbers empties the tool, and the note and the actions go", text(pg, "[data-say]") == prompt and text(pg, "[data-eg]") == "" and text(pg, "[data-acts]") == "" and events(pg) == [], text(pg, "[data-say]") + str(events(pg)))
 
@@ -711,7 +711,7 @@ def check_tools(b, base):
 
     # price rise and discount: 40% margin and 10% is 33% more and 20%
     pg.goto(base + "/tools/price-rise-and-discount"); pg.wait_for_timeout(300)
-    record("tools", "price rise and discount opens on a labelled worked example (33% more, 20%, 7 more, 3 of 20)", text(pg, "[data-eg]").startswith("An example.") and text(pg, "[data-d-fig]") == "33% more" and text(pg, "[data-r-fig]") == "20%" and "work of 7 more" in text(pg, "[data-d-post]") and "lose 3 of your 20 clients" in text(pg, "[data-r-post]") and events(pg) == [], text(pg, "[data-d-post]") + text(pg, "[data-r-post]"))
+    record("tools", "price rise and discount opens on a labelled worked example (33% more, 20%, 7 more, 3 of 20)", text(pg, "[data-eg]").startswith("A worked example.") and text(pg, "[data-d-fig]") == "33% more" and text(pg, "[data-r-fig]") == "20%" and "work of 7 more" in text(pg, "[data-d-post]") and "lose 3 of your 20 clients" in text(pg, "[data-r-post]") and events(pg) == [], text(pg, "[data-d-post]") + text(pg, "[data-r-post]"))
     set_range(pg, "#pr-m", "50"); pg.wait_for_timeout(100)
     record("tools", "one slider is a start, not a completion", events(pg) == ["price-rise-and-discount:start"], str(events(pg)))
     set_range(pg, "#pr-c", "25"); pg.wait_for_timeout(100)
@@ -781,7 +781,7 @@ def check_tools(b, base):
         pg.goto(f"{base}/tools/{slug}"); pg.wait_for_timeout(250)
         st = pg.evaluate("""() => { const m = document.querySelector('main'); const a = [...m.querySelectorAll('a[href="/work-with-me"]')];
             const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => { try { return JSON.parse(s.textContent)['@type']; } catch (e) { return 'bad'; } });
-            return { h2: [...m.querySelectorAll('h2')].map(h => h.innerText.trim()).pop(), links: a.length, filled: [...m.querySelectorAll('.btn')].filter(e => !e.closest('[data-bench]')).length, forms: m.querySelectorAll('form, input[type=email]').length, ld,
+            return { h2: [...m.querySelectorAll('h2')].map(h => h.innerText.trim()).pop(), links: a.length, filled: [...m.querySelectorAll('.btn:not(.alt)')].filter(e => !e.closest('[data-bench]')).length, forms: m.querySelectorAll('form, input[type=email]').length, ld,
               small: [...m.querySelectorAll('input, button, a.txtlink, a.more')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).length, labels: [...m.querySelectorAll('input')].filter(i => !i.labels || !i.labels.length).length,
               discuss: [...m.querySelectorAll('[data-acts] a')].map(a => [a.getAttribute('href'), a.textContent.trim(), a.dataset.ctaLocation, !!a.offsetParent]), copy: [...m.querySelectorAll('[data-acts] [data-copy]')].map(k => [k.textContent.trim(), !!k.offsetParent]) }; }""")
         record("tools", f"/tools/{slug} offers Copy a summary and Discuss these numbers, which links to /contact?from={slug}", st["discuss"] == [[f"/contact?from={slug}", "Discuss these numbers", f"tool-{slug}-discuss", True]] and st["copy"] == [["Copy a summary", True]], str(st["discuss"]) + str(st["copy"]))
@@ -853,7 +853,7 @@ def check_benchmark(b, base):
         pg.fill("#qq-n", "43"); pg.fill("#qq-w", "27"); pg.fill("#qq-d", "21500"); pg.fill("#qq-q", "63"); pg.wait_for_timeout(100)
 
     def visible_filled(pg):
-        return pg.evaluate("[...document.querySelectorAll('main .btn')].filter(e => e.getBoundingClientRect().width > 0 && !e.closest('[hidden]')).length")
+        return pg.evaluate("[...document.querySelectorAll('main .btn:not(.alt)')].filter(e => e.getBoundingClientRect().width > 0 && !e.closest('[hidden]')).length")
 
     cases = (("owner-dependence", fill_od, {"start": 40, "close": 20, "call": 60}, [("Someone else starts the conversation: 40% (rounded to the nearest 10%)")], set()),
              ("quotes-gone-quiet", fill_qq, {"unchased": 60, "win": 25}, ["Lost quotes nobody chased: 60% (rounded to the nearest 10%)", "Win rate: 25% (rounded to the nearest 5%)"], {43, 27, 63, 21500}))
@@ -868,16 +868,18 @@ def check_benchmark(b, base):
         record("benchmark", f"/tools/{slug}: the example shows no benchmark link, since it is a made-up firm's result", not link.is_visible())
         fill(pg)
         shown = pg.evaluate("(() => { const a = document.querySelector('[data-bench-open]'); return [a && !a.hidden && a.getBoundingClientRect().width > 0, a && a.textContent.trim(), [...document.querySelectorAll('[data-acts] > *')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.textContent.trim())]; })()")
-        record("benchmark", f"/tools/{slug} has the text link \"Add my result to the benchmark\" beside Copy a summary and Discuss these numbers",
-               shown[0] and shown[1] == "Add my result to the benchmark" and shown[2][:3] == ["Copy a summary", "Discuss these numbers", "Add my result to the benchmark"], str(shown))
+        invite = text(pg, "[data-bench-invite]")
+        record("benchmark", f"/tools/{slug}: under Copy a summary and Discuss these numbers, an invitation explains the benchmark and offers the outline button \"Add my result to the benchmark\"",
+               shown[0] and shown[1] == "Add my result to the benchmark" and shown[2][:2] == ["Copy a summary", "Discuss these numbers"] and "Once 50 owners have added theirs" in invite
+               and pg.evaluate("document.querySelector('[data-bench-open]').classList.contains('alt')"), str(shown) + invite)
         record("benchmark", f"/tools/{slug}: the panel is closed and nothing is sent until the owner asks", text(pg, "[data-bench]") == "" and not state["posts"] and visible_filled(pg) == 0)
         link.click(); pg.wait_for_timeout(150)
         panel = text(pg, "[data-bench-what]")
         record("benchmark", f"/tools/{slug}: the panel opens inline and lists the tool, the bands and the revenue band as plain text before anything is sent",
                f"Tool: {slug}" in panel and all(l in panel for l in want_lines) and "Revenue band: Rather not say" in panel and "Country:" in panel and not state["posts"], panel)
         small = text(pg, "[data-bench]")
-        record("benchmark", f"/tools/{slug}: the panel says in small type that I keep bands, not figures, and show them back at 50 owners, and it has Send it",
-               "I keep these bands, not your figures, and show them back once 50 owners have added theirs." in small and "Send it" in small and "I receive these lines and nothing else." in small, small)
+        record("benchmark", f"/tools/{slug}: the panel says what I'd receive, that figures become bands before they leave, what happens at 50 owners, and it has Send it",
+               "Here's exactly what I'd receive." in small and "I round your figures into bands" in small and "Once 50 owners have added theirs" in small and "Send it" in small, small)
         st = pg.evaluate("(() => { const p = document.querySelector('[data-bench]'); const bad = [...p.querySelectorAll('*')].filter(e => { const c = getComputedStyle(e); return (c.boxShadow !== 'none') || (e.tagName !== 'INPUT' && parseFloat(c.borderTopLeftRadius) > 0) || e.tagName === 'svg' || e.tagName === 'FORM'; }).length; return [bad, document.documentElement.scrollWidth, [...p.querySelectorAll('button, select')].filter(e => e.getBoundingClientRect().height < 44).length]; })()")
         record("benchmark", f"/tools/{slug}: with the panel open there is one filled button, no shadow or rounded corner, nothing overflows at 390 and every control is 44px tall",
                visible_filled(pg) == 1 and st == [0, 390, 0], str(st) + str(visible_filled(pg)))
@@ -894,7 +896,7 @@ def check_benchmark(b, base):
                not (vals & raw) and not any(r in re.findall(r"\d+", flat.replace(p0.get("token", ""), "")) for r in map(str, raw)) and "21,500" not in flat, flat)
         thanks = text(pg, "[data-bench-thanks]")
         record("benchmark", f"/tools/{slug}: the thank-you shows n and nothing else follows below 50 owners",
-               thanks == "Thank you. You're one of 12 owners in this benchmark so far." and text(pg, "[data-bench-cmp]") == "" and state["gets"] == 0 and visible_filled(pg) == 0 and not pg.locator("[data-bench-open]").is_visible(), thanks + str(state["gets"]))
+               thanks == "Thank you. You're one of 12 owners in this benchmark so far. Once 50 owners have added theirs, run the tool again and you'll see how you compare." and text(pg, "[data-bench-cmp]") == "" and state["gets"] == 0 and visible_filled(pg) == 0 and not pg.locator("[data-bench-open]").is_visible(), thanks + str(state["gets"]))
         ev = pg.evaluate("() => dataLayer.filter((e) => e.event === 'tool_use' && e.step === 'benchmark').map(({event, tool, step, ...rest}) => [tool, Object.keys(rest).filter((k) => !k.startsWith('gtm.'))])")
         record("benchmark", f"/tools/{slug}: tool_use step benchmark reaches dataLayer with no figures", ev == [[slug, []]], str(ev))
         # from 50 owners: the comparison is fetched and drawn
@@ -1266,7 +1268,7 @@ def check_levers_page(b, base):
     record("levers-page", "no photograph slots are left on the page", st["imgs"] == 0, str(st["imgs"]))
     pg.click('main .br a[href="#reactivation"]'); pg.wait_for_timeout(150)
     record("levers-page", "a link to a lever opens it", pg.evaluate("document.querySelector('#reactivation').open") is True)
-    record("levers-page", "the embedded calculator opens on its labelled example", pg.evaluate("[document.querySelector('.calc [data-eg]').textContent.trim().startsWith('An example.'), document.querySelector('[data-fig]').textContent]") == [True, "7,300,000"])
+    record("levers-page", "the embedded calculator opens on its labelled example", pg.evaluate("[document.querySelector('.calc [data-eg]').textContent.trim().startsWith('A worked example.'), document.querySelector('[data-fig]').textContent]") == [True, "7,300,000"])
     pg.click(".calc [data-clear]"); pg.fill("#spend-0", "250000"); pg.fill("#share-0", "40"); pg.wait_for_timeout(100)
     calc = pg.evaluate("""[document.querySelector('[data-fig]').textContent, document.querySelector('[data-send]').hidden, document.querySelector('[data-send-btn]').getBoundingClientRect().height >= 44, document.querySelector('main').querySelectorAll('form, input[type=email]').length]""")
     record("levers-page", "the embedded calculator reads 375,000 for 250k at a 40% share, offers to send the figure, and asks for no email", calc == ["375,000", False, True, 0], str(calc))
@@ -1316,8 +1318,7 @@ def check_one_job(b, base):
 
 RESEARCH = {
     "what-b2b-firms-hire-to-grow": {"number": "64%", "links": ["/growth-levers"], "sample": "6,436"},
-    "who-comes-back-to-the-stand": {"number": "34%", "links": ["/growth-levers#in-person", "/tools/quotes-gone-quiet"], "sample": "1,617"},
-    "do-b2b-homepages-all-sound-the-same": {"number": "11%", "links": ["/growth-levers"], "sample": "300 B2B firms"},
+    # who-comes-back-to-the-stand and do-b2b-homepages-all-sound-the-same are draft until their editorial rewrites land
 }
 
 
@@ -1345,9 +1346,9 @@ def check_resources(b, base):
     heads = pg.evaluate("[...document.querySelectorAll('main section > h2')].map(h => h.textContent.trim())")
     want_r = [f"/research/{s}" for s in RESEARCH]
     want_p = [f"/resources/{s}" for s in published_slugs("playbooks")]
-    record("resources", "/resources lists the three research pages and every published playbook, Research first", all(h in hrefs for h in want_r + want_p) and heads == ["Research", "Playbooks"] and hrefs.index(want_r[0]) < hrefs.index(want_p[0]), f"{hrefs} {heads}")
+    record("resources", "/resources lists every published research piece and playbook, Research first", all(h in hrefs for h in want_r + want_p) and heads == ["Research", "Playbooks"] and hrefs.index(want_r[0]) < hrefs.index(want_p[0]), f"{hrefs} {heads}")
     txt = norm(pg.evaluate("document.querySelector('main').innerText"))
-    record("resources", "/resources opens with the intro and shows each finding's date and sample", norm("Research I've run and playbooks you can use on your own firm. Every finding says when I ran it, what I counted and how you can check it.") in txt and txt.count("Collected November 28, 2026.") == 3, txt[:200])
+    record("resources", "/resources opens with the intro and shows each finding's date and sample", norm("Research I've run and playbooks you can use on your own firm. Every finding says when I ran it, what I counted and how you can check it.") in txt and txt.count("Collected November 28, 2026.") == len(RESEARCH), txt[:200])
     for slug in published_slugs("playbooks"):
         pg.goto(f"{base}/resources/{slug}"); pg.wait_for_timeout(200)
         idx = pg.evaluate("[...document.querySelectorAll('.end .more a')].map(a => [a.getAttribute('href'), a.textContent.trim()])")
@@ -1362,8 +1363,13 @@ def check_resources(b, base):
             return { words, short: !!(bq && bq.querySelector('strong') && bq.querySelector('strong').textContent.startsWith('In short')), shortFirst: !!bq && body.firstElementChild.contains(bq),
               facts: f ? f.innerText.replace(/\\s+/g, ' ') : '', ids, drawings: body.querySelectorAll('.dr').length, squares: body.querySelectorAll('.dr .sq').length,
               hrefs: [...body.querySelectorAll('.go a')].map(x => x.getAttribute('href')), time: !!body.querySelector('.facts time[datetime="2026-11-28"]') }; }""")
-        record("research", f"{route}: the In short box comes first and the main number ({want['number']}) is in the first 60 words", st["short"] and st["shortFirst"] and want["number"] in st["words"], st["words"])
-        record("research", f"{route}: it shows the date collected, the sample and a link to the method", "November 28, 2026" in st["facts"] and want["sample"] in st["facts"] and st["time"] and ["how-i-counted", "How I counted"] in st["ids"] and ["what-id-make-of-it", "What I’d make of it"] in [[i, t.replace("'", "’")] for i, t in st["ids"]], str(st["ids"]) + st["facts"])
+        record("research", f"{route}: the main number ({want['number']}) is in the first 200 words", want["number"] in pg.evaluate("document.querySelector('.article').innerText.replace(/\\s+/g, ' ').trim().split(' ').slice(0, 200).join(' ')"), "")
+        mhref = pg.evaluate("(document.querySelector('.facts a') || {}).getAttribute ? document.querySelector('.facts a').getAttribute('href') : ''")
+        record("research", f"{route}: it shows the date collected, the sample and a link to its data and method note", "November 28, 2026" in st["facts"] and want["sample"] in st["facts"] and st["time"] and mhref == f"{route}/method/" and not any(i == "how-i-counted" for i, _ in st["ids"]), str(st["ids"]) + st["facts"] + mhref)
+        mres = pg.goto(f"{base}{route}/method/"); pg.wait_for_timeout(200)
+        mtxt = pg.evaluate("document.querySelector('main').innerText")
+        record("research", f"{route}/method/: the data and method note is a page with its table and caveats", bool(mres) and mres.status == 200 and "Caveats" in mtxt and pg.evaluate("!!document.querySelector('main table')"), mtxt[:120])
+        pg.goto(base + route); pg.wait_for_timeout(300)
         record("research", f"{route}: two or three drawings in unit squares, and the links to the matching tool or lever", 2 <= st["drawings"] <= 3 and st["squares"] >= 100 and st["hrefs"] == want["links"], str(st["drawings"]) + str(st["hrefs"]))
         blocks = pg.evaluate("[...document.querySelectorAll('script[type=\"application/ld+json\"]')].map(s => { try { return JSON.parse(s.textContent); } catch (e) { return {'@type': 'bad'}; } })")
         types = [d.get("@type") for d in blocks]
@@ -1376,7 +1382,7 @@ def check_resources(b, base):
         record("research", f"{route}: no show or exhibitor name", names is None, names.group(0) if names else "")
     llms = (ROOT / "public" / "llms.txt").read_text(encoding="utf-8")
     sm = "".join(f.read_text(encoding="utf-8") for f in DIST.glob("sitemap-*.xml"))
-    record("research", "llms.txt and the sitemap list all three research pages", all(f"/research/{s}/" in llms and f"/research/{s}/" in sm for s in RESEARCH), "")
+    record("research", "llms.txt and the sitemap list every published research piece", all(f"/research/{s}/" in llms and f"/research/{s}/" in sm for s in RESEARCH), "")
     pg.close()
 
 

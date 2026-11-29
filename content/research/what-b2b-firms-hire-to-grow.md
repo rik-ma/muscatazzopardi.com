@@ -1,6 +1,6 @@
 ---
-title: "What B2B firms hire to grow"
-description: "On 28 November 2026, 6,436 US and UK firms with 40 to 250 staff had a growth role open. 64% were hiring for sales, 30% for account management and 25% for marketing."
+title: "Your first salesperson is a locum"
+description: "When owner-led B2B firms hire to grow, two in three hire someone to sell. In knowledge work the expert closes the deal, so the owner has to hand the first hire their relationships in person."
 date: 2026-11-29
 collected: 2026-11-28
 sample: "6,436 US and UK firms with a growth role open, out of 95,865 firms with 40 to 250 staff in seven trades. Counts from Apollo's company database."
@@ -20,46 +20,42 @@ related: selling
 order: 1
 ---
 
-> **In short.** Of the 6,436 US and UK firms with 40 to 250 staff that had a growth role open on 28 November 2026, 64% were hiring for sales, 30% for account management and 25% for marketing. At one firm in eight, marketing was the only growth role open.
+You own a B2B firm of 60 or 80 people, and you're still its best salesperson. The large deals come through you and two or three senior colleagues. Your diary is full, your evenings go on proposals, and sooner or later the obvious fix occurs to you: hire someone to bring in new business.
 
-## What I'd make of it
+When firms this size advertise for growth, most of them advertise for a seller. On 28 November 2026 I counted the open job ads at 95,865 US and UK firms with 40 to 250 staff, in professional services, engineering, IT, industrial equipment, logistics and construction. 6,436 of them had a growth role open. Of those, 64% wanted a salesperson or business developer, 30% an account manager and 25% someone in marketing (some advertised more than one). Owners often tell me they need more marketing, but when they post a growth role, two in three go looking for someone to sell. It's a snapshot of one day, and it misses the roles owners fill through a friend, but the gap between sales and marketing is wide.
 
-I went in expecting marketing to lead, because owners keep telling me they need more of it. The counts say otherwise. When a firm this size opens a growth role, it is looking for someone to sell about two times in three. Marketing comes up at one firm in four, and as the only growth role at one in eight.
+## Two jobs called sales
 
-I read that as good firms making sensible choices. A firm of 60 people that wins large deals through relationships has the owner and two or three senior people carrying the conversations with buyers, and the next hire takes some of those conversations off them. Account management at 30% fits the same picture: owners want someone to look after the clients they already have. Most firms in the data (93.3%) had no growth role open at all, and my guess is that the owner covers the gap by hand or the firm grows on referrals. I haven't tested that.
+I learned this one myself. I once hired a salesperson who expected the business to hand him leads. By the time leads were coming in, he wasn't the right person to close them.
 
-If you plan a growth hire, ask which of the ten levers the hire pulls. A seller pulls selling, and a seller needs somebody to sell to. Before you post the role, count how much work your existing clients and your quoted-but-quiet buyers might still give you, because a new salesperson will find the first sales there.
+Finding buyers and closing them are different jobs, and an ad that says "sales" usually asks for both. In knowledge work the gap is wider. A buyer signing a large engagement with an engineering firm or an advisory practice is buying expertise, and the person who closes is usually whoever knows the most about the buyer's problem. Charles Green, co-author of *The Trusted Advisor*, wrote that in professional services "the seller usually is the doer (or supervises doing)," because "the buyer buys us as well as the service." Scott Butcher, who writes for *Engineering News-Record* on how architecture and engineering firms sell, draws the same line inside the firm: "BD professionals are more often the door openers, while the seller-doers are the closers." A good prospector finds buyers and books first conversations. Someone with the expertise has to take it from there, and at most firms this size that person is still you.
 
-## How I counted
+## The locum problem
 
-On 28 November 2026 I queried Apollo's company database. These are population counts of firms, not a hand-checked sample of job postings. For each combination of country, size band and job bucket I ran one search and read the total.
+When your doctor is on leave, a locum sees you. The locum may be very good, and most patients would still rather wait for their own doctor. Your clients feel the same way about you. David Maister, who spent decades studying how professional firms win work, described what goes through a buyer's mind once a firm makes the shortlist: "I am no longer interested in the institutional characteristics of your firm; instead, I'm now trying to form a judgment about you." A first sales hire inherits your targets without your history, your clients keep calling you, and so you point the hire at strangers, the slowest sales there are.
 
-**Scope.** Firms headquartered in the US or UK with 40 to 100 or 101 to 250 employees, in legal, accounting, architecture and engineering, design, IT services, management consulting, marketing services, industrial equipment, logistics and construction. I left out staffing and recruiting firms. I count 95,865 firms: 78,265 in the US and 17,600 in the UK.
+If a large deal takes six to nine months from first conversation to signature, you've paid most of a year's salary before you can tell whether the hire is working. By then the new seller has a calendar full of first meetings and very little close to signing. The owner decides salespeople don't work in this business and goes back to selling, when both of them were working the wrong list.
 
-**A growth role.** An active posting whose title matches one of 40 titles in seven buckets: sales and new business, account management and customer success, marketing, pricing and commercial, partnerships and channel, events, and bids and proposals. 25,834 firms (26.9%) had any job open, and 6,436 of them (6.7% of all firms in scope) had a growth role open.
+## Where the money is
 
-**Share of the 6,436 with each bucket open.** A firm can have several buckets open, so the columns add to more than 100%.
+The right list is usually the clients you already have, and the buyers you quoted who went quiet.
 
-| Bucket | All | US | UK | 40 to 100 staff | 101 to 250 staff |
-|---|---|---|---|---|---|
-| Sales and new business | 63.6% | 64.8% | 57.0% | 63.0% | 64.2% |
-| Account management and customer success | 30.3% | 29.8% | 32.9% | 28.0% | 32.9% |
-| Marketing | 24.9% | 25.2% | 23.2% | 24.1% | 25.9% |
-| Pricing and commercial | 5.5% | 5.3% | 6.4% | 5.0% | 6.0% |
-| Partnerships and channel | 4.9% | 4.8% | 5.8% | 3.9% | 6.1% |
-| Events | 2.5% | 2.4% | 3.1% | 2.2% | 2.9% |
-| Bids and proposals | 2.0% | 1.8% | 3.4% | 1.7% | 2.4% |
+One advisory firm I work with, about a hundred people, asked me for help with its marketing. Its partners were proposing and quoting all the time, hundreds of proposals in nine months. Only 29 of them went to existing clients, and more than eight in ten of those 29 converted. The partners put a great deal of effort into selling, and almost all of it went to new buyers. The clients who already trusted the firm got 29 proposals between them and said yes to most. Maister and Lois Kelly wrote that "there is no more certain way to deepen an existing business relationship (and generate additional business) than by having regular, ongoing conversations with your clients, person-to-person." The partners now aim to almost double their proposals to existing clients.
 
-Among firms with any open job, 21% of the 40 to 100 group and 30% of the 101 to 250 group had a growth role open. Marketing was the only growth role at 807 firms (12.5%).
+## Handing over the relationships
 
-**How you can check it.** Anyone with Apollo access can run the same searches with the filters above. The totals will have moved, because postings change every week.
+A locum does best when your own doctor has written up your notes and told you who you'll be seeing. A first hire needs the same, and the hire's attitude matters as much as the introduction. Maister wrote that "when key account managers see themselves primarily as salespeople, focused on generating more fees from the client, they are less well accepted by the client and become less effective." Pick a handful of clients, take the hire to your next meeting with each, and tell the client, while you're both there, who will look after them from now on. You'll still join the big decisions for a while. It costs you time in the first few months, and it's also how you get your evenings back, because the hire writes the next proposal to that client.
 
-**Caveats.**
+## Before you hire
 
-- Apollo matched the titles and nobody audited its matching. "Commercial manager" in construction is often a quantity-surveying or delivery role, and "account manager" at an IT or marketing firm often means delivery work. Pricing and commercial, and account management, are the weakest buckets. "Digital marketing" can catch agency delivery roles, and "channel partner" can catch reseller titles.
-- Headcount stands in for revenue. A 60-person engineering firm and a 60-person software firm differ a lot in deal size.
-- Postings miss roles that firms fill without an ad, through a referral or by an owner who takes the work on.
-- Apollo covers job data unevenly. Only 17.7% of small UK firms show any job, against 23.3% in the US, so a gap between the two countries may be coverage and not behavior.
-- This is one snapshot on one day.
-- IT services includes custom software firms, and some of them are venture-backed. Apollo has no filter for funding stage, and some firms have several industry codes.
-- "Any open job" counts a posting of any kind, delivery roles included.
+- List your twenty largest clients, what each bought from you last year, and the services you offer that they buy from someone else. I've set out how in [how much of your clients' spend goes to your competitors](/writing/how-much-of-your-clients-spend-goes-to-your-competitors).
+- Pull the last 18 months of proposals and split them between existing clients and new buyers, with how many each won. Add the quotes that went quiet.
+- Decide which job you're hiring for. If you need more first conversations, hire a prospector and keep your experts closing. If you need closing and proposals off your own desk, hire someone with expertise your buyers respect and an appetite for selling. That hire looks more like a senior consultant than a salesperson.
+- Brief candidates on the two lists. A candidate who hears "here are 40 clients who know us and 25 quotes that went quiet" can picture their first ninety days, and so can you.
+- Plan the handover before the start date: which clients, in what order, and which meetings you'll go to together.
+
+If you do all that and marketing is still the gap, hire marketing. It's one of [ten ways a firm can grow](/growth-levers), and some firms need it first. Whoever you hire, choose the role from your own numbers, and hand over your relationships along with your targets.
+
+---
+
+*About the numbers. I counted firms in Apollo's company database that had an active job ad matching one of 40 growth titles on 28 November 2026. Staff numbers stand in for revenue, and Apollo matched the titles. [Data and method](/research/what-b2b-firms-hire-to-grow/method)*

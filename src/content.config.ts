@@ -55,4 +55,11 @@ const research = defineCollection({
   }),
 });
 
-export const collections = { writing, playbooks, research };
+// The plain "Data and method" note behind a research piece, one per study, at /research/<slug>/method
+// (src/pages/research/[slug]/method.astro). Same slug as the piece in content/research.
+const researchMethods = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './content/research-methods' }),
+  schema: entrySchema,
+});
+
+export const collections = { writing, playbooks, research, researchMethods };

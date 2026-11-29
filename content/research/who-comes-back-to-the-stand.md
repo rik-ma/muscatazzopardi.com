@@ -1,6 +1,7 @@
 ---
 title: "Who comes back to the stand"
 description: "Exhibitor lists from two large US industrial trade shows and one UK show, 2024 to 2026: a third of exhibitors never came back, and newcomers left most."
+draft: true
 date: 2026-11-29
 collected: 2026-11-28
 sample: "Exhibitor lists from two large US industrial trade shows (2024 to 2026) and one UK show (2025 to 2026): 1,617 and 467 companies on the first US lists, 339 on the UK list."
