@@ -59,7 +59,7 @@ browser-side JavaScript is in `scripts/checks/`. Client names are read from
 ## Writing law
 
 Every piece of public-facing prose on this site — essay bodies, playbook
-copy, page copy, meta descriptions, OG titles, the llms.txt summary — must
+copy, research pages, page copy, meta descriptions, OG titles, the llms.txt summary — must
 pass `C:/claude/writing-guide-no-llm-tells.md` before it ships. This is
 not optional and does not need to be asked for. In short: no em-dash
 overuse, no "it's not X, it's Y" contrast pairs, no neat rule-of-three
@@ -106,7 +106,9 @@ All editable content is in the top-level **`content/`** folder, not
 `src/content.config.ts` glob these paths:
 
 - `content/essays/*.md` → the `writing` collection (routes at `/writing/<slug>`)
-- `content/playbooks/*.md` → the `playbooks` collection (`/playbooks/<slug>`)
+- `content/playbooks/*.md` → the `playbooks` collection (`/resources/<slug>`; the section is called Resources since 29 Nov 2026,
+  and `public/_redirects` sends `/playbooks` and `/playbooks/:slug` there with a 301. The word "playbook" stays where it means one)
+- `content/research/*.md` → the `research` collection (`/research/<slug>`, listed on `/resources`; see "Research pages" below)
 - `content/pages/*.md` → **not a collection.** Human-readable master copies
   of the Home / About / Now / Contact prose, plus `site.md` (global text:
   the newsletter box, footer byline, contact-form labels/messages, 404).
@@ -195,7 +197,7 @@ work runs, what your numbers might mean and the close. Rules that hold the page 
   and from Home, no `/images/levers/` request) and `check_one_job`.
 
 **Nav:** Home, Work with me, Growth Levers, Tools, Writing, About, Contact. Now
-and Playbooks live in the footer, and Tools is there too.
+and Resources (research and playbooks, `/resources`) live in the footer, and Tools is there too.
 
 **/cannabis:** unlisted landing page for suppliers to the cannabis industry
 (MJBizCon), built on BaseLayout's `bare` prop (wordmark only, no nav or
@@ -276,7 +278,24 @@ the panel is open, and a tool has no other filled button. `check_tools` stubs `/
    before deploying.
 
 Playbooks follow the identical process in `content/playbooks/`
-instead — same schema, same script, same draft gate.
+instead — same schema, same script, same draft gate. The 20-point analysis is `draft: true` on purpose (Switch IP): do not publish it.
+
+## Research pages (added 29 Nov 2026)
+
+Each finding is one master in `content/research/<slug>.md` and one page at `/research/<slug>`. Frontmatter: the usual title,
+description, date and draft, plus `collected` (day the data was collected), `sample` (one line), `sampleSize`, `covers`
+(Dataset `temporalCoverage`), `measurement`, `variables`, `links` (the matching tool or lever, shown after "What I'd make of
+it"), `related` or `lever` for the mark, and `order`. The body is the In short box, then `## What I'd make of it` (Rik, first
+person, two or three paragraphs) and `## How I counted` (method and every caveat from the method notes). The page
+(`src/pages/research/[...slug].astro`) splits the rendered HTML at the `##` headings and puts the facts block (collected,
+sample, method link) and the drawings after the In short box. The drawings are data in `src/data/research-figures.ts`, drawn by
+`components/research/Drawing.astro` with the owner tools' unit squares (`src/scripts/tools/marks.ts`): ink is the group the
+figure counts, yellow a second group, an outline the rest. No chart library. Article and Dataset JSON-LD (creator is the Person
+`@id`), an OG card at `public/og/research/<slug>-v2.png` (`scripts/generate-og.py`), llms.txt (and its master) and the sitemap.
+Rules: the main number is in the first 60 words; no show, exhibitor, firm or client name and no quoted headline anywhere; the
+homepage study says "300 B2B firms found through local search in the US and UK" and never "owner-led" or a size band; the
+audit's scoring and method are never shown. Draft essays that go with each finding are in `content/essays/` (`draft: true`).
+`check_site.py` runs `check_resources`.
 
 ## Voice
 
@@ -291,7 +310,7 @@ build-up, no hedging).
 
 - Astro 5, static output (`astro build` → `dist/`), Cloudflare Pages
   target.
-- Content collections: `writing` and `playbooks`, glob-loaded Markdown
+- Content collections: `writing`, `playbooks` and `research`, glob-loaded Markdown
   from the top-level `content/` folder (see "Where content lives" above),
   shared schema in `src/content.config.ts` (`title`, `description`,
   `date`, `draft`).
@@ -322,7 +341,7 @@ anything. Deploying does NOT require GitHub. They're independent.
 ```
 # 1. make the change (edit content/ or src/), then:
 npm run build
-# 2. if an essay/playbook was added or renamed, first:
+# 2. if an essay, playbook or research page was added or renamed, first:
 python scripts/generate-og.py
 # 3. deploy the built site:
 npx wrangler pages deploy dist --project-name muscatazzopardi --branch main --commit-dirty=true

@@ -1,0 +1,72 @@
+---
+// One drawing on a research page, in the unit squares the owner tools use (src/scripts/tools/marks.ts): a sentence that
+// says what the drawing shows, then one or more panels. A panel is a figure set in type (the number a reader should
+// take away), what it counts, and the squares: ink for the firms or companies the figure counts, yellow inside an
+// ink line for a second group, an outline for the rest. A key under the panels says what each square is. No chart library.
+import { squares, type Kind } from '../../scripts/tools/marks';
+
+interface Panel {
+  /** The figure in type, e.g. "64" or "1 in 8". */
+  fig: string;
+  /** What the figure counts. */
+  label: string;
+  /** Squares in order, e.g. [['ink', 64], ['empty', 36]]. */
+  counts: [Kind, number][];
+  /** Squares across (default 10). */
+  cols?: number;
+}
+interface Props {
+  /** The sentence over the drawing. */
+  say: string;
+  panels: Panel[];
+  /** What a square is, and what each kind means. */
+  key: { kind: Kind; text: string }[];
+  /** Plain-text summary for screen readers. */
+  alt: string;
+  seed?: number;
+}
+const { say, panels, key, alt, seed = 1 } = Astro.props;
+const marks = panels.map((p, i) => squares(p.counts, seed * 7 + i + 1));
+---
+
+<figure class="dr" role="group" aria-label={alt}>
+  <p class="say">{say}</p>
+  <div class="pn" style={`--np:${panels.length}`}>
+    {panels.map((p, i) => (
+      <div class="p">
+        <p class="fig">{p.fig}</p>
+        <p class="lab what">{p.label}</p>
+        <div class="grid" style={`--cols:${p.cols ?? 10}`} set:html={marks[i]} aria-hidden="true" />
+      </div>
+    ))}
+  </div>
+  <ul class="lab key">
+    {key.map((k) => <li><span set:html={squares([[k.kind, 1]], 99)} aria-hidden="true" /> {k.text}</li>)}
+  </ul>
+</figure>
+
+<style>
+  .dr { margin: var(--s-10) 0; max-width: none; }
+  .say { font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 22px; line-height: 1.3; max-width: 28em; }
+  .pn { margin-top: var(--s-7); display: grid; grid-template-columns: repeat(var(--np), minmax(0, 1fr)); gap: var(--s-8) var(--s-8); align-items: start; }
+  .fig { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 72px; line-height: 0.9; letter-spacing: -0.005em; word-spacing: 0.06em; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+  .what { margin-top: var(--s-2); min-height: 2.6em; }
+  .grid { margin-top: var(--s-4); display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 4px; max-width: 360px; }
+  .grid :global(.sq) { display: block; width: 100%; aspect-ratio: 1 / 1; overflow: visible; }
+  .grid :global(.sq path), .key :global(.sq path) { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  :global(.dr .sq-ink path) { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; }
+  :global(.dr .sq-gap path) { fill: var(--accent); stroke: var(--ink); stroke-width: 2.5; }
+  :global(.dr .sq-empty path) { fill: none; stroke: var(--accent-2); stroke-width: 1.5; }
+  .key { margin-top: var(--s-6); padding-left: 0; list-style: none; display: flex; flex-wrap: wrap; column-gap: var(--s-7); row-gap: var(--s-2); line-height: 1.3; }
+  .key li { display: flex; align-items: center; gap: var(--s-2); }
+  .key li > span { display: block; width: 20px; flex: none; }
+  .key :global(.sq) { display: block; width: 20px; aspect-ratio: 1 / 1; overflow: visible; }
+  @media (max-width: 759px) {
+    .dr { margin: var(--s-9) 0; }
+    .say { font-size: 20px; }
+    .pn { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
+    .grid { max-width: 280px; }
+    .fig { font-size: 56px; }
+    .what { min-height: 0; }
+  }
+</style>

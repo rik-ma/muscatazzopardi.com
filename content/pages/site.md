@@ -28,7 +28,7 @@ Title: Fractional Chief Growth Officer
 Link 1 label: Work with me
 Link 2 label: Contact
 Link 3 label: Now
-Link 4 label: Playbooks
+Link 4 label: Resources
 Link 5 label: Tools
 Link 6 label: LinkedIn
 
@@ -71,21 +71,22 @@ Default browser title: Richard Muscat Azzopardi, Fractional Chief Growth Officer
 Default meta description: Marketing is only one of ten ways to grow a B2B firm. Richard Muscat Azzopardi, Fractional Chief Growth Officer, audits all ten with owners and writes the plan for building growth.
 Writing index title: Writing | Richard Muscat Azzopardi
 Writing index description: Essays by Richard Muscat Azzopardi on growth, commoditization and running a business with kindness.
-Playbooks index title: Playbooks | Richard Muscat Azzopardi
-Playbooks index description: Free, practical guides you can run on your own business.
-Playbooks index line under the title: the same sentence as its description.
+Resources index title: Resources | Richard Muscat Azzopardi
+Resources index description: Research I've run and playbooks you can use on your own firm. Every finding says when I ran it, what I counted and how you can check it.
+Resources index line under the title: the same sentence as its description.
+Resources index groups: Research (first), Playbooks (second). Each research entry shows its collection date and sample. The old /playbooks addresses redirect to /resources (public/_redirects).
 
 ## Notes
 
 - Ask Claude before you rename a nav word. Each one is also the name of a route.
 - Each page's browser title and search description are at the top of that page's own file in this folder.
 
-## End of an essay or playbook (on yellow, after the text)
+## End of an essay, playbook or research page (on yellow, after the text)
 
 Invitation (the closing sentence of About, reused): If any of that sounds like the start of a conversation, [I'd like to hear from you](/contact).
 Line above the next piece: Read this one next.
 Link under an essay: More essays
-Link under a playbook: More playbooks
+Link under a playbook or a research page: More resources
 
 ## The tool under an essay's byline (one link, before the text)
 

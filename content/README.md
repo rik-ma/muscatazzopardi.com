@@ -24,7 +24,12 @@ To add a new essay: copy any existing file, rename it (the filename becomes the
 web address, e.g. `buy-it-for-life.md` → `/writing/buy-it-for-life`), and write.
 
 ### `playbooks/` — your open-source methods (LIVE source)
-Same rules as essays. Both current playbooks are published (`draft: false`).
+Same rules as essays. Two playbooks are published (`draft: false`); the 20-point analysis stays `draft: true`. They live at
+`/resources/<slug>` (the old `/playbooks` addresses redirect).
+
+### `research/` — your research findings (LIVE source)
+One file for each finding, at `/research/<slug>`, listed on `/resources`. The header also holds `collected`, `sample`,
+`sampleSize`, `covers`, `measurement`, `variables` and `links`; the drawings are set in `src/data/research-figures.ts`.
 
 ### `pages/` — the fixed pages and shared text (EDIT-THEN-SYNC)
 `home`, `about`, `now`, `contact`, plus `site.md`. These pages have design and

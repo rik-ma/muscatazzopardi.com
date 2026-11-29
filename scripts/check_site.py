@@ -35,17 +35,17 @@ FORBIDDEN = [
     ("the cloud-AI line", r"no cloud AI"),
 ]
 # Essays and playbooks may quote money in an example; prices are checked on every other route.
-PRICE_EXEMPT = ("/writing/", "/playbooks/")
+PRICE_EXEMPT = ("/writing/", "/resources/")
 # Gate 58 (word density) is accepted by ruling on text-heavy routes only.
 # Text pages whose words are the content (essays, the indexes with their descriptions, Now, About, the long landing pages).
-GATE58_ACCEPTED = ("/writing", "/playbooks", "/now", "/cannabis", "/work-with-me", "/growth-levers", "/about")
+GATE58_ACCEPTED = ("/writing", "/resources", "/research", "/now", "/cannabis", "/work-with-me", "/growth-levers", "/about")
 # Home only (an exact match, since every route starts with "/"): home: the lever bar is an interactive data component whose ten labels count as words; accepted by ruling.
 GATE58_ACCEPTED_EXACT = ("/",)
 
 # Routes whose copy and composition are final (Task 5). Every other route gets its Reflex (page-composition) gates as
 # warnings; add a route here when it is done. Essays and playbooks are done by prefix.
-COMPOSITION_DONE = ("/", "/growth-levers", "/work-with-me", "/about", "/contact", "/now", "/cannabis", "/writing", "/playbooks", "/404")
-COMPOSITION_DONE_PREFIXES = ("/writing/", "/playbooks/")
+COMPOSITION_DONE = ("/", "/growth-levers", "/work-with-me", "/about", "/contact", "/now", "/cannabis", "/writing", "/resources", "/404")
+COMPOSITION_DONE_PREFIXES = ("/writing/", "/resources/", "/research/")
 
 
 def composition_done(route):
@@ -380,7 +380,7 @@ def check_copy(b, base):
     record("copy", "404 shows the site.md heading and body", "Nothing here." in t404 and norm("The page you were after has moved, or never existed. Start again from the home page.") in t404, t404[:80])
     pg.goto(base + "/about"); pg.wait_for_timeout(250)
     foot = norm(pg.evaluate("document.querySelector('footer').innerText"))
-    need = ["New essays by email.", "I send one when I've written something worth your time.", "Subscribe", "Richard Muscat Azzopardi", "Fractional Chief Growth Officer", "Work with me", "Contact", "Now", "Playbooks", "Tools", "LinkedIn"]
+    need = ["New essays by email.", "I send one when I've written something worth your time.", "Subscribe", "Richard Muscat Azzopardi", "Fractional Chief Growth Officer", "Work with me", "Contact", "Now", "Resources", "Tools", "LinkedIn"]
     record("copy", "the footer shows the site.md newsletter and links", all(n in foot for n in need), "; ".join(n for n in need if n not in foot))
     record("copy", "the footer has no Gozo line and no email address", "Gozo" not in foot and "@" not in foot, foot[:120])
     nav = pg.evaluate("[...document.querySelectorAll('#primaryNav a')].map(a => a.textContent.trim())")
@@ -1314,6 +1314,72 @@ def check_one_job(b, base):
     pg.close()
 
 
+RESEARCH = {
+    "what-b2b-firms-hire-to-grow": {"number": "64%", "links": ["/growth-levers"], "sample": "6,436"},
+    "who-comes-back-to-the-stand": {"number": "34%", "links": ["/growth-levers#in-person", "/tools/quotes-gone-quiet"], "sample": "1,617"},
+    "do-b2b-homepages-all-sound-the-same": {"number": "11%", "links": ["/growth-levers"], "sample": "300 B2B firms"},
+}
+
+
+def published_slugs(folder):
+    out = []
+    for f in sorted((ROOT / "content" / folder).glob("*.md")):
+        if not re.search(r"^draft:\s*true", f.read_text(encoding="utf-8"), re.M):
+            out.append(f.stem)
+    return out
+
+
+def check_resources(b, base):
+    """Playbooks became Resources: the redirects, the index with its two groups, three research pages with their In short, date, sample, method, drawings and Dataset, and no link left to /playbooks."""
+    red = (ROOT / "public" / "_redirects").read_text(encoding="utf-8") if (ROOT / "public" / "_redirects").exists() else ""
+    rules = [ln.split() for ln in red.splitlines() if ln.strip() and not ln.startswith("#")]
+    record("resources", "public/_redirects sends /playbooks and /playbooks/:slug to /resources with a 301",
+           ["/playbooks", "/resources", "301"] in rules and ["/playbooks/:slug", "/resources/:slug", "301"] in rules, red)
+    stale = [f.relative_to(DIST).as_posix() for f in DIST.rglob("*.html") if re.search(r'href="/playbooks', f.read_text(encoding="utf-8"))]
+    stale += [f.relative_to(ROOT).as_posix() for d in ("src", "content") for f in (ROOT / d).rglob("*") if f.is_file() and f.suffix in (".astro", ".ts", ".md") and re.search(r"\]\(/playbooks|href=\"/playbooks|href: '/playbooks", f.read_text(encoding="utf-8"))]
+    record("resources", "no link to /playbooks is left in dist, src or content", not stale, str(stale[:5]))
+    record("resources", "/playbooks is no longer a built route", not (DIST / "playbooks").exists())
+    pg = b.new_page(viewport={"width": 1440, "height": 900})
+    pg.goto(base + "/resources"); pg.wait_for_timeout(300)
+    hrefs = pg.evaluate("[...document.querySelectorAll('main h2 a')].map(a => a.getAttribute('href'))")
+    heads = pg.evaluate("[...document.querySelectorAll('main section > h2')].map(h => h.textContent.trim())")
+    want_r = [f"/research/{s}" for s in RESEARCH]
+    want_p = [f"/resources/{s}" for s in published_slugs("playbooks")]
+    record("resources", "/resources lists the three research pages and every published playbook, Research first", all(h in hrefs for h in want_r + want_p) and heads == ["Research", "Playbooks"] and hrefs.index(want_r[0]) < hrefs.index(want_p[0]), f"{hrefs} {heads}")
+    txt = norm(pg.evaluate("document.querySelector('main').innerText"))
+    record("resources", "/resources opens with the intro and shows each finding's date and sample", norm("Research I've run and playbooks you can use on your own firm. Every finding says when I ran it, what I counted and how you can check it.") in txt and txt.count("Collected November 28, 2026.") == 3, txt[:200])
+    for slug in published_slugs("playbooks"):
+        pg.goto(f"{base}/resources/{slug}"); pg.wait_for_timeout(200)
+        idx = pg.evaluate("[...document.querySelectorAll('.end .more a')].map(a => [a.getAttribute('href'), a.textContent.trim()])")
+        record("resources", f"/resources/{slug} ends with the link 'More resources' to /resources", idx == [["/resources", "More resources"]], str(idx))
+    for slug, want in RESEARCH.items():
+        route = f"/research/{slug}"
+        pg.goto(base + route); pg.wait_for_timeout(300)
+        st = pg.evaluate("""() => { const a = document.querySelector('.article'); const body = a.querySelector('.body');
+            const words = a.innerText.replace(/\\s+/g, ' ').trim().split(' ').slice(0, 60).join(' ');
+            const bq = body.querySelector('blockquote'); const f = body.querySelector('.facts');
+            const ids = [...body.querySelectorAll('h2')].map(h => [h.id, h.textContent.trim()]);
+            return { words, short: !!(bq && bq.querySelector('strong') && bq.querySelector('strong').textContent.startsWith('In short')), shortFirst: !!bq && body.firstElementChild.contains(bq),
+              facts: f ? f.innerText.replace(/\\s+/g, ' ') : '', ids, drawings: body.querySelectorAll('.dr').length, squares: body.querySelectorAll('.dr .sq').length,
+              hrefs: [...body.querySelectorAll('.go a')].map(x => x.getAttribute('href')), time: !!body.querySelector('.facts time[datetime="2026-11-28"]') }; }""")
+        record("research", f"{route}: the In short box comes first and the main number ({want['number']}) is in the first 60 words", st["short"] and st["shortFirst"] and want["number"] in st["words"], st["words"])
+        record("research", f"{route}: it shows the date collected, the sample and a link to the method", "November 28, 2026" in st["facts"] and want["sample"] in st["facts"] and st["time"] and ["how-i-counted", "How I counted"] in st["ids"] and ["what-id-make-of-it", "What I’d make of it"] in [[i, t.replace("'", "’")] for i, t in st["ids"]], str(st["ids"]) + st["facts"])
+        record("research", f"{route}: two or three drawings in unit squares, and the links to the matching tool or lever", 2 <= st["drawings"] <= 3 and st["squares"] >= 100 and st["hrefs"] == want["links"], str(st["drawings"]) + str(st["hrefs"]))
+        blocks = pg.evaluate("[...document.querySelectorAll('script[type=\"application/ld+json\"]')].map(s => { try { return JSON.parse(s.textContent); } catch (e) { return {'@type': 'bad'}; } })")
+        types = [d.get("@type") for d in blocks]
+        ds = next((d for d in blocks if d.get("@type") == "Dataset"), {})
+        ar = next((d for d in blocks if d.get("@type") == "Article"), {})
+        ok = "Person" in types and "Article" in types and ds.get("creator") == {"@id": "https://muscatazzopardi.com/#richard"} and all(ds.get(k) for k in ("temporalCoverage", "measurementTechnique", "variableMeasured", "name", "description")) and ar.get("author") == {"@id": "https://muscatazzopardi.com/#richard"} and ar.get("image", "").endswith(f"/og/research/{slug}-v2.png")
+        record("research", f"{route}: Article and Dataset JSON-LD with temporalCoverage, measurementTechnique, variableMeasured and Richard as creator", ok, str(types))
+        html = pg.content()
+        names = re.search(r"FABTECH|RAPID \+ TCT|PPMA|MJBizCon|metal fabrication|3D printing", html, re.I)
+        record("research", f"{route}: no show or exhibitor name", names is None, names.group(0) if names else "")
+    llms = (ROOT / "public" / "llms.txt").read_text(encoding="utf-8")
+    sm = "".join(f.read_text(encoding="utf-8") for f in DIST.glob("sitemap-*.xml"))
+    record("research", "llms.txt and the sitemap list all three research pages", all(f"/research/{s}/" in llms and f"/research/{s}/" in sm for s in RESEARCH), "")
+    pg.close()
+
+
 def check_og():
     """Every built page carries absolute, versioned og:image and twitter:image tags that point at a card in dist/."""
     bad = []
@@ -1444,7 +1510,7 @@ def main():
                         check_leverbar_short_phone(b, base)
                     except Exception as e:
                         record("leverbar", "the 375x667 lever bar checks run to the end", False, repr(e)[:200])
-                    for fn in (check_copy, check_forms, check_mjbizcon, check_schema, check_consent, check_tracking, check_banner_phone, check_tools, check_benchmark, check_game, check_levers_page, check_lever_index, check_one_job):
+                    for fn in (check_copy, check_forms, check_mjbizcon, check_schema, check_consent, check_tracking, check_banner_phone, check_tools, check_benchmark, check_game, check_levers_page, check_lever_index, check_one_job, check_resources):
                         try:
                             fn(b, base)
                         except Exception as e:

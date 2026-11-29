@@ -44,8 +44,8 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
     </ArticleLayout>
 
     <ArticleClose
-      index={{ href: '/playbooks', label: 'More playbooks' }}
-      next={next && { href: `/playbooks/${next.id}`, title: next.data.title, description: next.data.description, rel: related(next.data) }}
+      index={{ href: '/resources', label: 'More resources' }}
+      next={next && { href: `/resources/${next.id}`, title: next.data.title, description: next.data.description, rel: related(next.data) }}
     />
   </main>
 
@@ -56,7 +56,7 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
     description: entry.data.description,
     datePublished: entry.data.date.toISOString(),
     image: new URL(`/og/${entry.id}-v2.png`, Astro.site).toString(),
-    mainEntityOfPage: new URL(`/playbooks/${entry.id}/`, Astro.site).toString(),
+    mainEntityOfPage: new URL(`/resources/${entry.id}/`, Astro.site).toString(),
     dateModified: modified,
     author: { '@id': PERSON_ID },
   })} />

@@ -1,0 +1,3 @@
+/playbooks /resources 301
+/playbooks/:slug /resources/:slug 301
+/research /resources 301

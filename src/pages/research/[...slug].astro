@@ -1,0 +1,127 @@
+---
+// A research finding: the answer in one sentence ("In short"), when I collected it and from whom, the drawings, what I make
+// of it, the link to the matching tool or lever, and how I counted. The master is content/research/<slug>.md; its first
+// block is the In short box, each "##" is a section. The page puts the facts and the drawings (src/data/research-figures.ts)
+// after the In short box and the links after "What I'd make of it". Article and Dataset JSON-LD, one OG card.
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleLayout from '../../components/ArticleLayout.astro';
+import ArticleClose from '../../components/ArticleClose.astro';
+import Drawing from '../../components/research/Drawing.astro';
+import { related } from '../../data/related';
+import { figures } from '../../data/research-figures';
+import { PERSON_ID } from '../../data/person';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('research', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf() || (a.data.order ?? 99) - (b.data.order ?? 99) || a.id.localeCompare(b.id),
+  );
+  return entries.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: entries.length > 1 ? entries[(i + 1) % entries.length] : null },
+  }));
+}
+
+const { entry, next } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const url = new URL(`/research/${entry.id}/`, Astro.site).toString();
+
+const fullTitle = `${d.title} | Richard Muscat Azzopardi`;
+const seoTitle = fullTitle.length <= 60 ? fullTitle : d.title;
+const long = (x: Date) => x.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const isoDate = d.date.toISOString().slice(0, 10);
+const modified = (d.updated ?? d.date).toISOString();
+const image = new URL(`/og/research/${entry.id}-v2.png`, Astro.site).toString();
+
+const wordCount = entry.body ? entry.body.trim().split(/\s+/).filter(Boolean).length : 0;
+const minutes = Math.max(1, Math.round(wordCount / 220));
+
+// the master's HTML, split at its "##" headings: the In short box first, then the sections
+// (a wide table scrolls inside its own wrapper, which a keyboard reader can focus)
+const html = (entry.rendered?.html ?? '').replaceAll('class="table-scroll"', 'class="table-scroll" data-swipe tabindex="0"');
+const parts = html.split(/(?=<h2[\s>])/);
+const intro = parts[0] ?? '';
+const sections = parts.slice(1);
+const figs = figures[entry.id] ?? [];
+---
+
+<BaseLayout
+  title={seoTitle}
+  description={d.description}
+  ogImage={`/og/research/${entry.id}-v2.png`}
+  ogType="article"
+  publishedTime={d.date.toISOString()}
+  contained={false}
+>
+  <main id="main">
+    <ArticleLayout title={d.title} author="Richard Muscat Azzopardi" date={isoDate} dateText={long(d.date)} meta={`Collected ${long(d.collected)}`} rel={related(d)}>
+      <div class="intro" set:html={intro} />
+      <dl class="facts lab">
+        <div><dt>Collected</dt><dd><time datetime={d.collected.toISOString().slice(0, 10)}>{long(d.collected)}</time></dd></div>
+        <div><dt>Sample</dt><dd>{d.sample}</dd></div>
+        <div><dt>Method</dt><dd><a href="#how-i-counted">How I counted</a></dd></div>
+      </dl>
+      {figs.map((f, i) => <Drawing say={f.say} alt={f.alt} panels={f.panels} key={f.key} seed={i + 1} />)}
+      {sections.map((s, i) => (
+        <>
+          <Fragment set:html={s} />
+          {i === 0 && (
+            <p class="go">
+              {d.links.map((l) => <a href={l.href} data-cta-location="research-link">{l.text}</a>)}
+            </p>
+          )}
+        </>
+      ))}
+    </ArticleLayout>
+
+    <ArticleClose
+      index={{ href: '/resources', label: 'More resources' }}
+      next={next && { href: `/research/${next.id}`, title: next.data.title, description: next.data.description, rel: related(next.data) }}
+    />
+  </main>
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: d.title,
+    description: d.description,
+    datePublished: d.date.toISOString(),
+    dateModified: modified,
+    image,
+    mainEntityOfPage: url,
+    wordCount,
+    author: { '@id': PERSON_ID },
+    isBasedOn: { '@id': `${url}#dataset` },
+  })} />
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    '@id': `${url}#dataset`,
+    name: d.title,
+    description: `${d.description} ${d.sample}`,
+    url,
+    creator: { '@id': PERSON_ID },
+    datePublished: d.date.toISOString(),
+    dateModified: modified,
+    temporalCoverage: d.covers,
+    measurementTechnique: d.measurement,
+    variableMeasured: d.variables,
+    isAccessibleForFree: true,
+    inLanguage: 'en-US',
+  })} />
+</BaseLayout>
+
+<style>
+  .facts { margin: var(--s-8) 0 0; display: grid; gap: var(--s-3); font-size: 17px; line-height: 1.4; }
+  .facts > div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); column-gap: var(--s-4); }
+  .facts dt { font-weight: 600; color: var(--soft); }
+  .facts dd { margin: 0; max-width: 40em; }
+  .facts a { display: inline-block; padding-block: var(--s-2); text-decoration-thickness: 2px; }
+  .go { margin-top: var(--s-7); display: flex; flex-wrap: wrap; column-gap: var(--s-8); row-gap: var(--s-1); font-family: var(--font-label); font-stretch: 100%; font-weight: 700; font-size: 20px; line-height: 1.3; }
+  .go a { display: inline-block; padding-block: var(--s-3); }
+  @media (max-width: 759px) {
+    .facts > div { grid-template-columns: minmax(0, 1fr); }
+    .go { font-size: 18px; }
+  }
+</style>

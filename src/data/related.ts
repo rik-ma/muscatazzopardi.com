@@ -30,7 +30,7 @@ export function related(data: { lever?: number; related?: string }): Related | n
 // The tool that goes with an essay: one link under the byline, early and once (ArticleLayout's `tool`).
 // An essay about lever 1 gets the share-of-wallet sum, the feast-and-famine essay the three numbers, an essay about
 // being chosen on price the discount sum; any other essay gets the index of all five. A `tool:` line in the
-// frontmatter (a tool's slug) overrides the match.
+// frontmatter (a tool's slug, or `all` for the index of five) overrides the match.
 export interface ToolLink { href: string; name: string; lead: string }
 const TOOLS: Record<string, ToolLink> = {
   'money-on-the-table': { href: '/tools/money-on-the-table', name: 'Money on the table', lead: 'Count it for your own clients:' },
@@ -42,6 +42,7 @@ const TOOLS: Record<string, ToolLink> = {
 const ALL_TOOLS: ToolLink = { href: '/tools', name: 'Five tools for owners', lead: 'Do the sums for your own firm:' };
 
 export function toolFor(data: { lever?: number; related?: string; tool?: string }): ToolLink {
+  if (data.tool === 'all') return ALL_TOOLS;
   if (data.tool && TOOLS[data.tool]) return TOOLS[data.tool];
   if (data.lever === 1) return TOOLS['money-on-the-table'];
   if (data.lever === 2 || data.related === 'position-and-reputation') return TOOLS['price-rise-and-discount'];

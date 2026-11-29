@@ -1,0 +1,47 @@
+---
+// Resources: the research Richard has run, then his playbooks. Each group is a contents page (EntryList).
+// Copy master: content/pages/site.md ("Resources index").
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import EntryList from '../../components/EntryList.astro';
+
+const newest = (a: { data: { date: Date }; id: string }, b: { data: { date: Date }; id: string }) =>
+  b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id);
+const research = (await getCollection('research', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf() || (a.data.order ?? 99) - (b.data.order ?? 99) || a.id.localeCompare(b.id),
+);
+const playbooks = (await getCollection('playbooks', ({ data }) => !data.draft)).sort(newest);
+---
+
+<BaseLayout
+  title="Resources | Richard Muscat Azzopardi"
+  description="Research I've run and playbooks you can use on your own firm. Every finding says when I ran it, what I counted and how you can check it."
+  contained={false}
+>
+  <main id="main" class="wrap">
+    <PageHead title="Resources">
+      <p class="txt lead">Research I’ve run and playbooks you can use on your own firm. Every finding says when I ran it, what I counted and how you can check it.</p>
+    </PageHead>
+    <section class="grp" id="research" aria-labelledby="research-h">
+      <h2 id="research-h" class="h">Research</h2>
+      <EntryList entries={research} base="/research" />
+    </section>
+    <section class="grp" id="playbooks" aria-labelledby="playbooks-h">
+      <h2 id="playbooks-h" class="h">Playbooks</h2>
+      <EntryList entries={playbooks} base="/resources" cover={false} />
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  main { padding-bottom: var(--s-15); }
+  .lead { font-size: 26px; line-height: 1.38; max-width: 34em; }
+  .grp + .grp { margin-top: var(--s-15); }
+  .grp > h2 { font-size: clamp(48px, 6vw, 88px); line-height: 0.96; margin-bottom: var(--s-11); }
+  @media (max-width: 759px) {
+    .lead { font-size: 22px; }
+    .grp + .grp { margin-top: var(--s-13); }
+    .grp > h2 { margin-bottom: var(--s-9); }
+  }
+</style>

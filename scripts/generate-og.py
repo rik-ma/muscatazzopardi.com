@@ -6,6 +6,7 @@ Renders 1200x630 PNGs to public/og/:
   - default-v2.png     - the home headline (used for Home, Work with me, Growth Levers and the rest)
   - <slug>-v2.png      - one per published entry in content/essays and content/playbooks,
                          title pulled from frontmatter
+  - research/<slug>-v2.png - one per published entry in content/research
   - tools/<slug>-v2.png - one per owner tool, from the `og-title` line of its master in content/pages/tools
                          (index.md is the /tools page)
 
@@ -36,7 +37,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FONT = "data:font/woff2;base64," + base64.b64encode((ROOT / "public" / "fonts" / "archivo-var.woff2").read_bytes()).decode()
 TALLY = json.loads((ROOT / "src" / "data" / "tally.json").read_text(encoding="utf-8"))
 OG_DIR = ROOT / "public" / "og"
-CONTENT_DIRS = [ROOT / "content" / "essays", ROOT / "content" / "playbooks"]
+CONTENT_DIRS = [ROOT / "content" / "essays", ROOT / "content" / "playbooks", ROOT / "content" / "research"]
 TOOLS_DIR = ROOT / "content" / "pages" / "tools"
 
 WIDTH, HEIGHT = 1200, 630
@@ -144,6 +145,8 @@ def main() -> None:
                 print(f"skip (no title found): {md_file.relative_to(ROOT)}")
                 continue
             slug = md_file.relative_to(content_dir).with_suffix("").as_posix()
+            if content_dir.name == "research":
+                slug = f"research/{slug}"
             jobs.append((slug, title))
 
     # the owner tools: their masters are pages, not collection entries, so the card's words are their og-title line

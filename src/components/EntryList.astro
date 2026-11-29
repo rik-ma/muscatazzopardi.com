@@ -1,14 +1,20 @@
 ---
-// The index of essays or playbooks, set as a magazine's contents page: newest first (the page sorts), the newest one
+// The index of essays, playbooks or research, set as a magazine's contents page: newest first (the page sorts), the newest one
 // at cover scale, then the rest. Each row has its month and year as type on the left, the title as a statement with
 // its description, and on the right the mark of the lever the piece is about (src/data/related.ts), linked to its
-// place on /growth-levers. Title and description come from each entry's frontmatter.
+// place on /growth-levers. Title and description come from each entry's frontmatter; a research entry adds its collection date and sample.
 import RelatedMark from './RelatedMark.astro';
 import { related } from '../data/related';
 
-interface Entry { id: string; data: { title: string; description: string; date: Date; lever?: number; related?: string } }
-interface Props { entries: Entry[]; base: '/writing' | '/playbooks' }
-const { entries, base } = Astro.props;
+interface Entry { id: string; data: { title: string; description: string; date: Date; lever?: number; related?: string; collected?: Date; sample?: string } }
+interface Props {
+  entries: Entry[];
+  base: '/writing' | '/resources' | '/research';
+  /** Set the first entry at cover scale (the default). */
+  cover?: boolean;
+}
+const { entries, base, cover = true } = Astro.props;
+const day = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const month = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
 const year = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', timeZone: 'UTC' });
 ---
@@ -17,11 +23,12 @@ const year = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', timeZ
   {entries.map((e, i) => {
     const rel = related(e.data);
     return (
-      <li class:list={['g', 'item', { first: i === 0 }]}>
+      <li class:list={['g', 'item', { first: cover && i === 0 }]}>
         <time class="sp when" style="--a:1;--n:2" datetime={e.data.date.toISOString().slice(0, 10)}><span class="h mo">{month(e.data.date)}</span> <span class="yr">{year(e.data.date)}</span></time>
         <div class="sp what" style="--a:3;--n:7">
           <h2 class="h"><a href={`${base}/${e.id}`}>{e.data.title}</a></h2>
           <p class="txt desc">{e.data.description}</p>
+          {e.data.sample && e.data.collected && <p class="lab fact">Collected {day(e.data.collected)}. {e.data.sample}</p>}
         </div>
         {rel && (
           <div class="sp about" style="--a:11;--n:3">
@@ -46,6 +53,7 @@ const year = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', timeZ
   h2 a { text-decoration: none; display: inline-block; padding-block: var(--s-1); }
   h2 a:hover { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.1em; }
   .desc { margin-top: var(--s-4); font-size: 20px; line-height: 1.45; max-width: 34em; }
+  .fact { margin-top: var(--s-4); max-width: 38em; color: var(--soft); }
   .about { padding-top: var(--s-2); }
   .about :global(.rm) { width: 240px; }
   .nm { margin-top: var(--s-3); font-family: var(--font-label); font-weight: 600; font-size: 16px; line-height: 1.25; }

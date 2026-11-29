@@ -23,7 +23,7 @@ npx wrangler pages deploy dist --project-name muscatazzopardi --branch main --co
 git add -A && git commit -m "..." && git push   # backup to GitHub
 ```
 
-If an essay/playbook was added or renamed, run
+If an essay, playbook or research page was added or renamed, run
 `python scripts/generate-og.py` before the build so its OG card exists.
 
 ---
@@ -130,6 +130,6 @@ npm run build
 npx wrangler pages deploy dist
 ```
 
-If a new essay or playbook was added, run
+If a new essay, playbook or research page was added, run
 `python scripts/generate-og.py` first so its OG card exists in
 `public/og/` before the build picks it up.
