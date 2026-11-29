@@ -71,6 +71,7 @@ long-term commitments.
 ## Research
 
 - [Your first salesperson is a locum](https://muscatazzopardi.com/research/what-b2b-firms-hire-to-grow/): When owner-led B2B firms hire to grow, two in three hire someone to sell. In knowledge work the expert closes the deal, so the owner has to hand the first hire their relationships in person.
+- [Judge your trade show a year later](https://muscatazzopardi.com/research/who-comes-back-to-the-stand/): At two large US industrial trade shows, only 29% to 37% of companies new to the exhibitor list booked again the next year, against 73% to 74% of repeat exhibitors. For a services firm with a long sales cycle, the decision to go back usually comes before the work could arrive.
 
 ## Playbooks
 

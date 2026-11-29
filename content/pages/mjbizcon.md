@@ -42,6 +42,9 @@ Under the email field: I'll send you the results and add you to my newsletter, a
 Button: Send my answers
 
 After a successful send: Thank you. I'll publish everyone's answers after the show.
+Under it: If we spoke today, connect with me on LinkedIn. Scan the code with your own phone, or tap the button if you're already on yours.
+A QR code of the LinkedIn profile, then an outline button: Connect with me on LinkedIn (opens linkedin.com/in/richardmuscatazzopardi in a new tab).
+Then text links: Ask me for a 30-minute call (to the form on /cannabis); See what I found when I asked AI tools about suppliers; Next person.
 
 Link after a successful send: See what I found when I asked AI tools about suppliers (to /cannabis)
 

@@ -88,7 +88,13 @@ const questions = [
 
     <div class="done" id="surveyDone" hidden>
       <p class="thanks" id="surveyDoneMsg" role="status"></p>
+      <div class="li">
+        <p class="li-ask">If we spoke today, connect with me on LinkedIn. Scan the code with your own phone, or tap the button if you’re already on yours.</p>
+        <img class="li-qr" src="/images/linkedin-qr.svg" width="180" height="180" alt="QR code that opens Richard Muscat Azzopardi’s LinkedIn profile" />
+        <Button href="https://www.linkedin.com/in/richardmuscatazzopardi" variant="alt" data-cta-location="mjbizcon-linkedin" target="_blank" rel="noopener">Connect with me on LinkedIn</Button>
+      </div>
       <div class="links">
+        <TextLink href="/cannabis#talk" id="surveyCall" data-cta-location="mjbizcon-call">Ask me for a 30-minute call</TextLink>
         <TextLink href="/cannabis" id="surveyAi">See what I found when I asked AI tools about suppliers</TextLink>
         <TextLink id="surveyNext">Next person</TextLink>
       </div>
@@ -148,6 +154,9 @@ const questions = [
 
   .done { margin-top: var(--s-9); }
   .thanks { font-family: var(--font-text); font-size: 30px; line-height: 1.25; text-wrap: balance; }
+  .li { margin-top: var(--s-7); display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-4); }
+  .li-ask { font-family: var(--font-label); font-weight: 500; font-size: 18px; line-height: 1.45; max-width: 34em; }
+  .li-qr { display: block; width: 180px; height: 180px; image-rendering: pixelated; }
   .links { margin-top: var(--s-7); display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); }
   .links :global(.txtlink) { min-height: 48px; }
   @media (min-width: 760px) { .survey { padding-top: var(--s-12); } }

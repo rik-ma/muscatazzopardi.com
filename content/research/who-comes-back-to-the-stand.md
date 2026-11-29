@@ -1,72 +1,65 @@
 ---
-title: "Who comes back to the stand"
-description: "Exhibitor lists from two large US industrial trade shows and one UK show, 2024 to 2026: a third of exhibitors never came back, and newcomers left most."
-draft: true
+title: "Judge your trade show a year later"
+description: "At two large US industrial trade shows, only 29% to 37% of companies new to the exhibitor list booked again the next year, against 73% to 74% of repeat exhibitors. For a services firm with a long sales cycle, the decision to go back usually comes before the work could arrive."
 date: 2026-11-29
 collected: 2026-11-28
 sample: "Exhibitor lists from two large US industrial trade shows (2024 to 2026) and one UK show (2025 to 2026): 1,617 and 467 companies on the first US lists, 339 on the UK list."
 sampleSize: 2423
 covers: "2024/2026"
-measurement: "Exhibitor lists copied from each organizer's public directory on 28 November 2026, cleaned, and matched year to year by company name (exact match first, then a strict fuzzy match). A company returns if it matches a company on the next year's list. A hand check covered all 37 fuzzy matches and 30 exact matches with different spellings."
+measurement: "Exhibitor lists copied from each organizer's public directory on 28 November 2026, cleaned, and matched year to year by company name (exact match first, then a strict fuzzy match). A company returns if it matches a company on the next year's list. An AI assistant checked all 37 fuzzy matches and 30 exact matches with different spellings."
 variables:
   - "Companies on each year's exhibitor list"
   - "Share of one year's exhibitors on the next year's list"
   - "Share of the 2024 exhibitors present in all three years, in two of the three, and never again"
   - "Return rate of companies new to the list against companies on the two previous lists"
 links:
-  - href: "/growth-levers#in-person"
-    text: "Read about the in-person lever"
   - href: "/tools/quotes-gone-quiet"
     text: "Count the quotes nobody chased"
 lever: 7
 order: 2
 ---
 
-> **In short.** At a large US industrial trade show, 34% of the 1,617 companies that exhibited in 2024 never exhibited again in 2025 or 2026. Companies new to the 2025 list came back at 29%, against 74% of the companies that had exhibited in both earlier years.
+You booked the stand at the big industry conference months ago. Between the space, the sponsorship, the travel and a week of three senior people who would otherwise be billing, it's one of the larger checks the firm will write this year. They came home with a stack of business cards and a handful of good conversations. Three months later none of it has turned into work, and at the next management meeting somebody says what everyone is thinking: shows don't work for us. Thomas Bonoma of Harvard Business School heard the same mood from managers in 1983: "To many managers, trade shows are, at best, a necessary evil, to be endured rather than exploited."
 
-## What I'd make of it
+## Who comes back
 
-The headline number matters less to me than who left. At the larger US show, 29% of the 733 companies new to the 2025 list came back in 2026, and 74% of the 1,008 that had exhibited in 2024 and 2025 did. The smaller US show gives the same split: 37% of 212 newcomers and 73% of 256 repeat exhibitors. A company that has booked a stand twice has usually made up its mind. A company on its first booking is still finding out.
+In November 2026 I copied the exhibitor lists for 2024, 2025 and 2026 from the public directories of two large US industrial trade shows, one for metal fabrication and one for industrial 3D printing, and matched the companies from year to year. At the metal-fabrication show, 34% of the 1,617 companies that exhibited in 2024 didn't exhibit again in either of the next two years. At the 3D-printing show, 40% of 467 didn't.
 
-A list records a booking and tells me nothing about why a company stayed away. My guess, which I haven't tested, is that a show pays when somebody follows up the conversations afterward, and that a firm which sends a team without a plan for the week after sees little for its money and doesn't book a second year. A stand costs the booking, the build, the travel and a week of your best people, so a second year is a real decision.
+Most of the companies that leave are new to the list. At the metal-fabrication show, 787 of the 1,741 companies on the 2025 list didn't book for 2026, and two in three of those hadn't been on the 2024 list. Only 29% of the 733 newcomers came back, against 74% of the 1,008 companies that had exhibited in both earlier years. At the 3D-printing show it was 37% of 212 newcomers against 73% of 256 repeat exhibitors. Every year a third or more of each list is new names, and most of them don't book a second year.
 
-If you exhibit, the number to find is your own: of the buyers you met at the last show, how many got a call within a week, and how many of those turned into a quote? You can pull that from your own notes on Monday. The quotes that went quiet after a show are a good place to start.
+These are industrial shows, and most of their exhibitors sell equipment. I haven't counted the conferences where accounting, engineering, consulting or IT services firms take stands. But the timing problem below applies to any firm whose large deals take months, and that includes most professional services firms.
 
-## How I counted
+Part of that gap is self-selection, because a company on its third booking has already found the show worth it. A listing can't tell me why anyone left, and some of the leavers made the right call. But a newcomer has to decide at an awkward moment.
 
-On 28 November 2026 I copied the exhibitor lists from each organizer's public directory, one request at a time with a pause between requests. Three shows: two large US industrial trade shows with lists for 2024, 2025 and 2026, and one UK show with lists for 2025 and 2026. I do not name the shows or any exhibitor. I removed the organizers' own entries and kept the associations and publications that exhibit too.
+## The decision comes before the orders
 
-**Matching.** I matched companies by name. I lowered the case, folded accents, and dropped legal endings such as Inc and Ltd. Exact matches came first, then a strict fuzzy pass on the names left over. A company counts once a year, and it returns if it matches a company on the next year's list. For the three-year cohort I matched 2024 to 2025, 2025 to 2026 and 2024 to 2026 directly, so a company that skips a year still counts. Intervals are 95% Wilson intervals.
+In a business where a large deal takes six to twelve months, a show is where a sale starts. The finance director you met in October may need you next summer, when their budget opens, their system needs replacing or their current adviser lets them down. The organizer wants next year's booking long before then. A firm that judges its first show on orders by the rebooking deadline will nearly always call it a failure, because the orders haven't had time to arrive.
 
-**Companies that exhibited again the next year**
+## Where the money goes missing
 
-| Show | Years | Companies in the first year | Exhibited again | 95% interval |
-|---|---|---|---|---|
-| Larger US show | 2024 to 2025 | 1,617 | 62.3% (1,008) | 59.9 to 64.7 |
-| Larger US show | 2025 to 2026 | 1,741 | 54.8% (954) | 52.5 to 57.1 |
-| Smaller US show | 2024 to 2025 | 467 | 54.8% (256) | 50.3 to 59.3 |
-| Smaller US show | 2025 to 2026 | 468 | 56.8% (266) | 52.3 to 61.3 |
-| UK show | 2025 to 2026 | 339 | 51.9% (176) | 46.6 to 57.2 |
+In my experience, most firms lose what a show is worth in the weeks after it. The cards go into a spreadsheet, each buyer gets one email, and the team goes back to client work, because in a firm of 60 or 100 people the consultants who staffed the stand are the same people with billable hours to hit. A firm that works this way throws away the one advantage a show gives it. In a field study of industrial distributors, the marketing researchers Timothy Smith, Srinath Gopalakrishna and Paul Smith found that "follow-up sales efforts generate higher sales productivity when customers have already been exposed to the firm's product at a trade show." In a services firm, the product the buyer saw was your people.
 
-**The 2024 exhibitors, followed for two more years**
+Follow-up also takes more than one try. When a client and I went through their quotes, the ones their team followed up with one call closed at 9%, and the ones they called four times closed at 43%. Those weren't show leads, and the team may have chased hardest the quotes it already expected to win, so part of that gap is judgment. Most teams I've worked with still stop after the first call.
 
-| Show | Companies | All three years | 2024 and 2025 only | 2024 and 2026 only | Never again |
-|---|---|---|---|---|---|
-| Larger US show | 1,617 | 45.8% (741) | 16.5% (267) | 3.6% (59) | 34.0% (550) |
-| Smaller US show | 467 | 40.0% (187) | 14.8% (69) | 4.9% (23) | 40.3% (188) |
+So before anyone flies out, decide who calls whom in the week after the show, and put those calls in their diaries next to the client work.
 
-New names made up 34% to 45% of each year's list across the five year-pairs above. I use the UK show for its own row only, because it has one year-pair.
+## Pick a format where buyers hear you think
 
-**How you can check it.** The organizers' directories are public. Copy two years of a list, normalize the names the way I describe and match them.
+For a services firm, a stand is often the weakest way to be at a show. A buyer of advice or expertise wants to hear how you think about their problem, and a booth gives you two minutes with whoever walks past. For a development agency I work with, I set up a short session at an industry event with 12 people from one of the markets they sell to. Six of the twelve booked meetings afterward.
 
-**The match check.** An AI assistant checked all 37 fuzzy matches and 30 exact matches whose spellings differ, 67 in all. Four pairs looked doubtful, and no rate moves by a point if they are wrong. A near-miss check on unmatched names found a few true matches my rules miss, and those pull the return rates down by about 0.2 points.
+Before you book, decide who you want to meet, by name, and ask them for a meeting before the show. Then decide what you'll run besides the stand, or instead of it: a short session, a breakfast, a dinner for a dozen buyers.
 
-**Caveats.**
+## What to count before you rebook
 
-- A listing records a booking. It doesn't tell me who attended, who staffed the stand or who got value.
-- "Newcomers" are companies on one year's list and not on the year before. Some may have exhibited earlier.
-- A company that exhibits under a new trading name or a parent's name counts as a leaver. A company that skips a year counts as a leaver in a year-pair and as a returner in the three-year cohort.
-- The larger US show's organizer used a different directory platform in 2024 than in 2025 and 2026. Name formats differ, which can only lower the match rate.
-- None of the shows lists stand size, and 98% of exhibitors have a single booth, so I can't cut the data by size of stand.
-- Three shows in two sectors, with three years of data for two of them. I can say nothing about trade shows in general from industrial ones.
-- I did not check the organizers' own claims of exhibitor totals against these counts.
+You can't count orders by the rebooking deadline, but you can count what leads to them:
+
+- How many people did you meet whom you'd want to talk to again?
+- How many of them got a call or a meeting request within a week?
+- How many meetings followed, and how many quotes?
+- What are the quotes that went quiet worth? My [quotes-gone-quiet tool](/tools/quotes-gone-quiet) gives you an estimate in a few minutes. Chase them before you decide.
+
+If those numbers are thin because nobody followed up, you haven't tested the show yet. Steve Blank, the Silicon Valley entrepreneur and Stanford lecturer, set a blunt test for going back: "If leads from this show do not turn into orders, why are we going again next year?" I'd apply it a year after the show, to leads somebody followed up. If those still didn't turn into orders, leave. Some shows are wrong for some firms, and plenty of the companies that never came back decided correctly.
+
+---
+
+*About the numbers. I copied each organizer's public exhibitor list on 28 November 2026 and matched companies by name from year to year. A listing records a booking, and "new to the list" means absent the year before. [Data and method](/research/who-comes-back-to-the-stand/method)*

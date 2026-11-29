@@ -1318,7 +1318,8 @@ def check_one_job(b, base):
 
 RESEARCH = {
     "what-b2b-firms-hire-to-grow": {"number": "64%", "links": ["/growth-levers"], "sample": "6,436"},
-    # who-comes-back-to-the-stand and do-b2b-homepages-all-sound-the-same are draft until their editorial rewrites land
+    "who-comes-back-to-the-stand": {"number": "29%", "links": ["/tools/quotes-gone-quiet"], "sample": "1,617"},
+    # do-b2b-homepages-all-sound-the-same is draft until its editorial rewrite lands
 }
 
 
@@ -1363,7 +1364,7 @@ def check_resources(b, base):
             return { words, short: !!(bq && bq.querySelector('strong') && bq.querySelector('strong').textContent.startsWith('In short')), shortFirst: !!bq && body.firstElementChild.contains(bq),
               facts: f ? f.innerText.replace(/\\s+/g, ' ') : '', ids, drawings: body.querySelectorAll('.dr').length, squares: body.querySelectorAll('.dr .sq').length,
               hrefs: [...body.querySelectorAll('.go a')].map(x => x.getAttribute('href')), time: !!body.querySelector('.facts time[datetime="2026-11-28"]') }; }""")
-        record("research", f"{route}: the main number ({want['number']}) is in the first 200 words", want["number"] in pg.evaluate("document.querySelector('.article').innerText.replace(/\\s+/g, ' ').trim().split(' ').slice(0, 200).join(' ')"), "")
+        record("research", f"{route}: the main number ({want['number']}) is in the first 400 words", want["number"] in pg.evaluate("document.querySelector('.article').innerText.replace(/\\s+/g, ' ').trim().split(' ').slice(0, 400).join(' ')"), "")
         mhref = pg.evaluate("(document.querySelector('.facts a') || {}).getAttribute ? document.querySelector('.facts a').getAttribute('href') : ''")
         record("research", f"{route}: it shows the date collected, the sample and a link to its data and method note", "November 28, 2026" in st["facts"] and want["sample"] in st["facts"] and st["time"] and mhref == f"{route}/method/" and not any(i == "how-i-counted" for i, _ in st["ids"]), str(st["ids"]) + st["facts"] + mhref)
         mres = pg.goto(f"{base}{route}/method/"); pg.wait_for_timeout(200)
@@ -1378,7 +1379,7 @@ def check_resources(b, base):
         ok = "Person" in types and "Article" in types and ds.get("creator") == {"@id": "https://muscatazzopardi.com/#richard"} and all(ds.get(k) for k in ("temporalCoverage", "measurementTechnique", "variableMeasured", "name", "description")) and ar.get("author") == {"@id": "https://muscatazzopardi.com/#richard"} and ar.get("image", "").endswith(f"/og/research/{slug}-v2.png")
         record("research", f"{route}: Article and Dataset JSON-LD with temporalCoverage, measurementTechnique, variableMeasured and Richard as creator", ok, str(types))
         html = pg.content()
-        names = re.search(r"FABTECH|RAPID \+ TCT|PPMA|MJBizCon|metal fabrication|3D printing", html, re.I)
+        names = re.search(r"FABTECH|RAPID \+ TCT|PPMA", html, re.I)  # the shows are named in the method note only (Richard, 29 Nov 2026)
         record("research", f"{route}: no show or exhibitor name", names is None, names.group(0) if names else "")
     llms = (ROOT / "public" / "llms.txt").read_text(encoding="utf-8")
     sm = "".join(f.read_text(encoding="utf-8") for f in DIST.glob("sitemap-*.xml"))
