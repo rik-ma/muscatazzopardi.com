@@ -1,7 +1,7 @@
 ---
 title: "Do B2B homepages all sound the same?"
 description: "I read the homepages of 300 B2B firms found through local search in the US and UK. 11% name the customer they serve in the headline, and 28% of headline pairs could swap."
-draft: true
+draft: false
 date: 2026-11-29
 collected: 2026-11-28
 sample: "Homepages of 300 B2B firms found through local search in the US and UK (150 in each country, seven trades), and 350 pairs of headlines from different firms in the same trade."
@@ -27,9 +27,15 @@ order: 3
 
 I don't read any of this as a sign that the firms are bad at their work. I'd guess most of their business comes from people who already know them, and the words on their sites are the words their trade uses with suppliers. An engineer, an IT director and a freight buyer all say "solutions", "expertise" and "partner" when they talk about suppliers, so a firm that uses those words sounds fluent to its own buyers. A stranger who lands on the page reads the same few words on ten sites in a row. That is my reading of the pattern, and I haven't tested it.
 
+<div data-fig="wall"></div>
+
 The way out is cheap. Only 6% of the 300 put a result with a number in the headline, and 11% name a customer. A headline with a named kind of buyer or a number is hard to swap, because no other firm in the trade could say it. The owner usually knows both facts already: years in business, a client count, the kind of buyer you serve best.
 
+<div data-fig="mock-header"></div>
+
 A firm that wins on referral has little reason to say who it is for, because the person who recommends it has already said so. A website written once from a template keeps the safe words. A buyer who is a stranger reads the page cold, and the headline either tells them they are in the right place or doesn't.
+
+<div data-fig="then-and-now"></div>
 
 ## How I counted
 
@@ -56,6 +62,10 @@ On 28 November 2026 I collected the homepage of 300 B2B firms and read each one'
 A number or proof near the top appeared on 127 of 300 homepages (42.3%), and 19 firms (6.3%) put a digit in the headline itself. I fixed a list of 19 stock-phrase patterns before counting. "Solutions" appeared in the headline or subhead of 19.7% of the homepages, "expert" or "expertise" in 13.0%, "experience" or "years of" in 12.7% and "partner" in 12.3%.
 
 **The swap test.** For each trade I drew 50 random pairs of headlines from different firms, 350 pairs in all. The model judged whether the two firms could swap headlines with no change of words. I told it to answer no if a headline contains something only one firm could say: a place, a number, a named niche, a product. I made the test strict on purpose, and a looser test would give a higher share. 99 of 350 pairs (28.3%) could swap. I read 16 pairs myself and disagreed with none of the verdicts.
+
+<div data-fig="swap-pairs"></div>
+
+<div data-fig="swap-by-trade"></div>
 
 **How you can check it.** Read your competitors' headlines for your trade and city and run the swap test by hand. The question is whether two firms could trade headlines and nobody would notice.
 

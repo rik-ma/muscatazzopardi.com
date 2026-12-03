@@ -1,0 +1,21 @@
+---
+// Picks the component for one research figure by its `type` (src/data/research-figures.ts). A figure with no type is the
+// original unit-square drawing. `seed` keeps each drawing's squares the same on every build.
+import Drawing from './Drawing.astro';
+import Rows from './Rows.astro';
+import Shots from './Shots.astro';
+import Pairs from './Pairs.astro';
+import Mock from './Mock.astro';
+import Compare from './Compare.astro';
+import type { AnyFig } from '../../data/research-figures';
+
+interface Props { fig: AnyFig; seed: number }
+const { fig, seed } = Astro.props;
+---
+
+{(fig.type === undefined || fig.type === 'squares') && <Drawing say={fig.say} alt={fig.alt} panels={fig.panels} key={fig.key} seed={seed} />}
+{fig.type === 'rows' && <Rows say={fig.say} alt={fig.alt} rows={fig.rows} key={fig.key} count={fig.squares} seed={seed} />}
+{fig.type === 'shots' && <Shots say={fig.say} alt={fig.alt} items={fig.items} />}
+{fig.type === 'pairs' && <Pairs say={fig.say} alt={fig.alt} pairs={fig.pairs} />}
+{fig.type === 'mock' && <Mock say={fig.say} alt={fig.alt} before={fig.before} after={fig.after} firm={fig.firm} note={fig.note} />}
+{fig.type === 'compare' && <Compare say={fig.say} alt={fig.alt} items={fig.items} />}

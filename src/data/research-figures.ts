@@ -1,17 +1,78 @@
-// The drawings on each research page (components/research/Drawing.astro), keyed by the research entry's slug. Every count
+// The figures on each research page (components/research/Figure.astro picks the drawing by `type`), keyed by the research entry's slug. Every count
 // is a figure from the entry's findings, drawn as squares: the figure in type is exact, the squares are rounded to the
 // nearest whole square and the label says so where it matters. Ink is the group the figure counts, yellow a second
 // group, an outline the rest.
 import type { Kind } from '../scripts/tools/marks';
 
-export interface Fig {
-  say: string;
+/** What a square is, and what each kind means. */
+type KeyItem = { kind: Kind; text: string };
+
+/** Shared by every figure. `id` is what a marker in the master points at: `<div data-fig="swap-by-trade"></div>` on its own
+ *  line puts the figure with that id there. A figure without an `id` (or whose id no marker uses) goes after the facts block. */
+interface Base {
+  id?: string;
+  /** Plain-text label for screen readers. */
   alt: string;
-  panels: { fig: string; label: string; counts: [Kind, number][]; cols?: number }[];
-  key: { kind: Kind; text: string }[];
 }
 
-export const figures: Record<string, Fig[]> = {
+/** `squares`: a sentence, then one or more panels of 100 unit squares (components/research/Drawing.astro). `key` is the legend. */
+export interface Fig extends Base {
+  type?: 'squares';
+  say: string;
+  panels: { fig: string; label: string; counts: [Kind, number][]; cols?: number }[];
+  key: KeyItem[];
+}
+
+/** `rows`: a labelled list. Each row is a label, the exact figure in type and a row of unit squares (components/research/Rows.astro).
+ *  `value` is the share in percent (0 to 100): ink is `value`, yellow (a second group) is `second`, the rest is an outline.
+ *  Rows draw in the order given. */
+export interface RowsFig extends Base {
+  type: 'rows';
+  say: string;
+  rows: { label: string; fig: string; note?: string; value: number; second?: number }[];
+  key: KeyItem[];
+  /** Squares in a row; the whole row is 100% (default 20, so one square is 5%). */
+  squares?: number;
+}
+
+/** `shots`: a wall of anonymized screenshots under /images/research/<slug>/ (components/research/Shots.astro). The reveal sits
+ *  behind a native <details> ("Which trade?"). Firm names, logos, phones, emails and addresses are blurred or removed. */
+export interface ShotsFig extends Base {
+  type: 'shots';
+  say: string;
+  items: { src: string; alt: string; width: number; height: number; reveal: string }[];
+}
+
+/** `pairs`: two headlines from different firms in the same trade, side by side, with the verdict (components/research/Pairs.astro).
+ *  Real headlines only, never tied to a firm. `stops` is what only one firm could say ("a place", "a number"). */
+export interface PairsFig extends Base {
+  type: 'pairs';
+  say: string;
+  pairs: { trade: string; a: string; b: string; verdict: 'Could swap' | "Couldn't swap"; stops?: string[] }[];
+}
+
+/** `mock`: two made-up homepage headers, before and after, drawn in HTML and CSS (components/research/Mock.astro).
+ *  `note` is required: every line about a made-up firm carries that label. `firm` is the wordmark (default "Brackwell Controls"). */
+export interface MockFig extends Base {
+  type: 'mock';
+  say?: string;
+  before: { label: string; headline: string; sub: string };
+  after: { label: string; headline: string; sub: string };
+  firm?: string;
+  note: string;
+}
+
+/** `compare`: two screenshots side by side with a short label each, e.g. "2019" and "2026" (components/research/Compare.astro). */
+export interface CompareFig extends Base {
+  type: 'compare';
+  say?: string;
+  items: [CompareItem, CompareItem];
+}
+export interface CompareItem { src: string; alt: string; width: number; height: number; label: string }
+
+export type AnyFig = Fig | RowsFig | ShotsFig | PairsFig | MockFig | CompareFig;
+
+export const figures: Record<string, AnyFig[]> = {
   'what-b2b-firms-hire-to-grow': [
     {
       say: 'Of 100 firms with a growth role open, 64 were hiring for sales, 30 for account management and 25 for marketing. A firm can hire for more than one, so the three add up to more than 100.',
@@ -77,6 +138,62 @@ export const figures: Record<string, Fig[]> = {
         { fig: '6', label: 'lead with a result that has a number in it', counts: [['ink', 6], ['empty', 94]] },
       ],
       key: [{ kind: 'ink', text: 'Headline leads with it' }, { kind: 'empty', text: 'Leads with something else' }],
+    },
+    // PLACEHOLDER figures, one of each new type, to see the page work. Replace with the real data before publishing.
+    {
+      type: 'rows',
+      id: 'swap-by-trade',
+      say: 'Share of headline pairs that could swap, by trade. Each square is 5%.',
+      alt: 'Rows of 20 squares. Engineering consultancy: 48% (24 of 50 pairs). IT managed services: 36%. Logistics: 20%.',
+      rows: [
+        { label: 'Engineering consultancy', fig: '48%', note: '24 of 50 pairs', value: 48 },
+        { label: 'IT managed services', fig: '36%', note: '18 of 50 pairs', value: 36 },
+        { label: 'Logistics', fig: '20%', note: '10 of 50 pairs', value: 20, second: 10 },
+      ],
+      key: [{ kind: 'ink', text: 'Pairs that could swap' }, { kind: 'gap', text: 'Pairs that nearly could' }, { kind: 'empty', text: 'Pairs that could not' }],
+    },
+    {
+      type: 'shots',
+      id: 'wall',
+      say: 'Six homepages, firm names and logos blurred. Guess the trade, then open it.',
+      alt: 'Six anonymized homepage screenshots, each with the trade hidden behind a Which trade? control.',
+      items: [
+        { src: '/images/research/do-b2b-homepages-all-sound-the-same/placeholder-1.jpg', alt: 'A B2B homepage with the firm name and logo blurred', width: 1440, height: 900, reveal: 'IT managed services, UK' },
+        { src: '/images/research/do-b2b-homepages-all-sound-the-same/placeholder-2.jpg', alt: 'A B2B homepage with the firm name and logo blurred', width: 1440, height: 900, reveal: 'Logistics, US' },
+        { src: '/images/research/do-b2b-homepages-all-sound-the-same/placeholder-3.jpg', alt: 'A B2B homepage with the firm name and logo blurred', width: 1440, height: 900, reveal: 'Engineering consultancy, UK' },
+        { src: '/images/research/do-b2b-homepages-all-sound-the-same/placeholder-4.jpg', alt: 'A B2B homepage with the firm name and logo blurred', width: 1440, height: 900, reveal: 'Industrial automation, US' },
+        { src: '/images/research/do-b2b-homepages-all-sound-the-same/placeholder-5.jpg', alt: 'A B2B homepage with the firm name and logo blurred', width: 1440, height: 900, reveal: 'Professional services, UK' },
+        { src: '/images/research/do-b2b-homepages-all-sound-the-same/placeholder-6.jpg', alt: 'A B2B homepage with the firm name and logo blurred', width: 1440, height: 900, reveal: 'Commercial fit-out, US' },
+      ],
+    },
+    {
+      type: 'pairs',
+      id: 'swap-pairs',
+      say: 'Two pairs of headlines from different firms in the same trade.',
+      alt: 'Two pairs of headlines. The first pair could swap; the second could not.',
+      pairs: [
+        { trade: 'IT managed services', a: 'Technology solutions that move your business forward', b: 'Expert IT support you can rely on', verdict: 'Could swap' },
+        { trade: 'Logistics', a: 'Freight for Leeds importers, delivered in 48 hours', b: 'Your trusted logistics partner', verdict: "Couldn't swap", stops: ['a place', 'a number'] },
+      ],
+    },
+    {
+      type: 'mock',
+      id: 'mock-header',
+      say: 'The same header, with and without a headline another firm could not say.',
+      alt: 'Two made-up homepage headers for Brackwell Controls, before and after the headline change.',
+      before: { label: 'Before', headline: 'Innovative control solutions', sub: 'Quality and expertise you can trust since 1994.' },
+      after: { label: 'After', headline: 'Panels for Midlands food plants, wired in 6 weeks', sub: 'We have built 212 since 1994.' },
+      note: 'Brackwell Controls is a made-up firm. These headlines are not real.',
+    },
+    {
+      type: 'compare',
+      id: 'then-and-now',
+      say: 'One homepage, seven years apart.',
+      alt: 'Two anonymized screenshots of the same homepage, 2019 and 2026.',
+      items: [
+        { src: '/images/research/do-b2b-homepages-all-sound-the-same/placeholder-1.jpg', alt: 'The homepage in 2019, firm name blurred', width: 1440, height: 900, label: '2019' },
+        { src: '/images/research/do-b2b-homepages-all-sound-the-same/placeholder-2.jpg', alt: 'The homepage in 2026, firm name blurred', width: 1440, height: 900, label: '2026' },
+      ],
     },
   ],
 };

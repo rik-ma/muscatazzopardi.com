@@ -1,0 +1,56 @@
+---
+// Headline pairs on a research page: two homepage headlines from different firms in the same trade, side by side (stacked on
+// a phone), then the verdict of the swap test and what only one firm could say. Real headlines, never tied to a firm: the
+// pair carries the trade and nothing else. "Could swap" gets the one yellow highlight, behind ink.
+interface Pair {
+  trade: string;
+  a: string;
+  b: string;
+  verdict: 'Could swap' | "Couldn't swap";
+  /** What only one firm could say, e.g. ["a place", "a number"]. */
+  stops?: string[];
+}
+interface Props {
+  say: string;
+  alt: string;
+  pairs: Pair[];
+}
+const { say, alt, pairs } = Astro.props;
+---
+
+<figure class="pr" role="group" aria-label={alt}>
+  <p class="say">{say}</p>
+  <ul class="pairs">
+    {pairs.map((p) => (
+      <li class="pair">
+        <div class="hl">
+          <p><span class="vh">First headline: </span>{p.a}</p>
+          <p><span class="vh">Second headline: </span>{p.b}</p>
+        </div>
+        <p class="lab vd">
+          <span class:list={['v', p.verdict === 'Could swap' && 'swap']}>{p.verdict}</span>
+          <span class="soft">{p.trade}{p.stops && p.stops.length > 0 && <> · only one firm could say {p.stops.join(', ')}</>}</span>
+        </p>
+      </li>
+    ))}
+  </ul>
+</figure>
+
+<style>
+  .pr { margin: var(--s-10) 0; max-width: none; }
+  .say { font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 22px; line-height: 1.3; max-width: 28em; }
+  .pr .pairs { margin: var(--s-8) 0 0; padding: 0; list-style: none; max-width: none; display: grid; gap: var(--s-9); }
+  .pr .pair { margin: 0; list-style: none; }
+  .hl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-8); }
+  .pr .hl p { margin: 0; max-width: none; font-family: var(--font-label); font-stretch: 100%; font-weight: 700; font-size: 26px; line-height: 1.15; letter-spacing: -0.005em; text-wrap: balance; overflow-wrap: break-word; }
+  .pr .vd { margin-top: var(--s-4); display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s-4); row-gap: var(--s-1); max-width: none; }
+  .v { font-weight: 700; }
+  .v.swap { background: var(--accent); color: var(--ink); padding: 0 var(--s-1); }
+  @media (max-width: 759px) {
+    .pr { margin: var(--s-9) 0; }
+    .say { font-size: 20px; }
+    .pr .pairs { gap: var(--s-8); }
+    .hl { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+    .pr .hl p { font-size: 22px; }
+  }
+</style>

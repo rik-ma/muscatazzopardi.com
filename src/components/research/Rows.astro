@@ -1,0 +1,86 @@
+---
+// A labelled list on a research page: each row is a label, the exact figure in type and a row of unit squares in the
+// tally's hand (src/scripts/tools/marks.ts). A row of 20 squares is 100%, so a square is 5% and the squares are rounded;
+// the figure in type is the exact one. Ink is the group the row counts, yellow inside an ink line a second group, an
+// outline the rest. Rows draw in the order given. On a phone the label and figure sit over the squares.
+import { squares, type Kind } from '../../scripts/tools/marks';
+
+interface Row {
+  label: string;
+  /** The figure in type, e.g. "48%". */
+  fig: string;
+  /** What the figure counts, e.g. "24 of 50 pairs". */
+  note?: string;
+  /** Percent drawn in ink (0 to 100). */
+  value: number;
+  /** Percent drawn in yellow, after the ink (a second group). */
+  second?: number;
+}
+interface Props {
+  say: string;
+  alt: string;
+  rows: Row[];
+  key: { kind: Kind; text: string }[];
+  /** Squares in a row; the whole row is 100% (default 20). */
+  count?: number;
+  seed?: number;
+}
+const { say, alt, rows, key, count = 20, seed = 1 } = Astro.props;
+const marks = rows.map((r, i) => {
+  const ink = Math.min(count, Math.max(0, Math.round((r.value / 100) * count)));
+  const gap = Math.min(count - ink, Math.max(0, Math.round(((r.second ?? 0) / 100) * count)));
+  const counts: [Kind, number][] = [['ink', ink]];
+  if (gap) counts.push(['gap', gap]);
+  counts.push(['empty', count - ink - gap]);
+  return squares(counts, seed * 7 + i + 1);
+});
+---
+
+<figure class="rw" role="group" aria-label={alt}>
+  <p class="say">{say}</p>
+  <ul class="rows">
+    {rows.map((r, i) => (
+      <li class="row">
+        <div class="nm">
+          <p class="lab l">{r.label}</p>
+          {r.note && <p class="lab soft n">{r.note}</p>}
+        </div>
+        <p class="fig">{r.fig}</p>
+        <div class="grid" style={`--cols:${count}`} set:html={marks[i]} aria-hidden="true" />
+      </li>
+    ))}
+  </ul>
+  <ul class="lab key">
+    {key.map((k) => <li><span set:html={squares([[k.kind, 1]], 99)} aria-hidden="true" /> {k.text}</li>)}
+  </ul>
+</figure>
+
+<style>
+  .rw { margin: var(--s-10) 0; max-width: none; }
+  .say { font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 22px; line-height: 1.3; max-width: 28em; }
+  .rw .rows { margin: var(--s-7) 0 0; padding: 0; list-style: none; max-width: none; display: grid; gap: var(--s-6); }
+  .rw .row { margin: 0; list-style: none; display: grid; grid-template-columns: 12em 112px minmax(0, 1fr); column-gap: var(--s-5); align-items: center; }
+  .l { font-weight: 600; font-size: 17px; line-height: 1.25; }
+  .rw .l, .rw .n { max-width: none; }
+  .rw .n { margin-top: var(--s-1); line-height: 1.25; }
+  .fig { font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 48px; line-height: 0.95; letter-spacing: -0.005em; word-spacing: 0.06em; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; text-align: right; }
+  .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 3px; max-width: 460px; }
+  .grid :global(.sq) { display: block; width: 100%; aspect-ratio: 1 / 1; overflow: visible; }
+  .grid :global(.sq path), .key :global(.sq path) { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  :global(.rw .sq-ink path) { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; }
+  :global(.rw .sq-gap path) { fill: var(--accent); stroke: var(--ink); stroke-width: 2.5; }
+  :global(.rw .sq-empty path) { fill: none; stroke: var(--accent-2); stroke-width: 1.5; }
+  .rw .key { margin: var(--s-7) 0 0; padding-left: 0; list-style: none; max-width: none; display: flex; flex-wrap: wrap; column-gap: var(--s-7); row-gap: var(--s-2); line-height: 1.3; }
+  .rw .key li { margin: 0; list-style: none; display: flex; align-items: center; gap: var(--s-2); }
+  .key li > span { display: block; width: 20px; flex: none; }
+  .key :global(.sq) { display: block; width: 20px; aspect-ratio: 1 / 1; overflow: visible; }
+  @media (max-width: 759px) {
+    .rw { margin: var(--s-9) 0; }
+    .say { font-size: 20px; }
+    .rw .rows { gap: var(--s-7); }
+    .rw .row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nm fig" "grid grid"; column-gap: var(--s-4); row-gap: var(--s-3); align-items: end; }
+    .nm { grid-area: nm; }
+    .fig { grid-area: fig; font-size: 40px; }
+    .grid { grid-area: grid; max-width: none; gap: 2px; }
+  }
+</style>

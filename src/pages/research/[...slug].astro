@@ -2,13 +2,13 @@
 // A research piece: an editorial essay on one study, with when I collected the data and from whom, the drawings, and
 // the link to the matching tool or lever after the last section. The plain data and method note lives at
 // /research/<slug>/method (content/research-methods/<slug>.md). The master is content/research/<slug>.md; its first
-// block is the In short box, each "##" is a section. The page puts the facts and the drawings (src/data/research-figures.ts)
-// after the In short box and the links after "What I'd make of it". Article and Dataset JSON-LD, one OG card.
+// block is the In short box, each "##" is a section. The page puts the facts and the unplaced figures (src/data/research-figures.ts)
+// after the In short box; a marker line in the master places a figure inside the text and the links after "What I'd make of it". Article and Dataset JSON-LD, one OG card.
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleLayout from '../../components/ArticleLayout.astro';
 import ArticleClose from '../../components/ArticleClose.astro';
-import Drawing from '../../components/research/Drawing.astro';
+import Figure from '../../components/research/Figure.astro';
 import { related } from '../../data/related';
 import { figures } from '../../data/research-figures';
 import { PERSON_ID } from '../../data/person';
@@ -45,6 +45,33 @@ const parts = html.split(/(?=<h2[\s>])/);
 const intro = parts[0] ?? '';
 const sections = parts.slice(1);
 const figs = figures[entry.id] ?? [];
+
+// A figure goes inside the text where the master has a marker on its own line: <div data-fig="swap-by-trade"></div>.
+// The HTML is split at each marker and the figure with that id (research-figures.ts) is drawn there. A figure with no id,
+// or whose id no marker uses, goes after the facts block. A marker with no figure stops the build.
+const MARKER = /<div data-fig="([^"]+)"><\/div>/g;
+type Piece = { html: string } | { fig: string };
+const pieces = (h: string): Piece[] => {
+  const out: Piece[] = [];
+  let at = 0;
+  for (const m of h.matchAll(MARKER)) {
+    out.push({ html: h.slice(at, m.index) }, { fig: m[1] });
+    at = m.index + m[0].length;
+  }
+  out.push({ html: h.slice(at) });
+  return out;
+};
+const introPieces = pieces(intro);
+const sectionPieces = sections.map(pieces);
+const placed = new Set<string>();
+for (const p of [...introPieces, ...sectionPieces.flat()]) {
+  if (!('fig' in p)) continue;
+  if (!figs.some((f) => f.id === p.fig)) throw new Error(`research/${entry.id}: marker data-fig="${p.fig}" has no figure with that id in src/data/research-figures.ts`);
+  if (placed.has(p.fig)) throw new Error(`research/${entry.id}: marker data-fig="${p.fig}" is used twice`);
+  placed.add(p.fig);
+}
+const loose = figs.map((f, i) => ({ f, seed: i + 1 })).filter(({ f }) => !f.id || !placed.has(f.id));
+const seedOf = (id: string) => figs.findIndex((f) => f.id === id) + 1;
 ---
 
 <BaseLayout
@@ -57,16 +84,18 @@ const figs = figures[entry.id] ?? [];
 >
   <main id="main">
     <ArticleLayout title={d.title} author="Richard Muscat Azzopardi" date={isoDate} dateText={long(d.date)} meta={`Collected ${long(d.collected)}`} rel={related(d)}>
-      <div class="intro" set:html={intro} />
+      <div class="intro">
+        {introPieces.map((p) => 'fig' in p ? <Figure fig={figs.find((f) => f.id === p.fig)!} seed={seedOf(p.fig)} /> : <Fragment set:html={p.html} />)}
+      </div>
       <dl class="facts lab">
         <div><dt>Collected</dt><dd><time datetime={d.collected.toISOString().slice(0, 10)}>{long(d.collected)}</time></dd></div>
         <div><dt>Sample</dt><dd>{d.sample}</dd></div>
         <div><dt>Method</dt><dd><a href={`/research/${entry.id}/method/`}>Data and method</a></dd></div>
       </dl>
-      {figs.map((f, i) => <Drawing say={f.say} alt={f.alt} panels={f.panels} key={f.key} seed={i + 1} />)}
+      {loose.map(({ f, seed }) => <Figure fig={f} seed={seed} />)}
       {sections.map((s, i) => (
         <>
-          <Fragment set:html={s} />
+          {sectionPieces[i].map((p) => 'fig' in p ? <Figure fig={figs.find((f) => f.id === p.fig)!} seed={seedOf(p.fig)} /> : <Fragment set:html={p.html} />)}
           {i === sections.length - 1 && (
             <p class="go">
               {d.links.map((l) => <a href={l.href} data-cta-location="research-link">{l.text}</a>)}

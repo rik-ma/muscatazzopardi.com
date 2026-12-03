@@ -92,7 +92,7 @@ that readers can run on their own businesses with zero reference to who
 they were built for. If a draft essay or playbook edges toward describing
 a real, identifiable engagement, generalize it before it ships.
 
-**Exception (Richard, 27 Nov 2026): anonymised proof stories.** Short stories
+**Exception (Richard, 27 Nov 2026): anonymized proof stories.** Short stories
 of real work, with one approved number each, live in `src/data/stories.ts`
 (master `content/pages/stories.md`, component `src/components/Stories.astro`).
 Still no client names (Switch, Richard's own firm, is the only named one), and
@@ -288,13 +288,36 @@ description, date and draft, plus `collected` (day the data was collected), `sam
 it"), `related` or `lever` for the mark, and `order`. The body is the In short box, then `## What I'd make of it` (Rik, first
 person, two or three paragraphs) and `## How I counted` (method and every caveat from the method notes). The page
 (`src/pages/research/[...slug].astro`) splits the rendered HTML at the `##` headings and puts the facts block (collected,
-sample, method link) and the drawings after the In short box. The drawings are data in `src/data/research-figures.ts`, drawn by
-`components/research/Drawing.astro` with the owner tools' unit squares (`src/scripts/tools/marks.ts`): ink is the group the
-figure counts, yellow a second group, an outline the rest. No chart library. Article and Dataset JSON-LD (creator is the Person
-`@id`), an OG card at `public/og/research/<slug>-v2.png` (`scripts/generate-og.py`), llms.txt (and its master) and the sitemap.
-Rules: the main number is in the first 60 words; no show, exhibitor, firm or client name and no quoted headline anywhere; the
-homepage study says "300 B2B firms found through local search in the US and UK" and never "owner-led" or a size band; the
-audit's scoring and method are never shown. Draft essays that go with each finding are in `content/essays/` (`draft: true`).
+sample, method link) and the figures with no marker after the In short box. The figures are data in `src/data/research-figures.ts`
+(type `AnyFig`), one component each in `src/components/research/`, picked by `Figure.astro` from `type`. No chart library, no
+script needed to read any of them, scoped styles only. Unit squares are the owner tools' (`src/scripts/tools/marks.ts`): ink is
+the group the figure counts, yellow a second group, an outline the rest.
+
+**Figures inside the text.** An author puts a marker on its own line in the master, with a blank line each side:
+`<div data-fig="swap-by-trade"></div>`. The page splits each section's HTML at the marker and draws the figure whose `id` is
+`swap-by-trade` there. A marker with no matching `id`, or used twice, stops the build. A figure with no `id` (or whose id no
+marker uses) goes after the facts block, as the drawings always did. (`id`, not `key`: `key` is the legend on `squares` and `rows`.)
+
+**Figure types** (all have `alt`, a plain-text label for screen readers, and an optional `id`):
+- `squares` (`type` may be left out; `Drawing.astro`): `say`, `panels` of `{fig, label, counts, cols?}`, `key` (the legend).
+- `rows` (`Rows.astro`): `say`, `rows` of `{label, fig, note?, value, second?}` in the order given (`value` and `second` are
+  percent; 20 squares a row, so a square is 5%, set `squares` to change that), `key`. Label over squares on a phone.
+- `shots` (`Shots.astro`): `say`, `items` of `{src, alt, width, height, reveal}`; images live in
+  `public/images/research/<slug>/`. Under each image a native `<details>` "Which trade?" opens on `reveal`. Three across when the
+  figure is 760px wide or more (the article column from about 1440), two from 520px, one on a phone; lazy images; a 1px `--line`
+  border is the only chrome.
+- `pairs` (`Pairs.astro`): `say`, `pairs` of `{trade, a, b, verdict: 'Could swap' | "Couldn't swap", stops?}`. Two columns, stacked
+  on a phone; "Could swap" is the one yellow highlight.
+- `mock` (`Mock.astro`): `say?`, `before` and `after` of `{label, headline, sub}`, `firm?` (wordmark, default Brackwell
+  Controls) and a required `note` that says the firm is made up. HTML and CSS, no images; stacked on a phone.
+- `compare` (`Compare.astro`): `say?`, `items` (exactly two) of `{src, alt, width, height, label}`, stacked on a phone.
+Article and Dataset JSON-LD (creator is the Person `@id`), an OG card at `public/og/research/<slug>-v2.png`
+(`scripts/generate-og.py`), llms.txt (and its master) and the sitemap.
+Rules: the main number is in the first 60 words; no show, exhibitor, firm or client name anywhere. Real headlines may appear
+inside `pairs` and `shots` figures, with every firm name, logo, phone, email and address blurred or removed, and never tied to
+a firm. No other quoted headline, and none in running text. The homepage study says "300 B2B firms found through local search
+in the US and UK" and never "owner-led" or a size band; the audit's scoring and method are never shown. Draft essays that go
+with each finding are in `content/essays/` (`draft: true`).
 `check_site.py` runs `check_resources`.
 
 ## Voice

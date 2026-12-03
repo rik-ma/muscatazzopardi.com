@@ -1,0 +1,39 @@
+---
+// Two anonymized screenshots side by side with a short label each (e.g. "2019" and "2026"), stacked on a phone. The label is
+// set large; the only chrome is a 1px line around each image. Firm names, logos and contact details in the images are
+// blurred or removed.
+interface Item { src: string; alt: string; width: number; height: number; label: string }
+interface Props {
+  say?: string;
+  alt: string;
+  items: [Item, Item];
+}
+const { say, alt, items } = Astro.props;
+---
+
+<figure class="cp" role="group" aria-label={alt}>
+  {say && <p class="say">{say}</p>}
+  <div class="two">
+    {items.map((it) => (
+      <div class="col">
+        <p class="lb">{it.label}</p>
+        <img src={it.src} alt={it.alt} width={it.width} height={it.height} loading="lazy" decoding="async" />
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .cp { margin: var(--s-10) 0; max-width: none; }
+  .say { font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 22px; line-height: 1.3; max-width: 28em; }
+  .two { margin-top: var(--s-7); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8) var(--s-5); align-items: start; }
+  .col { min-width: 0; }
+  .cp .lb { max-width: none; margin-bottom: var(--s-3); font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 44px; line-height: 0.95; letter-spacing: -0.005em; font-variant-numeric: tabular-nums lining-nums; }
+  img { width: 100%; height: auto; border: 1px solid var(--line); background: var(--paper); }
+  @media (max-width: 759px) {
+    .cp { margin: var(--s-9) 0; }
+    .say { font-size: 20px; }
+    .two { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
+    .cp .lb { font-size: 36px; }
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+// Two made-up homepage headers side by side, before and after, drawn in HTML and CSS: a wordmark, a few stub links, a
+// headline and a subhead. Only the words change between the two. The made-up firm carries its label in `note` (required:
+// every line about a made-up firm says so). Stacked on a phone. A 1px line frames each header; nothing else is drawn.
+interface Header { label: string; headline: string; sub: string }
+interface Props {
+  say?: string;
+  alt: string;
+  before: Header;
+  after: Header;
+  /** The wordmark in the header. */
+  firm?: string;
+  /** The line that says the firm is made up. */
+  note: string;
+}
+const { say, alt, before, after, firm = 'Brackwell Controls', note } = Astro.props;
+---
+
+<figure class="fk" role="group" aria-label={alt}>
+  {say && <p class="say">{say}</p>}
+  <div class="two">
+    {[before, after].map((h) => (
+      <div class="col">
+        <p class="lab tag">{h.label}</p>
+        <div class="hd">
+          <div class="bar" aria-hidden="true"><span class="wm">{firm}</span><span class="stub"></span><span class="stub"></span><span class="stub"></span></div>
+          <p class="hh">{h.headline}</p>
+          <p class="sub">{h.sub}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+  <p class="lab soft note">{note}</p>
+</figure>
+
+<style>
+  .fk { margin: var(--s-10) 0; max-width: none; }
+  .say { font-family: var(--font-label); font-stretch: 100%; font-weight: 600; font-size: 22px; line-height: 1.3; max-width: 28em; }
+  .two { margin-top: var(--s-7); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8) var(--s-6); align-items: stretch; }
+  .col { display: flex; flex-direction: column; min-width: 0; }
+  .fk .tag { max-width: none; font-weight: 600; font-size: 17px; margin-bottom: var(--s-3); }
+  .hd { flex: 1; border: 1px solid var(--line); padding: var(--s-5) var(--s-6) var(--s-8); background: var(--paper); }
+  .bar { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-9); }
+  .wm { margin-right: auto; font-family: var(--font-label); font-stretch: 100%; font-weight: 800; font-size: 15px; line-height: 1.1; letter-spacing: 0.01em; }
+  .stub { display: block; width: 28px; height: 4px; background: var(--line); }
+  .fk .hh { margin: 0; max-width: none; font-family: var(--font-display); font-stretch: var(--stretch-head); font-weight: 800; font-size: 40px; line-height: 0.98; letter-spacing: -0.005em; word-spacing: 0.06em; text-wrap: balance; }
+  .fk .sub { margin-top: var(--s-4); max-width: 26em; font-size: 17px; line-height: 1.45; color: var(--soft); }
+  .fk .note { margin-top: var(--s-5); max-width: 40em; }
+  @media (max-width: 759px) {
+    .fk { margin: var(--s-9) 0; }
+    .say { font-size: 20px; }
+    .two { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
+    .hd { padding: var(--s-4) var(--s-5) var(--s-7); }
+    .bar { margin-bottom: var(--s-7); }
+    .fk .hh { font-size: 34px; }
+  }
+</style>
