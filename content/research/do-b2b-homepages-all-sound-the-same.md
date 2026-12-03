@@ -1,7 +1,7 @@
 ---
 title: "Do B2B homepages all sound the same?"
 description: "I read the homepages of 300 B2B firms found through local search in the US and UK. 11% name the customer they serve in the headline, and 28% of headline pairs could swap."
-draft: false
+draft: true
 date: 2026-11-29
 collected: 2026-11-28
 sample: "Homepages of 300 B2B firms found through local search in the US and UK (150 in each country, seven trades), and 350 pairs of headlines from different firms in the same trade."
