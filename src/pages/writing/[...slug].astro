@@ -4,6 +4,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleLayout from '../../components/ArticleLayout.astro';
 import ArticleClose from '../../components/ArticleClose.astro';
 import { related, toolFor } from '../../data/related';
+import Figure from '../../components/research/Figure.astro';
+import { figures } from '../../data/essay-figures';
+import { pieces, checkMarkers } from '../../data/figure-markers';
 import { PERSON_ID } from '../../data/person';
 
 export async function getStaticPaths() {
@@ -19,6 +22,16 @@ export async function getStaticPaths() {
 
 const { entry, next } = Astro.props;
 const { Content } = await render(entry);
+
+// An essay with figures (src/data/essay-figures.ts, keyed by slug) is drawn from its rendered HTML, split at each marker line
+// (<div data-fig="id"></div>) as on the research pages. Every figure needs an id and a marker; one without stops the build.
+const figs = figures[entry.id] ?? [];
+const parts = figs.length ? pieces(entry.rendered?.html ?? '') : [];
+if (figs.length) {
+  const placed = checkMarkers(parts, figs, `writing/${entry.id}`, 'src/data/essay-figures.ts');
+  for (const f of figs) if (!f.id || !placed.has(f.id)) throw new Error(`writing/${entry.id}: every figure needs an id and a marker (missing for "${f.id ?? f.alt}")`);
+}
+const seedOf = (id: string) => figs.findIndex((f) => f.id === id) + 1;
 
 const fullTitle = `${entry.data.title} | Richard Muscat Azzopardi`;
 const seoTitle = fullTitle.length <= 60 ? fullTitle : entry.data.title; // the suffix only when the whole title fits in 60
@@ -40,7 +53,9 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
 >
   <main id="main">
     <ArticleLayout title={entry.data.title} author="Richard Muscat Azzopardi" date={isoDate} dateText={dateText} meta={`${minutes} min read`} rel={related(entry.data)} tool={toolFor(entry.data)}>
-      <Content />
+      {figs.length
+        ? parts.map((p) => 'fig' in p ? <Figure fig={figs.find((f) => f.id === p.fig)!} seed={seedOf(p.fig)} /> : <Fragment set:html={p.html} />)
+        : <Content />}
     </ArticleLayout>
 
     <ArticleClose

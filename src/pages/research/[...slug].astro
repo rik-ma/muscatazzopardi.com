@@ -11,6 +11,7 @@ import ArticleClose from '../../components/ArticleClose.astro';
 import Figure from '../../components/research/Figure.astro';
 import { related } from '../../data/related';
 import { figures } from '../../data/research-figures';
+import { pieces, checkMarkers } from '../../data/figure-markers';
 import { PERSON_ID } from '../../data/person';
 
 export async function getStaticPaths() {
@@ -49,27 +50,9 @@ const figs = figures[entry.id] ?? [];
 // A figure goes inside the text where the master has a marker on its own line: <div data-fig="swap-by-trade"></div>.
 // The HTML is split at each marker and the figure with that id (research-figures.ts) is drawn there. A figure with no id,
 // or whose id no marker uses, goes after the facts block. A marker with no figure stops the build.
-const MARKER = /<div data-fig="([^"]+)"><\/div>/g;
-type Piece = { html: string } | { fig: string };
-const pieces = (h: string): Piece[] => {
-  const out: Piece[] = [];
-  let at = 0;
-  for (const m of h.matchAll(MARKER)) {
-    out.push({ html: h.slice(at, m.index) }, { fig: m[1] });
-    at = m.index + m[0].length;
-  }
-  out.push({ html: h.slice(at) });
-  return out;
-};
 const introPieces = pieces(intro);
 const sectionPieces = sections.map(pieces);
-const placed = new Set<string>();
-for (const p of [...introPieces, ...sectionPieces.flat()]) {
-  if (!('fig' in p)) continue;
-  if (!figs.some((f) => f.id === p.fig)) throw new Error(`research/${entry.id}: marker data-fig="${p.fig}" has no figure with that id in src/data/research-figures.ts`);
-  if (placed.has(p.fig)) throw new Error(`research/${entry.id}: marker data-fig="${p.fig}" is used twice`);
-  placed.add(p.fig);
-}
+const placed = checkMarkers([...introPieces, ...sectionPieces.flat()], figs, `research/${entry.id}`, 'src/data/research-figures.ts');
 const loose = figs.map((f, i) => ({ f, seed: i + 1 })).filter(({ f }) => !f.id || !placed.has(f.id));
 const seedOf = (id: string) => figs.findIndex((f) => f.id === id) + 1;
 ---
