@@ -19,7 +19,7 @@ lever: 7
 order: 2
 ---
 
-You booked the stand at the big industry conference months ago. Between the space, the sponsorship, the travel and a week of three senior people who would otherwise be billing, it's one of the larger checks the firm will write this year. They came home with a stack of business cards and a handful of good conversations. Three months later none of it has turned into work, and at the next management meeting somebody says what everyone is thinking: shows don't work for us. Thomas Bonoma of Harvard Business School heard the same mood from managers in 1983: "To many managers, trade shows are, at best, a necessary evil, to be endured rather than exploited."
+You booked the stand at the big industry conference months ago. Between the space, the sponsorship, the travel and a week of three senior people who would otherwise be billing, it's one of the larger checks the firm will write this year. They came home with a stack of business cards and a handful of good conversations. Three months later none of it has turned into work, and at the next management meeting somebody says what everyone is thinking: shows don't work for us. [Thomas Bonoma](https://hbr.org/1983/01/get-more-out-of-your-trade-shows) of Harvard Business School heard the same mood from managers in 1983: "To many managers, trade shows are, at best, a necessary evil, to be endured rather than exploited."
 
 ## Who comes back
 
@@ -37,7 +37,7 @@ In a business where a large deal takes six to twelve months, a show is where a s
 
 ## Where the money goes missing
 
-In my experience, most firms lose what a show is worth in the weeks after it. The cards go into a spreadsheet, each buyer gets one email, and the team goes back to client work, because in a firm of 60 or 100 people the consultants who staffed the stand are the same people with billable hours to hit. A firm that works this way throws away the one advantage a show gives it. In a field study of industrial distributors, the marketing researchers Timothy Smith, Srinath Gopalakrishna and Paul Smith found that "follow-up sales efforts generate higher sales productivity when customers have already been exposed to the firm's product at a trade show." In a services firm, the product the buyer saw was your people.
+In my experience, most firms lose what a show is worth in the weeks after it. The cards go into a spreadsheet, each buyer gets one email, and the team goes back to client work, because in a firm of 60 or 100 people the consultants who staffed the stand are the same people with billable hours to hit. A firm that works this way throws away the one advantage a show gives it. In a field study of industrial distributors, the marketing researchers [Timothy Smith, Srinath Gopalakrishna and Paul Smith](https://pure.psu.edu/en/publications/the-complementary-effect-of-trade-shows-on-personal-selling/) found that "follow-up sales efforts generate higher sales productivity when customers have already been exposed to the firm's product at a trade show." In a services firm, the product the buyer saw was your people.
 
 Follow-up also takes more than one try. When a client and I went through their quotes, the ones their team followed up with one call closed at 9%, and the ones they called four times closed at 43%. Those weren't show leads, and the team may have chased hardest the quotes it already expected to win, so part of that gap is judgment. Most teams I've worked with still stop after the first call.
 
@@ -58,7 +58,7 @@ You can't count orders by the rebooking deadline, but you can count what leads t
 - How many meetings followed, and how many quotes?
 - What are the quotes that went quiet worth? My [quotes-gone-quiet tool](/tools/quotes-gone-quiet) gives you an estimate in a few minutes. Chase them before you decide.
 
-If those numbers are thin because nobody followed up, you haven't tested the show yet. Steve Blank, the Silicon Valley entrepreneur and Stanford lecturer, set a blunt test for going back: "If leads from this show do not turn into orders, why are we going again next year?" I'd apply it a year after the show, to leads somebody followed up. If those still didn't turn into orders, leave. Some shows are wrong for some firms, and plenty of the companies that never came back decided correctly.
+If those numbers are thin because nobody followed up, you haven't tested the show yet. [Steve Blank](https://steveblank.com/2009/05/22/trade-shows-part-1/), the Silicon Valley entrepreneur and Stanford lecturer, set a blunt test for going back: "If leads from this show do not turn into orders, why are we going again next year?" I'd apply it a year after the show, to leads somebody followed up. If those still didn't turn into orders, leave. Some shows are wrong for some firms, and plenty of the companies that never came back decided correctly.
 
 ---
 
